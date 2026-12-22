@@ -4,9 +4,22 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Kirjoita speksi 010-julkinen-sivusto-ja-kieli.md.** Mukaan: navigaatio ja soittopainike (A61), etusivu (ilmoitukset 008, kuljettajan esittely A58, Usein kysyttyä A59), kalusto (C7), palvelut (007), blogi (006), evästeruutu (A60, A65) ja kielen vaihto. Lähteet: [Havainnot.md](docs/Havainnot.md) ja [Nykyinen-sivusto.md](docs/Nykyinen-sivusto.md).
+**Kirjoita speksi 011-muistiinpanot.md.** Säännöt: M1–M7 ([Domain.md](docs/Domain.md)), vastaukset A34–A35. Riippuu autoista (004) ja vuoroista (005).
 
-Sitten speksi 011 ja lopuksi arkkitehtuuri.md, rajapinta.md, asetukset.md, ui.md, adr/ ja README.md.
+Sen jälkeen arkkitehtuuri.md, rajapinta.md, asetukset.md, ui.md, adr/ ja README.md.
+
+---
+
+## 2026-12-22 — Speksi 010 Julkinen sivusto ja kieli
+
+**Tehty**
+- Kirjoitettiin [docs/specs/010-julkinen-sivusto-ja-kieli.md](docs/specs/010-julkinen-sivusto-ja-kieli.md): 19 onnistuvaa tilannetta, 5 hylkäystä ja kysymykset A72–A75. Speksi on valmis.
+- [specs.md](docs/specs.md) ja [AGENTS.md](AGENTS.md) päivitetty. Seuraava vapaa numero on A76.
+
+**Päätökset**
+- Kieli on osoitteessa: suomi ilman etuliitettä, englanti `/en`-etuliitteellä. Ensimmäisellä käynnillä kieli on suomi.
+- Evästeruutu: Hyväksy tilastot tai Vain välttämättömät, valinta muistetaan 12 kuukautta.
+- Asiakas: kalusto on etusivun osio (A72). Kuljettajan esittely, Usein kysyttyä ja yhteystiedot ovat kiinteitä tekstejä (A73). Ohjelmoija kääntää kiinteät tekstit, ja asiakas tarkistaa (A74). Kirjautumislinkki "Henkilökunta" on alatunnisteessa (A75).
 
 ---
 
@@ -33,9 +46,6 @@ Sitten speksi 011 ja lopuksi arkkitehtuuri.md, rajapinta.md, asetukset.md, ui.md
 **Päätökset**
 - Asiakas: etusivulla näkyy enintään 5 ilmoitusta (A66).
 - Asiakas: ilmoituksessa ei näy kävijälle päivämäärää (A67).
-
-**Avoinna**
-- Commit tekemättä: gitille ei ole asetettu nimeä eikä sähköpostia tällä koneella. Taksimikkeli.com-kansion tiedostot on lisätty (`git add`).
 
 ---
 
