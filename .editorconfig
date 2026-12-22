@@ -1,0 +1,27 @@
+# .editorconfig — Taksimikkeli
+# Yhtenäinen muotoilu kaikissa editoreissa. Ohjeet: https://editorconfig.org
+# VS Code tarvitsee laajennuksen "EditorConfig for VS Code" (EditorConfig.EditorConfig).
+
+# Tämä on projektin ylin .editorconfig: editori ei etsi asetuksia ylemmistä kansioista.
+root = true
+
+# Oletus kaikille tiedostoille
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Markdown: kaksi välilyöntiä rivin lopussa on rivinvaihto, joten niitä ei poisteta.
+[*.md]
+trim_trailing_whitespace = false
+
+# Prisman skeema: Prisma käyttää kahta välilyöntiä (sama kuin oletus, kirjattu näkyviin).
+[*.prisma]
+indent_size = 2
+
+# Makefile vaatii sarkaimet.
+[Makefile]
+indent_style = tab

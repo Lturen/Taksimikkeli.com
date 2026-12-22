@@ -1,0 +1,64 @@
+# .gitignore — Taksimikkeli
+# Mallit toimivat kaikissa alikansioissa (backend ja web), koska ne eivät ala kauttaviivalla.
+
+# --- Salaisuudet ja ympäristöasetukset ---
+# .env sisältää DATABASE_URL:n (tietokannan käyttäjätunnus ja salasana),
+# JWT-salaisuudet ja SMTP-tunnukset. Ei koskaan gitiin.
+.env
+.env.*
+# Poikkeus: esimerkkitiedosto viedään gitiin, jotta tiedetään mitkä muuttujat tarvitaan.
+# Siinä on vain avainten nimet ja keksityt arvot, ei oikeita salaisuuksia.
+!.env.example
+
+# Avaimet ja varmenteet (esim. HTTPS tai JWT:n allekirjoitusavaimet)
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# --- Riippuvuudet ---
+node_modules/
+
+# --- Buildin tulosteet ---
+dist/
+build/
+*.tsbuildinfo
+# Viten välimuisti
+.vite/
+
+# --- Prisma ---
+# migrations/-kansio VIEDÄÄN gitiin (tietokannan rakenne on osa koodia).
+# Generoitu client rakennetaan uudelleen komennolla `npx prisma generate`.
+generated/
+
+# --- Käyttäjien lataamat tiedostot ---
+# Blogin ja palveluiden kuvat ovat dataa, eivät koodia (Domain.md B2, P5).
+# Kansio pidetään gitissä tyhjänä .gitkeep-tiedostolla.
+uploads/*
+!uploads/.gitkeep
+
+# --- Testit ---
+coverage/
+test-results/
+playwright-report/
+
+# --- Lokit ---
+logs/
+*.log
+npm-debug.log*
+
+# --- Tietokantadumpit ja varmuuskopiot (sisältävät henkilötietoja) ---
+*.sql.gz
+*.dump
+*.backup
+
+# --- Editorit ja käyttöjärjestelmä ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.vs/
+*.swp
+.DS_Store
+Thumbs.db

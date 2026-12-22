@@ -1,0 +1,289 @@
+# Työloki — Taksimikkeli
+
+Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä päätettiin ja mikä on seuraava askel. Työtapa: [AGENTS.md](AGENTS.md).
+
+## Seuraava askel
+
+**Kirjoita speksi 010-julkinen-sivusto-ja-kieli.md.** Mukaan: navigaatio ja soittopainike (A61), etusivu (ilmoitukset 008, kuljettajan esittely A58, Usein kysyttyä A59), kalusto (C7), palvelut (007), blogi (006), evästeruutu (A60, A65) ja kielen vaihto. Lähteet: [Havainnot.md](docs/Havainnot.md) ja [Nykyinen-sivusto.md](docs/Nykyinen-sivusto.md).
+
+Sitten speksi 011 ja lopuksi arkkitehtuuri.md, rajapinta.md, asetukset.md, ui.md, adr/ ja README.md.
+
+---
+
+## 2026-12-22 — Speksi 009 Kyytitilaus
+
+**Tehty**
+- Kirjoitettiin [docs/specs/009-kyytitilaus.md](docs/specs/009-kyytitilaus.md): 15 onnistuvaa tilannetta, 18 hylkäystä ja kysymykset A68–A71. Speksi on valmis.
+- [Domain.md](docs/Domain.md): R2 muutettu, uusi sääntö R15. [specs.md](docs/specs.md) ja [AGENTS.md](AGENTS.md) päivitetty. Seuraava vapaa numero on A72.
+
+**Päätökset**
+- Kyyti tilataan lomakkeella vähintään 2 tuntia ja enintään 3 kuukautta etukäteen (A68, R2).
+- Tilaajalle ei lähetetä erillistä kuittausta; ensimmäinen sähköposti on päätös (A69).
+- Tilausta, jonka noutoaika on mennyt, ei voi hyväksyä, mutta sen voi hylätä (A70, R15).
+- Kenttien pituudet: nimi 1–100, puhelin 5–20, osoitteet 1–200 ja lisätiedot enintään 1000 merkkiä (A71).
+
+---
+
+## 2026-12-22 — Speksi 008 valmis
+
+**Tehty**
+- [Speksi 008](docs/specs/008-ilmoitukset.md): kysymykset A66–A67 vastauksineen, O4 vahvistettu, uusi O9, A1 tarkennettu. Speksi on valmis.
+- [Domain.md](docs/Domain.md) (I4), [specs.md](docs/specs.md) ja [AGENTS.md](AGENTS.md) päivitetty. Seuraava vapaa numero on A68.
+
+**Päätökset**
+- Asiakas: etusivulla näkyy enintään 5 ilmoitusta (A66).
+- Asiakas: ilmoituksessa ei näy kävijälle päivämäärää (A67).
+
+**Avoinna**
+- Commit tekemättä: gitille ei ole asetettu nimeä eikä sähköpostia tällä koneella. Taksimikkeli.com-kansion tiedostot on lisätty (`git add`).
+
+---
+
+## 2026-12-21 — Nykyinen sivusto lähteeksi
+
+**Tehty**
+- Luettiin asiakkaan nykyinen sivusto https://taksimikkeli.com/ ja kirjattiin sen sisältö tiedostoon [docs/Nykyinen-sivusto.md](docs/Nykyinen-sivusto.md): osiot, kuusi palvelua, yhteystiedot, UKK:n aiheet ja erot nykyisiin dokumentteihin.
+- Kysymykset A56–A61 ja tarkennukset A62–A65, kaikkiin vastattu.
+- Vastaukset vietiin dokumentteihin: [Domain.md](docs/Domain.md) (autonumero `Vehicle.TaxiNumber`, C2 ja C3 laajennettu, uusi C7, näkymä Kalusto sivustolla), [speksi 004](docs/specs/004-autot.md) (O1, O5, A1–A3, A7, A8, uusi A10, H11–H12), [speksi 007](docs/specs/007-palvelut.md) (O9, O12, A17), [Havainnot.md](docs/Havainnot.md), [specs.md](docs/specs.md) ja [AGENTS.md](AGENTS.md) (lukujärjestys, seuraava vapaa numero A66).
+
+**Päätökset**
+- Uuteen sivustoon otetaan nykyisen sivun sisältö, ei ulkoasua eikä koodia.
+- Asiakas: seed luo nykyisen sivun kuusi palvelua (A56). Tämä korvaa vastauksen A52.
+- Asiakas: Kela-kyydin tekstiin lisätään Kelan tilausnumero 0800 415 700 ja autonumero 12944. Autonumero näkyy aina kaluston korteissa (A57).
+- Asiakas: etusivulla on kuljettajan (yrittäjän) esittely (A58) ja Usein kysyttyä -osio (A59). Sivustolle tulee evästeruutu (A60).
+- Puhelintilaus pysyy pääkanavana lomakkeen rinnalla (A61, oletus).
+- Asiakas: lentokenttä- ja sote-kyydit jäävät pois alkutilanteesta (A62).
+- Asiakas: jokaisella autolla on oma autonumero, jota SuperAdmin voi muokata. Caddyn numero ei ole vielä tiedossa, joten seedissä on paikkamerkki (A63).
+- Kaluston kortissa näkyvät nimi, paikkamäärä ja autonumero, ei rekisterinumeroa eikä tilaa (A64, oletus).
+- Evästeruutu: välttämättömät aina päällä, kävijätilastot vain suostumuksella, ei markkinointia (A65, oletus).
+
+**Avoinna**
+- Caddyn autonumero: SuperAdmin korjaa sen sovelluksessa, kun numero on tiedossa.
+
+---
+
+## 2026-12-18 — Speksin 007 vastaukset
+
+**Tehty**
+- [Speksi 007](docs/specs/007-palvelut.md): vastaukset A53–A54, oletukset O11–O12, muutetut A1 ja A17. Speksi on valmis.
+- [Domain.md](docs/Domain.md): P6 tarkennettu. Samat tiedot [Havainnot.md](docs/Havainnot.md):hen.
+
+**Päätökset**
+- Asiakas: palveluiden linkit ovat navigaatiossa Palvelut-valikon alla (A53).
+- Asiakas: Kela- ja sote-kyydit tilataan aina tilauskeskuksen kautta, ei sivuston lomakkeella (A54).
+
+---
+
+## 2026-12-18 — Kyytitilauksen käsittelee SuperAdmin
+
+**Tehty**
+- [Domain.md](docs/Domain.md): muutetut R7, R8 ja R11–R13, uusi sääntö R14 ja kysymys A55.
+- Samat muutokset tiedostoihin [Havainnot.md](docs/Havainnot.md), [specs.md](docs/specs.md), [speksi 005](docs/specs/005-vuorokalenteri.md) ja [AGENTS.md](AGENTS.md).
+
+**Päätökset**
+- Asiakas: kyytitilauksen ilmoitus lähtee vain SuperAdmineille, ei vuorossa olevalle kuljettajalle. Korvaa vastaukset A38 ja A39.
+- Asiakas: vain SuperAdmin näkee, hyväksyy ja hylkää tilaukset. Tilaaja saa sähköpostin kummastakin päätöksestä.
+- Asiakas: SuperAdmin voi lisätä sähköpostiin oman viestin (R14). Enimmäispituus 1000 merkkiä on oletus.
+- Asiakas: SuperAdmin kertoo hyväksytystä kyydistä kuljettajalle itse, järjestelmä ei välitä tietoa (A55).
+
+---
+
+## 2026-12-18 — Speksi 008 Ilmoitukset ja palveluiden omat sivut
+
+**Tehty**
+- Kirjoitettiin [docs/specs/008-ilmoitukset.md](docs/specs/008-ilmoitukset.md): 11 onnistuvaa tilannetta ja 8 hylkäystä.
+- [Domain.md](docs/Domain.md): uudet säännöt P6–P8. [Speksi 007](docs/specs/007-palvelut.md): A13–A17 ja kysymykset A53–A54.
+
+**Päätökset**
+- Asiakas: palvelut ovat alussa lentokenttä-, Kela- ja sote-kyydit (A52). Jokainen palvelu saa oman sivun, navigaatiolinkin ja H1-otsikon.
+- Alkupalvelut luodaan piilotettuina, jotta luonnostekstit eivät päädy sivustolle tarkistamatta.
+- Palvelun osoite ei muutu, vaikka otsikkoa muokataan (P7).
+
+**Muistettavaa**
+- Hakukonenäkyvyys vaatii päätöksen siitä, tuleeko julkisen sivuston HTML valmiina palvelimelta (arkkitehtuuri.md, adr/).
+
+---
+
+## 2026-12-18 — Speksi 007 Palvelut ja blogin nimi
+
+**Tehty**
+- Kirjoitettiin [docs/specs/007-palvelut.md](docs/specs/007-palvelut.md): 12 onnistuvaa tilannetta, 10 hylkäystä ja kysymys A52.
+- [Domain.md](docs/Domain.md): uudet säännöt B8–B10, muutetut B6 ja P5. [Speksi 006](docs/specs/006-blogi.md): A14–A17 ja H13–H15.
+
+**Päätökset**
+- Asiakas: kuvista poistetaan piilotiedot (A50), ja kuvalle voi antaa kuvaustekstin (A51).
+- Asiakas: postausta ei tarvitse julkaista omalla nimellä. Tulkinta: oletuksena näkyy yrityksen nimi, ja kirjoittaja voi valita oman nimensä (B10).
+
+**Muistettavaa**
+- Kuvien käsittely (B8) tarvitsee npm-paketin. Se valitaan arkkitehtuuri.md:ssä.
+- Yrityksen näytettävä nimi on asetus (asetukset.md).
+
+---
+
+## 2026-12-18 — Speksi 006 Blogi
+
+**Tehty**
+- Kirjoitettiin [docs/specs/006-blogi.md](docs/specs/006-blogi.md): 13 onnistuvaa tilannetta, 12 hylkäystä ja kysymykset A50–A51.
+- Vietiin vastaukset A48–A49 [speksiin 005](docs/specs/005-vuorokalenteri.md).
+
+**Päätökset**
+- Asiakas: ei toistuvia vuoroja eikä viikon kopiointia (A48), eikä työtuntien laskentaa (A49).
+- Jos kuvan tallennus epäonnistuu, postausta ei julkaista ilman kuvaa.
+
+---
+
+## 2026-12-18 — Speksi 005 Vuorokalenteri
+
+**Tehty**
+- Kirjoitettiin [docs/specs/005-vuorokalenteri.md](docs/specs/005-vuorokalenteri.md): 15 onnistuvaa tilannetta, 19 hylkäystä ja kysymykset A48–A49.
+- Vietiin vastaukset A42–A47 [Domain.md](docs/Domain.md):hen (C3, C5, R8, R11, R12) ja [speksiin 004](docs/specs/004-autot.md).
+
+**Päätökset**
+- Asiakas: tilaajan sähköposti on pakollinen (A42), hyväksyntä vaatii kirjautumisen (A43), ja kyydin voi myös hylätä (A44). Tila Hylätty korvaa tilan Käsitelty.
+- Asiakas: poistetun auton rekisterinumeron voi käyttää uudelleen (A45), eikä autoa voi poistaa vuoron ollessa kesken (A46).
+- Vuorojen ajat ovat minuutin tarkkuudella, ja kuluva minuutti kelpaa (V9). Näin kuljettajan voi vaihtaa kesken päivän ilman taukoa.
+
+---
+
+## 2026-12-18 — Kyydin hyväksyntä ja speksi 004 Autot
+
+**Tehty**
+- Kirjoitettiin [docs/specs/004-autot.md](docs/specs/004-autot.md): 9 onnistuvaa tilannetta, 10 hylkäystä ja kysymykset A45–A47.
+- [Domain.md](docs/Domain.md): vastaukset A38–A41, uudet säännöt R11–R13, muutetut R1, R5, R7, R8 ja R10 sekä kysymykset A42–A44.
+
+**Päätökset**
+- Asiakas: sähköposti lähtee tilauksen saapuessa vuorossa olevalle, tai SuperAdmineille, jos kukaan ei ole vuorossa (A38, A39). Viestissä ovat myös laite ja IP-osoite (A40).
+- Asiakas: kuljettaja hyväksyy kyydin, ja tilaajalle lähtee siitä sähköposti (A41). Lomakkeelle lisättiin tilaajan sähköposti.
+- Vain ensimmäinen hyväksyntä onnistuu (R11), ja vahvistus lähtee lomakkeen kielellä (R12).
+
+---
+
+## 2026-12-18 — SuperAdminin sähköposti, kyytitilauksen vastaanottaja ja specs.md
+
+**Tehty**
+- [Domain.md](docs/Domain.md): uusi sääntö K13, muutetut J2 ja R7 sekä kysymykset A38–A41.
+- [Speksi 003](docs/specs/003-kayttajien-hallinta.md): O9, A13, H17 ja H21–H23.
+- [specs.md](docs/specs.md): komentorivi seedin tilalle, uudet säännöt ja speksi 011 Muistiinpanot.
+
+**Päätökset**
+- Asiakas: SuperAdmin voi vaihtaa oman sähköpostinsa. Vaihto vaatii nykyisen salasanan (K13).
+- Asiakas: kyytitilauksen sähköposti menee vuorossa olevalle kuljettajalle eikä enää SuperAdminille (R7). Saapumishetki ja varavastaanottaja ovat oletuksia (A38, A39).
+
+---
+
+## 2026-12-18 — Speksit 002 ja 003 vastausten mukaan
+
+**Tehty**
+- [Speksi 002](docs/specs/002-tokenit-ja-uloskirjautuminen.md): rooli `Driver` on nyt `Admin`, ja kuljettajasta puhutaan työntekijänä.
+- [Speksi 003](docs/specs/003-kayttajien-hallinta.md): samat nimet, uudet oletukset O8–O11, kriteerit A10–A12 ja hylkäykset H16–H20. Muutettiin kriteerejä A2, A8, H1, H10, H12 ja H13.
+
+**Päätökset**
+- SuperAdminin omaa nimeä ja sähköpostia ei voi muokata sovelluksessa (O9).
+- Sähköpostin muutos ei katkaise työntekijän istuntoja (O10).
+- Viides väärä nykyinen salasana estää sekä salasanan vaihdon että kirjautumisen 15 minuutiksi, mutta avoimet istunnot säilyvät (O11).
+
+---
+
+## 2026-12-18 — Speksi 001: SuperAdmin komentoriviltä
+
+**Tehty**
+- Päivitettiin [docs/specs/001-kirjautuminen.md](docs/specs/001-kirjautuminen.md): seedin tilalla on komento (O8, O10, O11, A2, A6, A10, A11, H11, H12) ja uudet hylkäykset H13 ja H14.
+- Tarkennettiin sääntöjä M1 ja M4 ([Domain.md](docs/Domain.md)).
+
+**Päätökset**
+- Asiakas: muistiinpano on enintään 2500 merkkiä, ja se näkyy vain kirjautuneille hallintasivuilla. Tekstilaatikko on valmiiksi iso ([Havainnot.md](docs/Havainnot.md), viedään tiedostoon ui.md).
+- Asiakas vahvisti, että kesken olevasta vuorosta voi muuttaa vain päättymisaikaa (V9).
+- Komento kysyy salasanan, jottei se jää komentohistoriaan. Se ei muuta olemassa olevaa käyttäjää eikä rajaa SuperAdminien määrää.
+
+---
+
+## 2026-12-18 — Domain.md: SuperAdminit, roolin nimi ja muistiinpanot
+
+**Tehty**
+- Verrattiin dokumentteja asiakkaan kuvaukseen. Kahden SuperAdminin luonti oli ristiriidassa speksin 001 kanssa, ja muistiinpanot puuttuivat.
+- Päivitettiin [docs/Domain.md](docs/Domain.md): uusi entiteetti `Note`, säännöt M1–M7 ja K12, muutetut säännöt K5, K7, K8, K9, J2, V4 ja V9 sekä vastaukset A31–A37.
+
+**Päätökset**
+- SuperAdminit luodaan komentoriviltä (A31), eikä heitä voi poistaa sovelluksessa (A32). Autojen alkutilanne tulee edelleen seedistä.
+- Rooli `Driver` on nyt `Admin` (A33). Kuljettaja tarkoittaa vuoron ajajaa, joka voi olla myös SuperAdmin (A36).
+- Muistiinpano voi liittyä autoon, vuoroon, päivään tai ei mihinkään (A35), ja kaikki kirjautuneet näkevät sen (A34).
+- Kesken olevasta vuorosta voi muuttaa vain päättymisaikaa (A37).
+- A28–A30: ei vastausta, joten edettiin oletuksilla.
+- Vuoron kenttä Muistiinpano on nyt Lisätieto, jottei se sekoitu uuteen käsitteeseen.
+
+---
+
+## 2026-12-17 — Speksi 003 Käyttäjien hallinta
+
+**Tehty**
+- Kirjoitettiin [docs/specs/003-kayttajien-hallinta.md](docs/specs/003-kayttajien-hallinta.md): 9 onnistuvaa tilannetta, 15 hylkäystä ja kysymykset A28–A30.
+- Muutettiin sääntöä J7 ([Domain.md](docs/Domain.md)) ja speksin 002 kriteerejä H7 ja H10. Lisättiin speksiin 002 kriteeri A10 (kaksi välilehteä).
+
+**Päätökset**
+- A25–A27: Vastaus-sarake oli tyhjä, joten edettiin oletuksilla. Frontti uusii tokenin kerran kerrallaan (A25), julkinen ja kirjautunut puoli ovat samaa React-sovellusta (A26), ja vain korvatun tokenin uudelleenkäyttö mitätöi kaikki istunnot (A27).
+
+**Seuraavaksi**
+- Vastaukset A28–A30, sitten speksi 004.
+
+---
+
+## 2026-12-17 — Speksit 001 Kirjautuminen ja 002 Tokenit
+
+**Tehty**
+- Kirjoitettiin [docs/specs/001-kirjautuminen.md](docs/specs/001-kirjautuminen.md): 11 onnistuvaa tilannetta, 12 hylkäystä ja kysymykset A22–A24 vastauksineen.
+- Kirjoitettiin [docs/specs/002-tokenit-ja-uloskirjautuminen.md](docs/specs/002-tokenit-ja-uloskirjautuminen.md): 9 onnistuvaa tilannetta, 11 hylkäystä ja kysymykset A25 ja A27.
+- Lisättiin Domain.md:hen säännöt J10 (A23) ja K11 (A24).
+- Kirjattiin asiakkaan tarkennus: frontend on myös tavallinen verkkosivusto, jolla näkyvät palvelut ja blogi (Havainnot.md, speksi 010). Siitä syntyi kysymys A26.
+- Lisättiin sääntö K10 speksin 001 pääsääntöihin ([specs.md](docs/specs.md)), koska poistetun käyttäjän kirjautuminen hylätään jo täällä.
+
+**Päätökset**
+- Asiakas: 15 min esto viiden väärän yrityksen jälkeen (A22), uusi salasana poistaa eston (A23), ja SuperAdminin unohtunut salasana vaihdetaan skriptillä (A24).
+- Esto (J2) koskee myös tuntematonta sähköpostia, jottei se paljasta käytössä olevia sähköposteja.
+- Salasanan pituus tarkistetaan vain salasanaa asetettaessa, ei kirjautuessa.
+- Seedin uusi ajo ei muuta olemassa olevaa SuperAdminia.
+
+**Seuraavaksi**
+- Vastaukset A25–A27, sitten speksi 003.
+
+---
+
+## 2026-12-14 — .gitignore ja .editorconfig
+
+**Tehty**
+- Käytiin läpi dokumenttien roolit (Tilaus, Havainnot, Domain, specs, arkkitehtuuri, asetukset, rajapinta, ui, AGENTS, versiohallinta, adr, README, LOKI).
+- Luotiin [.gitignore](.gitignore).
+- Luotiin [.editorconfig](.editorconfig): UTF-8, LF-rivinvaihdot, 2 välilyönnin sisennys, rivin lopun välilyönnit pois (paitsi Markdown), tiedoston loppuun rivinvaihto.
+
+**Päätökset**
+- Salaisuudet (tietokannan tunnukset `DATABASE_URL`:ssa, JWT-salaisuudet, SMTP, seedin SuperAdmin-salasana) ovat vain `.env`-tiedostossa, joka ei mene gitiin. Gitiin menee `.env.example`, jossa on vain avainten nimet.
+- Prisman `migrations/` viedään gitiin; generoitu client ja ladatut kuvat (`uploads/`) eivät.
+- `*.sql` ei ole ignoressa, koska Prisman migraatiot ovat `.sql`-tiedostoja.
+
+
+**Seuraavaksi**
+- Speksi 001-kirjautuminen.md (ks. Seuraava askel ylhäällä).
+
+---
+
+## 2026-12-12 — Suunnittelun aloitus
+
+**Tehty**
+- Siirrettiin `Tilaus.md` kansioon `docs/`. Sisältöä ei muutettu.
+- Luotiin [docs/Havainnot.md](docs/Havainnot.md): tilauksen sanojen tarkennukset (jwb = JWT, työnantaja = SuperAdmin), havainnot ja kysymykset A1–A13 asiakkaan vastauksineen sekä asiakkaan lisäykset (salasanan tiivistys frontissa, ilmoitukset, palvelut).
+- Luotiin [docs/Domain.md](docs/Domain.md): sanasto, 8 entiteettiä (User, Vehicle, Shift, BlogPost, RideOrder, ServiceOffering, Announcement, RefreshToken), säännöt K, J, C, V, B, R, P ja I, value objectit, johdetut näkymät ja kysymykset A14–A21 vastauksineen.
+- Luotiin [docs/specs.md](docs/specs.md): 10 speksin hakemisto, riippuvuudet, rakennusjärjestys ja vahvistusta odottavat oletusarvot.
+- Luotiin [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) ja tämä loki.
+
+**Päätökset**
+- Työtapa on spec-pohjainen ja etenee tiedosto kerrallaan, mallina [../Pelihuone](../Pelihuone/).
+- Kirjautuminen sähköpostilla ja salasanalla (A1). Salasanaa ei pakoteta vaihtamaan ensimmäisellä kerralla (A5), mutta sen voi vaihtaa itse, ja SuperAdmin voi asettaa uuden (A13).
+- Salasana tiivistetään frontissa (SHA-256) ja backendissä vielä bcryptillä, jotta frontin tiiviste ei toimi salasanana vuodon jälkeen.
+- Vuoro sidotaan autoon (A2), sen luo vain SuperAdmin (A3), eikä jälkikirjausta sallita (A17).
+- Työntekijän poisto on pehmeä: blogaukset ja menneet vuorot säilyvät, ja tulevat vuorot poistetaan (A6, A10).
+- Autoja hallitaan sovelluksessa, ja auton voi siirtää huoltoon (A16).
+- Kyytitilauslomake (A8): tallennetaan IP-osoite (A11), vaaditaan suostumusruutu ja poistetaan 1 kk jälkeen (A14).
+- Palvelut ja ilmoitukset kirjoitetaan suomeksi ja englanniksi (A19). Blogi kirjoitetaan vain sillä kielellä, jolla kirjoittaja sen syöttää (A21). Palveluun voi lisätä kuvan (A20).
+- Nimeämiset: lomakkeen tilaus on `RideOrder` (ei sekoitu Tilaus.md:hen), palvelu on `ServiceOffering` (ei sekoitu Service-kerrokseen), ja autosäännöt ovat C1–C6 (ei sekoitu kysymyksiin A1–A21).
+
+**Avoinna**
+- [specs.md](docs/specs.md): oletusarvojen vahvistus (tokenien ajat, salasanan pituus, rajat), suostumusruudun ja tietosuojaselosteen teksti sekä kyytitilausilmoituksen vastaanottaja.
