@@ -4,9 +4,21 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Kirjoita speksi 011-muistiinpanot.md.** Säännöt: M1–M7 ([Domain.md](docs/Domain.md)), vastaukset A34–A35. Riippuu autoista (004) ja vuoroista (005).
+**Kaikki speksit 001–011 ovat valmiit. Seuraavaksi docs/arkkitehtuuri.md:** Express-backendin kerrokset, React-frontendin rakenne, kiellot ja testit. Ratkaistavana mm. hakukonenäkyvyys (palvelimella tehty HTML vai selaimessa piirtyvä, Havainnot.md) ja kävijätilastotyökalu (010). Mallina [../Pelihuone](../Pelihuone/).
 
-Sen jälkeen arkkitehtuuri.md, rajapinta.md, asetukset.md, ui.md, adr/ ja README.md.
+Sen jälkeen rajapinta.md, asetukset.md, ui.md, adr/ ja README.md.
+
+---
+
+## 2026-12-22 — Speksi 011 Muistiinpanot
+
+**Tehty**
+- Kirjoitettiin [docs/specs/011-muistiinpanot.md](docs/specs/011-muistiinpanot.md): 16 onnistuvaa tilannetta, 9 hylkäystä ja kysymykset A76–A78. Speksi on valmis, ja samalla kaikki speksit 001–011.
+- [specs.md](docs/specs.md) ja [AGENTS.md](AGENTS.md) päivitetty. Seuraava vapaa numero on A79.
+
+**Päätökset**
+- Muistiinpano näkyy Muistiinpanot-sivulla, kalenterissa (vuoro ja päivä) ja autolistalla (auto).
+- Asiakas: muistiinpanot säilyvät, kunnes ne poistetaan (A76). Muistiinpanot-sivulla 20 sivulla uusin ensin, rajaus autolla ja aikavälillä (A77). Liitokset ovat toisistaan riippumattomia (A78).
 
 ---
 

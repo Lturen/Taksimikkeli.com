@@ -2,7 +2,7 @@
 
 Speksit kuvaavat järjestelmän käyttäytymisen Given–When–Then-kriteereinä. Jokaisessa speksissä on tavoite, oletukset, käyttäjätarinat, onnistuvat tilanteet (A), hylkäykset (H), ei-tavoitteet ja jäljitettävyys. Säännöt on kuvattu tiedostossa [Domain.md](Domain.md), ja speksit viittaavat niihin tunnuksilla (K, J, C, V, M, B, R, P, I).
 
-Asiakkaan vastaukset ovat tiedostoissa [Havainnot.md](Havainnot.md) (A1–A13) ja [Domain.md](Domain.md) (A14–A21, A31–A44, A55) sekä spekseissä: [001](specs/001-kirjautuminen.md) (A22–A24), [002](specs/002-tokenit-ja-uloskirjautuminen.md) (A25, A27), [003](specs/003-kayttajien-hallinta.md) (A28–A30), [004](specs/004-autot.md) (A45–A47), [005](specs/005-vuorokalenteri.md) (A48–A49), [006](specs/006-blogi.md) (A50–A51) ja [007](specs/007-palvelut.md) (A52–A54) [008](specs/008-ilmoitukset.md) (A66–A67) [009](specs/009-kyytitilaus.md) (A68–A71) ja [010](specs/010-julkinen-sivusto-ja-kieli.md) (A72–A75). Asiakkaan nykyisen sivuston perusteella tehdyt vastaukset A56–A65 ovat tiedostossa [Nykyinen-sivusto.md](Nykyinen-sivusto.md). A26 on tämän tiedoston lopussa. Speksi viittaa niihin samoilla tunnuksilla.
+Asiakkaan vastaukset ovat tiedostoissa [Havainnot.md](Havainnot.md) (A1–A13) ja [Domain.md](Domain.md) (A14–A21, A31–A44, A55) sekä spekseissä: [001](specs/001-kirjautuminen.md) (A22–A24), [002](specs/002-tokenit-ja-uloskirjautuminen.md) (A25, A27), [003](specs/003-kayttajien-hallinta.md) (A28–A30), [004](specs/004-autot.md) (A45–A47), [005](specs/005-vuorokalenteri.md) (A48–A49), [006](specs/006-blogi.md) (A50–A51) ja [007](specs/007-palvelut.md) (A52–A54) [008](specs/008-ilmoitukset.md) (A66–A67) [009](specs/009-kyytitilaus.md) (A68–A71) [010](specs/010-julkinen-sivusto-ja-kieli.md) (A72–A75) ja [011](specs/011-muistiinpanot.md) (A76–A78). Asiakkaan nykyisen sivuston perusteella tehdyt vastaukset A56–A65 ovat tiedostossa [Nykyinen-sivusto.md](Nykyinen-sivusto.md). A26 on tämän tiedoston lopussa. Speksi viittaa niihin samoilla tunnuksilla.
 
 Speksit ovat kansiossa [specs/](specs/).
 
@@ -52,7 +52,7 @@ Asiakas ei ole ottanut kantaa näihin arvoihin, vaan ne ovat suunnittelijan olet
 
 ## Avoimet kysymykset asiakkaalle
 
-Asiakas on vastannut kysymyksiin A1–A24 ja A31–A55, ja A25–A30 etenevät oletuksella. Avoinna ovat vain yllä olevien oletusarvojen vahvistukset sekä:
+Asiakas on vastannut kysymyksiin A1–A24 ja A31–A78, ja A25–A30 etenevät oletuksella. Avoinna ovat vain yllä olevien oletusarvojen vahvistukset sekä:
 
 - Mikä teksti suostumusruutuun ja tietosuojaselosteeseen tulee (R9)? Selosteen kirjoittaa asiakas; sovellus vain linkittää siihen.
 

@@ -21,7 +21,7 @@ Tekniikka: React + TypeScript (Vite), Node + Express, Prisma, PostgreSQL ja JWT 
 | 2b | [docs/Nykyinen-sivusto.md](docs/Nykyinen-sivusto.md) | Asiakkaan nykyisen sivuston sisältö (luettu 2026-12-21) ja vastaukset A56–A65. Ei muokata jälkikäteen. | Valmis |
 | 3 | [docs/Domain.md](docs/Domain.md) | Käsitteet, luokat ja säännöt (K, J, C, V, M, B, R, P, I) sekä vastaukset A14–A21, A31–A44 ja A55. | Valmis |
 | 4 | [docs/specs.md](docs/specs.md) | Speksien hakemisto, riippuvuudet ja vahvistusta odottavat oletukset. | Valmis |
-| 5 | docs/specs/001–010 | Käyttäytyminen Given–When–Then-kriteereinä (A = onnistuu, H = hylätään). | Kesken: 001–010 valmiit, 011 aloittamatta |
+| 5 | docs/specs/001–011 | Käyttäytyminen Given–When–Then-kriteereinä (A = onnistuu, H = hylätään). | Valmis |
 | 6 | docs/arkkitehtuuri.md | Express-backendin kerrokset, React-frontendin rakenne, kiellot ja testit. | Ei aloitettu |
 | 7 | docs/rajapinta.md | Reitit, kentät, statuskoodit ja virhekoodit. | Ei aloitettu |
 | 8 | docs/asetukset.md | Arvot, jotka eivät ole koodissa (JWT-salaisuudet, DATABASE_URL, rajat). | Ei aloitettu |
@@ -33,7 +33,7 @@ Tekniikka: React + TypeScript (Vite), Node + Express, Prisma, PostgreSQL ja JWT 
 
 | Asia | Ratkaisee |
 |------|-----------|
-| Asiakkaan vastaus | Havainnot.md (A1–A13), Domain.md (A14–A21, A31–A44, A55), speksit (A22–A30, A45–A54, A66–A75) ja Nykyinen-sivusto.md (A56–A65) |
+| Asiakkaan vastaus | Havainnot.md (A1–A13), Domain.md (A14–A21, A31–A44, A55), speksit (A22–A30, A45–A54, A66–A78) ja Nykyinen-sivusto.md (A56–A65) |
 | Sääntö ja sen paikka (kerros) | Domain.md |
 | Käyttäytyminen, kriteerit, rajaukset | specs/ |
 | Kansiot, kerrokset, kiellot | arkkitehtuuri.md |
@@ -45,7 +45,7 @@ Jos kaksi dokumenttia sanoo eri asian samasta, pysähdy ja kysy.
 ## Työtapa
 
 - **Yksi tiedosto kerrallaan.** Käyttäjä opettelee samalla spec-pohjaista työtapaa, joten jokainen tiedosto käydään läpi ennen seuraavaa.
-- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A76).
+- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A79).
 - **Vastaukset viedään dokumentteihin.** Kun vastaus muuttaa domainia, päivitetään Domain.md:n luokat ja säännöt, ja sääntöön merkitään vastauksen tunnus (esim. "A16").
 - **Speksin rakenne** noudattaa Pelihuonetta ([../Pelihuone/docs/specs/007-uutiset.md](../Pelihuone/docs/specs/007-uutiset.md)): tavoite, oletukset (O), käyttäjätarinat, A-kriteerit, H-taulukko, ei-tavoitteet ja jäljitettävyys.
 - **Kirjaa lokiin.** Jokaisen työrupeaman lopuksi lisätään merkintä [LOKI.md](LOKI.md):hen: mitä tehtiin, mitä päätettiin ja mikä on seuraava askel.
