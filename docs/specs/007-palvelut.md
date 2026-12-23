@@ -1,6 +1,6 @@
 # 007 – Palvelut
 
-Lähteet: [Tilaus.md](../Tilaus.md), [Havainnot.md](../Havainnot.md), [Domain.md](../Domain.md), [Nykyinen-sivusto.md](../Nykyinen-sivusto.md) (alkutilanteen palvelut, vastaukset A56, A57 ja A62). Kuvat: [006](006-blogi.md). Julkinen sivusto: [010](010-julkinen-sivusto-ja-kieli.md).
+Lähteet: [Tilaus.md](../Tilaus.md), [Havainnot.md](../Havainnot.md), [Domain.md](../Domain.md), [Nykyinen-sivusto.md](../Nykyinen-sivusto.md) (alkutilanteen palvelut, vastaukset A56, A57 ja A62). Kuvat: [006](006-blogi.md). Hakukonenäkyvyys: [arkkitehtuuri.md](../arkkitehtuuri.md) (vastaukset A79 ja A88–A90). Julkinen sivusto: [010](010-julkinen-sivusto-ja-kieli.md).
 
 Tilaus: "verkkosivusto, jossa kerrotaan yrityksen tarjoamista palveluista."
 
@@ -124,6 +124,16 @@ SuperAdmin kertoo sivuston kävijöille, mitä palveluita yritys tarjoaa, esim. 
 - When seed ajetaan kaksi kertaa
 - Then Perus taksipalvelu, Kela-kyydit, Ennakkovaraukset, Pitkät matkat, Yritysasiakkaat ja Perhekuljetukset ovat hallintalistalla tässä järjestyksessä, kukin kerran ja piilotettuina, ja Kela-kyytien kuvauksessa ovat Kelan tilausnumero 0800 415 700 ja autonumero 12944 (P3, O9, O12)
 
+**A18. Kuva nimetään palvelun mukaan**
+- Given palvelun "Kela-kyydit" osoite päättyy `kela-kyydit`
+- When SuperAdmin lisää palveluun kuvan `DSC00123.png`
+- Then kuvan osoite on `/kuvat/palvelut/kela-kyydit.webp`, ja kuva on WebP-muodossa (B8, B11, P5)
+
+**A19. Vaihdettu kuva saa uuden nimen, otsikon muutos ei**
+- Given palvelun kuva on `kela-kyydit.webp`
+- When SuperAdmin muuttaa otsikoksi "Kela-taksi Mikkeli" ja vaihtaa kuvan
+- Then uuden kuvan nimi on `kela-kyydit-2.webp`, koska osoitetunnus ei muutu (P7), ja vanha tiedosto poistuu levyltä (B7, B11)
+
 ### Hylkäykset
 
 Hylkäys ei muuta palvelua eikä jätä levylle uutta kuvatiedostoa.
@@ -136,7 +146,7 @@ Hylkäys ei muuta palvelua eikä jätä levylle uutta kuvatiedostoa.
 | H4 | – | otsikko on 101 merkkiä tai kuvaus 2001 merkkiä kummalla tahansa kielellä | hylätään: teksti on liian pitkä | P1 |
 | H5 | Palvelu "Lentokenttäkyydit" on olemassa, vaikka piilotettuna | lisätään palvelu tai muutetaan toisen palvelun otsikoksi "lentokenttäkyydit" | hylätään: samanniminen palvelu on jo olemassa | P4 |
 | H6 | Sama uusi otsikko lähetetään kahdessa samanaikaisessa lisäyksessä | molemmat saapuvat | toinen onnistuu, toinen hylätään: samanniminen palvelu on jo olemassa | P4 |
-| H7 | – | kuva on yli 5 MB tai muuta tyyppiä kuin JPEG, PNG tai WebP | hylätään samoilla virheillä kuin blogissa (006: H6–H8) | P5, B2 |
+| H7 | – | kuva on yli 15 MB tai muuta tyyppiä kuin JPEG, PNG tai WebP | hylätään samoilla virheillä kuin blogissa (006: H6–H8) | P5, B2 |
 | H8 | Kuvan käsittely tai tallennus epäonnistuu | tallennetaan palvelu kuvan kanssa | hylätään: kuvan tallennus epäonnistui | P5, B8 |
 | H9 | Palvelua ei ole | muokataan, piilotetaan, siirretään tai poistetaan se | hylätään: palvelua ei löydy | P2 |
 | H10 | Palvelu on piilotettu | kävijä avaa sen suoralla osoitteella tai hakee palvelulistan ohi frontin | piilotettua palvelua ei palauteta | P3 |
@@ -173,4 +183,5 @@ Kirjoita vastaus Vastaus-sarakkeeseen; tyhjä = edetään oletuksella.
 | P6 | A1, A13, A14, A15 |
 | P7 | A13, A15, A16 |
 | P8 | A14 |
-| B2, B7, B8 | A4, A5, A9, H7, H8 |
+| B2, B7, B8 | A4, A5, A9, A18, A19, H7, H8 |
+| B11 | A18, A19 |

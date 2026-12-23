@@ -159,7 +159,7 @@ Tämä speksi ei kata seuraavia:
 
 - Yksittäisten osien säännöt: blogi ([006](006-blogi.md)), palvelut ([007](007-palvelut.md)), ilmoitukset ([008](008-ilmoitukset.md)), kyytitilaus ([009](009-kyytitilaus.md)) ja kaluston kortin sisältö ([004](004-autot.md) A10).
 - Ulkoasu, värit, kuvat ja kiinteiden tekstien sanamuoto (ui.md). Sisällön pohjana on [Nykyinen-sivusto.md](../Nykyinen-sivusto.md).
-- Miten sivut tehdään hakukoneille luettaviksi (palvelimella valmiiksi tehty HTML vai selaimessa piirtyvä): arkkitehtuuri.md ja adr/.
+- Miten sivut tehdään hakukoneille luettaviksi (palvelimella valmiiksi tehty HTML vai selaimessa piirtyvä): arkkitehtuuri.md ja [ADR 0001](../adr/0001-palvelinpiirto.md).
 - Kävijätilastotyökalun valinta (arkkitehtuuri.md).
 - Tietosuojaselosteen teksti: asiakas kirjoittaa sen.
 - Muut kielet kuin suomi ja englanti, sekä hinnasto (vastaus A8).

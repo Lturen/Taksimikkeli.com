@@ -28,7 +28,7 @@ Tilauksen tila on **Uusi**, kunnes SuperAdmin tekee päätöksen, jonka jälkeen
 | O8 | Hallintalistalla ovat ensin Uudet tilaukset noutoajan mukaan (aikaisin ensin), sitten käsitellyt käsittelyajan mukaan (uusin ensin). | Päätetty |
 | O9 | SuperAdmineille lähtevä sähköposti (R7) on suomeksi lomakkeen kielestä riippumatta. Tilaajalle lähtevä on lomakkeen kielellä (R12). | Päätetty |
 | O10 | Sähköpostin "Avaa tilaus" -linkki vie kirjautumiseen, jos SuperAdmin ei ole kirjautunut, ja kirjautumisen jälkeen suoraan tilaukseen. | Päätetty |
-| O11 | Poisto kuukauden jälkeen (R10) tehdään kerran tunnissa ajettavalla tehtävällä, joten tilaus voi olla järjestelmässä enintään tunnin yli kuukauden. | Päätetty |
+| O11 | Poisto kuukauden jälkeen (R10) tehdään kerran vuorokaudessa ajettavalla tehtävällä, joten tilaus voi olla järjestelmässä enintään vuorokauden yli kuukauden. | Vahvistettu (vastaus A93) |
 
 ## Käyttäjätarinat
 

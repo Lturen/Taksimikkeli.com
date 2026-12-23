@@ -1,6 +1,6 @@
 # 006 – Blogi
 
-Lähteet: [Tilaus.md](../Tilaus.md), [Havainnot.md](../Havainnot.md), [Domain.md](../Domain.md). Julkinen sivusto: [010](010-julkinen-sivusto-ja-kieli.md).
+Lähteet: [Tilaus.md](../Tilaus.md), [Havainnot.md](../Havainnot.md), [Domain.md](../Domain.md), [arkkitehtuuri.md](../arkkitehtuuri.md) (hakukonenäkyvyys, vastaukset A79 ja A88–A90). Julkinen sivusto: [010](010-julkinen-sivusto-ja-kieli.md).
 
 Tilaus: "Sovelluksen frontissa pitää olla blogi osio navissa, johon kuljettajat voivat tehdä blogi postauksia työn ohella, postaukseen voidaan laittaa kuva, sekä tekstiä, muttei kuva ole pakollinen." (kirjoitusasu korjattu)
 
@@ -21,8 +21,11 @@ Työntekijät ja SuperAdmin julkaisevat hallintasivuilla blogipostauksia, joissa
 | O5 | Postauksessa näkyvät yrityksen nimi tai kirjoittajan oma nimi hänen valintansa mukaan (B10), julkaisuaika sekä muokkausaika, jos postausta on muokattu. Oletuksena näkyy yrityksen nimi. Sähköposti ei näy koskaan. | Vahvistettu (asiakas 2026-12-18) |
 | O9 | Oman nimen valinta tarkoittaa käyttäjän koko nimeä järjestelmässä. | Päätetty |
 | O6 | Postaus näytetään samalla kielellä, jolla se on kirjoitettu, myös kun sivuston kieli on englanti. | Vahvistettu (vastaus A21) |
-| O7 | 5 MB on 5 × 1024 × 1024 tavua, ja raja sisältyy sallittuun kokoon. | Päätetty |
+| O7 | 15 MB on 15 × 1024 × 1024 tavua, ja raja sisältyy sallittuun kokoon. Raja koskee alkuperäistä tiedostoa ennen muunnosta (B8). | Vahvistettu (vastaus A104) |
 | O8 | Jos vanhan kuvatiedoston poisto levyltä epäonnistuu, postauksen poisto tai muokkaus onnistuu silti, ja virhe kirjataan lokiin. | Päätetty |
+| O10 | Postauksella on oma osoite `/blogi/<osoitetunnus>`, joka muodostetaan otsikosta eikä muutu muokatessa (B12). | Vahvistettu (vastaus A89) |
+| O11 | Kirjoittaja valitsee postauksen kielen, oletus suomi. Postaus näkyy kummankin kielen polulla, ja `canonical` osoittaa kirjoituskielen polkuun (B13). | Vahvistettu (vastaus A89) |
+| O12 | Kuva tallennetaan WebP:nä enintään 1600 px leveänä, ja tiedosto nimetään postauksen osoitetunnuksesta (B8, B11). | Vahvistettu (vastaukset A88 ja A90) |
 
 ## Käyttäjätarinat
 
@@ -98,7 +101,7 @@ Työntekijät ja SuperAdmin julkaisevat hallintasivuilla blogipostauksia, joissa
 
 **A13. Raja-arvot**
 - Given Matti on kirjautunut
-- When otsikko on 1 tai 150 merkkiä, sisältö 1 tai 10 000 merkkiä ja kuva tasan 5 MB
+- When otsikko on 1 tai 150 merkkiä, sisältö 1 tai 10 000 merkkiä ja kuva tasan 15 MB
 - Then postaus julkaistaan (B1, B2, O7)
 
 **A14. Oma nimi näkyviin ja piiloon**
@@ -121,6 +124,36 @@ Työntekijät ja SuperAdmin julkaisevat hallintasivuilla blogipostauksia, joissa
 - When hän antaa sille 150 merkin kuvaustekstin tai jättää sen tyhjäksi
 - Then postaus julkaistaan molemmissa tapauksissa, ja ruudunlukija lukee annetun tekstin (B9)
 
+**A18. Postauksen osoite**
+- Given Matti kirjoittaa postauksen otsikolla "Uusi Mersu kalustoon!"
+- When hän julkaisee sen
+- Then postauksen osoite on `/blogi/uusi-mersu-kalustoon`, ja blogin etusivu linkittää siihen (B12, O10)
+
+**A19. Osoite ei muutu**
+- Given postauksen osoite on `/blogi/uusi-mersu-kalustoon`
+- When Matti muuttaa otsikoksi "Uusi Mercedes kalustoon"
+- Then otsikko muuttuu, mutta osoite pysyy samana (B12, O10)
+
+**A20. Sama otsikko**
+- Given postaus `/blogi/talvirenkaat-vaihdettu` on olemassa
+- When Liisa julkaisee postauksen samalla otsikolla
+- Then postaus julkaistaan osoitteeseen `/blogi/talvirenkaat-vaihdettu-2` (B12)
+
+**A21. Kuva nimetään postauksen mukaan**
+- Given Matti liittää postaukseen "Uusi Mersu kalustoon!" puhelimen kuvan `IMG_2041.jpg`, joka on 4000 px leveä
+- When hän julkaisee postauksen
+- Then kuvan osoite on `/kuvat/blogi/uusi-mersu-kalustoon.webp`, kuva on WebP-muodossa ja 1600 px leveä, eikä alkuperäistä nimeä näy missään (B8, B11, O12)
+
+**A22. Vaihdettu kuva saa uuden nimen**
+- Given postauksen kuva on `uusi-mersu-kalustoon.webp`
+- When Matti vaihtaa kuvan
+- Then uuden kuvan nimi on `uusi-mersu-kalustoon-2.webp`, ja vanha tiedosto poistuu levyltä (B7, B11)
+
+**A23. Englanninkielinen postaus**
+- Given Liisa valitsee kieleksi englannin ja julkaisee postauksen "Airport rides in winter"
+- When kävijä avaa sen osoitteesta `/blogi/airport-rides-in-winter`
+- Then teksti on englanniksi, ja sivun `canonical` osoittaa osoitteeseen `/en/blogi/airport-rides-in-winter` (B13, O11)
+
 ### Hylkäykset
 
 Hylkäys ei muuta postausta eikä jätä levylle uutta kuvatiedostoa.
@@ -132,7 +165,7 @@ Hylkäys ei muuta postausta eikä jätä levylle uutta kuvatiedostoa.
 | H3 | Matti on julkaissut postauksen | SuperAdmin yrittää muokata sitä | hylätään: ei oikeutta. SuperAdmin voi vain poistaa sen | B4 |
 | H4 | – | otsikko puuttuu, on pelkkiä välilyöntejä tai on 151 merkkiä | hylätään: otsikko on virheellinen | B1 |
 | H5 | – | sisältö puuttuu, on pelkkiä välilyöntejä tai on 10 001 merkkiä | hylätään: sisältö on virheellinen | B1 |
-| H6 | – | kuva on yhden tavun yli 5 MB | hylätään: kuva on enintään 5 MB | B2 |
+| H6 | – | kuva on yhden tavun yli 15 MB | hylätään: kuva on enintään 15 MB | B2 |
 | H7 | – | kuva on GIF, SVG tai PDF | hylätään: sallitut tyypit ovat JPEG, PNG ja WebP | B2 |
 | H8 | – | tekstitiedosto on nimetty `kuva.jpg` | hylätään: sallitut tyypit ovat JPEG, PNG ja WebP | B2 |
 | H9 | – | lähetetään kaksi kuvaa | hylätään: postauksessa voi olla yksi kuva | B2, O4 |
@@ -142,6 +175,8 @@ Hylkäys ei muuta postausta eikä jätä levylle uutta kuvatiedostoa.
 | H13 | Matti on julkaissut postauksen yrityksen nimellä | kävijä hakee postauksen ohi frontin | vastauksessa on vain yrityksen nimi, ei Matin nimeä eikä Id:tä | B10 |
 | H14 | – | kuvan kuvausteksti on 151 merkkiä, tai se annetaan ilman kuvaa | hylätään: kuvausteksti on virheellinen | B9 |
 | H15 | Piilotietojen poisto epäonnistuu, esim. kuvatiedosto on rikki | julkaistaan postaus kuvan kanssa | hylätään: kuvaa ei voi käsitellä. Kuvaa ei julkaista piilotietojen kanssa | B8 |
+| H16 | – | postauksen kieleksi annetaan muu kuin suomi tai englanti | hylätään: kieli on virheellinen | B13 |
+| H17 | – | kävijä avaa osoitteen `/blogi/ei-ole-olemassa` | sivua ei löydy, status 404 | B12 |
 
 ## Ei-tavoitteet
 
@@ -173,7 +208,10 @@ Kaikkiin on vastattu 2026-12-18.
 | B4 | A5, A8, A9, A10, A14, H1, H2, H3, H11 |
 | B5 | A1, A5, H10 |
 | B6 | A3, A4, A10, H11 |
-| B7 | A6, A7, A8 |
-| B8 | A16, H15 |
+| B7 | A6, A7, A8, A22 |
+| B8 | A16, A21, H15 |
 | B9 | A17, H14 |
 | B10 | A1, A14, A15, H13 |
+| B11 | A21, A22 |
+| B12 | A18, A19, A20, H17 |
+| B13 | A23, H16 |

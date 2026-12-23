@@ -108,7 +108,7 @@ Tämä speksi ei kata seuraavia:
 
 - Kirjautuminen ja kirjautumisen esto ([001](001-kirjautuminen.md)).
 - Salasanan vaihto ja käyttäjän poisto toimintoina (003). Tässä kuvataan vain niiden vaikutus tokeneihin.
-- Tokenien säilytyspaikka selaimessa (adr/).
+- Tokenien säilytyspaikka selaimessa ([ADR 0002](../adr/0002-tokenien-sailytys.md)).
 - Lista omista laitteista ja "kirjaudu ulos kaikkialta" -painike.
 - Vanhentuneiden refresh-token-rivien siivous tietokannasta.
 - Reitit, kentät ja statuskoodit (rajapinta.md).

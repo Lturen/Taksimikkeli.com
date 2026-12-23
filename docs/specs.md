@@ -14,8 +14,8 @@ Speksit ovat kansiossa [specs/](specs/).
 | 002 | [Tokenit ja uloskirjautuminen](specs/002-tokenit-ja-uloskirjautuminen.md) | Access- ja refresh-token, tokenin uusiminen (rotaatio), uudelleenkäytön tunnistus ja uloskirjautuminen. | J3–J9, K10 |
 | 003 | [Käyttäjien hallinta](specs/003-kayttajien-hallinta.md) | SuperAdmin lisää, muokkaa ja poistaa työntekijöitä, asettaa salasanan ja vaihtaa oman sähköpostinsa; käyttäjä vaihtaa oman salasanansa. | K1, K5–K9, K11–K13, J2, J9, J10 |
 | 004 | [Autot](specs/004-autot.md) | SuperAdmin lisää, muokkaa ja poistaa autoja sekä siirtää auton huoltoon. Kaluston kortissa näkyy autonumero. | C1–C5, C7 |
-| 005 | [Vuorokalenteri](specs/005-vuorokalenteri.md) | SuperAdmin merkitsee kuljettajien vuorot autoille; kaikki kirjautuneet näkevät kalenterin. | V1–V9, C4 |
-| 006 | [Blogi](specs/006-blogi.md) | Kirjautunut käyttäjä julkaisee postauksen (teksti ja valinnainen kuva); kuka tahansa lukee. | B1–B10 |
+| 005 | [Vuorokalenteri](specs/005-vuorokalenteri.md) | SuperAdmin merkitsee kuljettajien vuorot autoille; kaikki kirjautuneet näkevät kalenterin. | V1–V10, C4 |
+| 006 | [Blogi](specs/006-blogi.md) | Kirjautunut käyttäjä julkaisee postauksen (teksti ja valinnainen kuva); kuka tahansa lukee. | B1–B13 |
 | 007 | [Palvelut](specs/007-palvelut.md) | SuperAdmin hallitsee julkisen sivun palveluita kahdella kielellä ja valinnaisella kuvalla. Jokaisella on oma sivu ja navigaatiolinkki. | P1–P8, B2, B7–B9 |
 | 008 | [Ilmoitukset](specs/008-ilmoitukset.md) | SuperAdmin julkaisee etusivulle ajankohtaisia ilmoituksia voimassaoloajalla. | I1–I5 |
 | 009 | [Kyytitilaus](specs/009-kyytitilaus.md) | Kävijä toivoo kyytiä paikasta toiseen haluamaansa aikaan; SuperAdmin saa sähköpostin ja hyväksyy tai hylkää tilauksen järjestelmässä; päätöksestä lähtee tilaajalle sähköposti; tilaus poistuu kuukauden jälkeen. | R1–R15, C6 |
@@ -46,7 +46,7 @@ Asiakas ei ole ottanut kantaa näihin arvoihin, vaan ne ovat suunnittelijan olet
 | 003 | Nimi 1–100 merkkiä. SuperAdmin kertoo salasanan työntekijälle itse. Käyttäjälista näkyy vain SuperAdminille. |
 | 004 | Paikkamäärä 1–8 ja autonumero 1–10 numeroa (C2). |
 | 005 | Vuoron enimmäiskesto 24 h (V1). Kalenterihaun enimmäisväli 62 päivää (V7). |
-| 006 | Otsikko 1–150 ja sisältö 1–10 000 merkkiä (B1). Kuva enintään 5 MB (B2, vahvistettu A7). Postaus julkaistaan heti ilman ennakkohyväksyntää. Blogissa 10 postausta sivulla. |
+| 006 | Otsikko 1–150 ja sisältö 1–10 000 merkkiä (B1). Kuva enintään 15 MB (B2, vahvistettu A104). Postaus julkaistaan heti ilman ennakkohyväksyntää. Blogissa 10 postausta sivulla. |
 | 007 | Otsikko 1–100 ja kuvaus 1–2000 merkkiä (P1). |
 | 009 | Enintään 5 kyytitilausta tunnissa samasta IP-osoitteesta (R6). SuperAdminin viesti tilaajalle enintään 1000 merkkiä (R14). Noutoaika 2 h – 3 kk etukäteen (R2) ja kenttien pituudet (009 O1) vahvistettu vastauksilla A68 ja A71. |
 

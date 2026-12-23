@@ -4,9 +4,105 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Kaikki speksit 001–011 ovat valmiit. Seuraavaksi docs/arkkitehtuuri.md:** Express-backendin kerrokset, React-frontendin rakenne, kiellot ja testit. Ratkaistavana mm. hakukonenäkyvyys (palvelimella tehty HTML vai selaimessa piirtyvä, Havainnot.md) ja kävijätilastotyökalu (010). Mallina [../Pelihuone](../Pelihuone/).
+**Suunnitteludokumentit ovat valmiit.** Seuraavaksi käydään [docs/specs.md](docs/specs.md):n vahvistusta odottavat oletukset läpi asiakkaan kanssa, ja sitten aloitetaan koodi speksi kerrallaan: testit kriteereistä ensin, sitten koodi.
 
-Sen jälkeen rajapinta.md, asetukset.md, ui.md, adr/ ja README.md.
+---
+
+## 2026-12-23 — Kuvan kokoraja 15 MB
+
+- A104: edetään 15 megatavulla. Päivitetty B2 ja sanasto (Domain.md), 006 O7, A13 ja H6, 007 H7, rajapinta.md, specs.md, asetukset.md (`IMAGE_MAX_BYTES=15728640`) ja README.md (`client_max_body_size 16m`).
+
+## 2026-12-23 — Kuvan kokoraja
+
+- Käyttäjä kysyi, muunnetaanko blogin kuva automaattisesti WebP:ksi: kyllä, B8 (WebP, enintään 1600 px, sijaintitiedot pois) ja B11 (nimi postauksen mukaan).
+- Havaittu: 5 MB:n raja (B2, A7) koskee alkuperäistä tiedostoa, ja puhelimen kuvat ovat usein suurempia. Lisättiin kysymys A104 asetukset.md:hen, oletus 15 MB.
+
+## 2026-12-23 — README
+
+- Kirjoitettiin README.md: kuvaus, dokumentit, miten toimivuus todistetaan (automaattiset testit kolmella tasolla, frontendin testit, laatukomennot, käsin tehtävä hyväksymistestaus, Googlen työkalut ja tuotannon savutesti), käynnistys kehityksessä, komennot ja käyttöönotto tuotannossa (systemd, cron 03:00, varmuuskopiot, nginx ja tietoturvaotsikot).
+- Komentojen nimet päätettiin: `npx prisma db seed`, `npm run create-superadmin`, `npm run reset-superadmin-password`, `npm run purge:ride-orders`.
+- Korjattu ristiriita: sivuston kiinteät kuvat ovat kansiossa `web/public/sivusto/` (osoite `/sivusto/…`), koska `/kuvat/` on API:n ladatuille kuville (ui.md, arkkitehtuuri.md).
+- Havaittu: nginxin oletusraja 1 MB hylkäisi 5 MB:n kuvan, joten `client_max_body_size 6m`. PostgreSQL:n `btree_gist` voi vaatia pääkäyttäjän.
+
+## 2026-12-23 — Arkkitehtuuripäätökset
+
+- docs/adr/ Pelihuoneen mallin mukaan (konteksti, vaihtoehdot, päätös, seuraukset, mitä ei ratkaise):
+  - 0001 palvelinpiirto: React Routerin framework-tila; julkiset sivut palvelimella, hallinta selaimessa (A79).
+  - 0002 tokenien säilytys: access-token muistissa, refresh-token httpOnly/Secure/SameSite=Strict-evästeessä polulla `/api/auth`; välilehtien lukitus (A25, A84). Secure-lippu `PUBLIC_SITE_URL`:n mukaan kuten asetukset.md.
+  - 0003 salasanan tiivistys: SHA-256 frontissa, bcrypt backendissä (K3b, K4). Kirjattu myös heikkoudet: pituus vain frontissa, HTTPS pakollinen, suolaton SHA-256.
+- Tietoturvaotsikot (CSP, HSTS) jätettiin README.md:n käyttöönotto-ohjeeseen.
+
+## 2026-12-23 — Käyttöliittymä valmis
+
+- A103: oletus, favicon on VOLA-logon tiesymboli. ui.md tilaan valmis.
+- Käyttäjä kysyy asiakkaalta isommat kuvat myöhemmin; siihen asti käytetään kansion Kuvia/ kuvia.
+
+## 2026-12-23 — Ulkoasu nykyisen sivuston pohjalta
+
+- Vastaukset: A97 ei keltaista, pohjana nykyinen sivusto; A98 ylänavigaatioon VO-LA Vernerin logo; A99 kansion Kuvia/ kuvat etusivulle. A100–A102 oletuksella.
+- Nykyisen sivuston tyylitiedostosta luettiin värit (`#071923`, `#0196CE`, `#0B4F71`, `#EAF8FC`, `#1A1A1A`, `#5F6B73`) ja fontit (Montserrat, Alata). Fontit ladataan omalta palvelimelta, ei Googlelta (suostumus, 010 O8). Valkoinen teksti siniselle jää alle AA-kontrastin pienessä tekstissä, joten linkit ovat tummemmalla sinisellä.
+- Ylänavigaation tausta on `#101F28`, koska logossa on oma tumma tausta. Kuvat ovat noin 650 px leveitä, joten esittelykuva on tekstin vieressä eikä koko näytön taustana.
+- Uusi kysymys A103: favicon. Nykyinen favicon on Mercedeksen tähti (tavaramerkki); oletus on VOLA-logon tiesymboli.
+- arkkitehtuuri.md: `web/public/fonts/` ja `web/public/kuvat/` (myöhemmin `sivusto/`). Havainnot.md: merkintä ulkoasun linjauksen muutoksesta.
+
+## 2026-12-23 — Käyttöliittymän luonnos
+
+- Kirjoitettiin docs/ui.md Pelihuoneen mallin mukaan: julkisten ja hallintasivujen osoitteet (hallinta polussa `/hallinta`, kirjautuminen `/kirjaudu`, lomake `/tilaa-kyyti`), navigaatio, kielet ja aikamuodot, värit, logo ja favicon, saavutettavuus, tilat, sivukohtaiset vaatimukset ja sähköpostien sisältö.
+- Päätettiin: osoitteiden sanat ovat suomeksi myös `/en`-polulla, jotta osoitetunnus on sama (P7, B12). Palveluiden järjestys muutetaan painikkeilla, ei raahaamalla. Sähköpostien tekstit ovat backendissä.
+- Mercedeksen tähteä ei käytetä logona eikä faviconina (tavaramerkki); kysymys A98.
+- Avoinna A97–A102: värit, logo ja favicon, kuvat, hallinnan kieli, aloitussivu ja kalenterinäkymä.
+
+## 2026-12-23 — Asetukset valmiit
+
+- A95 ja A96: oletukset. Vuoron lisätieto on enintään 500 merkkiä: uusi sääntö V10 Domain.md:hen, speksiin 005 H20 ja jäljitettävyys. Sähköpostit lähtevät osoitteesta noreply@taksimikkeli.com, ja tilaajan vastaus päätösviestiin menee osoitteeseen mikko@taksimikkeli.com.
+- Käyttäjä tarkisti, että Mikko saa ilmoituksen uudesta kyytitilauksesta: kyllä, R7 lähettää sähköpostin kaikille SuperAdmineille heidän käyttäjätiliensä osoitteisiin. Viestissä ei ole tilaajan henkilötietoja (A40), ja tilaaja ei saa kuittausta sähköpostiin (A69).
+- asetukset.md tilaan valmis, AGENTS.md päivitetty.
+
+## 2026-12-23 — Asetusten luonnos
+
+**Tehty**
+- Kirjoitettiin [docs/asetukset.md](docs/asetukset.md) Pelihuoneen mallilla: miten asetukset kulkevat, ympäristömuuttujat aiheittain (kirjautuminen, käyttäjät ja vuorot, blogi ja kuvat, kyytitilaus, sähköposti, palvelin, frontend) oletuksineen, julkisuuksineen ja vahvistustiloineen sekä mitä ei ole asetuksina.
+- [rajapinta.md](docs/rajapinta.md):n Settings-tyyppiin lisättiin `shiftInfoMaxLength`.
+- Kysymykset A95–A96. [AGENTS.md](AGENTS.md) päivitetty, seuraava vapaa numero on A97.
+
+**Päätökset (luonnoksessa)**
+- Kaikki asetukset ovat ympäristömuuttujia, ja ne tarkistetaan käynnistyksessä. Koodissa ei ole oletusarvoja; oletukset ovat `.env.example`-tiedostossa ja testeissä.
+- Poiston ajastus on palvelimen cron-rivi, ei sovelluksen asetus.
+- Yrityksen tiedot rakenteisessa tiedossa ovat frontendin kiinteitä tekstejä, eivät asetuksia (010 O13).
+
+---
+
+## 2026-12-23 — Rajapinta
+
+**Tehty**
+- Kirjoitettiin [docs/rajapinta.md](docs/rajapinta.md) Pelihuoneen mallilla: yleiset säännöt, virhevastaus, sivutus, kuvalliset lomakkeet, kuvien osoitteet, reitit (oma tili, hallinta, julkinen sivusto), tyypit, pyynnöt ja vastaukset speksi kerrallaan, statuskoodit, virhekoodit sääntöineen ja kriteereineen sekä tiedot, joita API ei palauta.
+- Kysymykset A92–A94 vastattu: kuva lähetetään samassa pyynnössä ja on valinnainen (A92), vanhat kyytitilaukset poistetaan kerran vuorokaudessa (A93; speksin 009 O11 korjattu tunnista vuorokauteen), autoon liitetyt muistiinpanot tulevat autolistan mukana (A94).
+- [AGENTS.md](AGENTS.md) päivitetty, seuraava vapaa numero on A95.
+
+**Päätökset**
+- Julkinen sivusto käyttää omia reittejään `/api/site/...` ja parametria `lang`; hallinta käyttää resurssireittejä. Julkiset tekstit palautetaan muodossa `{ text, lang }`, jotta sivu tietää, milloin suomenkielinen teksti on korvannut puuttuvan englanninkielisen.
+- 400 = jäsennysvirhe ennen use casea, 422 = sääntö hylkää arvon, 409 = muiden tietojen tai kohteen tila estää. Vanhentunut access-token antaa oman koodin `TOKEN_EXPIRED`, jotta frontend osaa uusia sen.
+- Blogin julkinen vastaus sisältää valmiin `byline`-nimen (yritys tai kirjoittaja), joten piilotettu nimi ei koskaan lähde palvelimelta (B10).
+- Kyytitilauksen lähettäjä ei saa vastauksessa tilauksen tunnistetta.
+
+---
+
+## 2026-12-23 — Arkkitehtuuri
+
+**Tehty**
+- Kirjoitettiin [docs/arkkitehtuuri.md](docs/arkkitehtuuri.md) Pelihuoneen mallilla: kerrokset kansioina (`domain`, `application`, `infrastructure`, `api`, lisäksi `cli`), säännöt kerroksittain, teknologiat, kansiorakenne, suunta, konventiot, kiellot, tietokannan turvaverkot, kyytitilauksen kulku, testit, frontend, hakukonenäkyvyys, ei-tavoitteet ja valmis. Kysymykset A79–A91 on vastattu.
+- Asiakkaan vastauksesta A79 (hakukoneoptimointi edellä) uudet säännöt [Domain.md](docs/Domain.md):hen: B11 (kuvan nimi sivun osoitetunnuksesta), B12 (blogipostauksen osoite), B13 (postauksen kieli ja canonical); B8 laajennettiin (WebP, enimmäisleveys); `Slug` on oma VO. Speksit [006](docs/specs/006-blogi.md) (O10–O12, A18–A23, H16–H17) ja [007](docs/specs/007-palvelut.md) (A18–A19) päivitetty.
+- [Havainnot.md](docs/Havainnot.md): hakukoneoptimointi ja Google Analytics tietosuojaselosteen kirjoittajalle.
+- [AGENTS.md](AGENTS.md) päivitetty, seuraava vapaa numero on A92.
+
+**Päätökset**
+- Frontend on React Routerin framework-tilassa: julkiset sivut piirretään palvelimella (loader), hallintasivut selaimessa (clientLoader). Tuotannossa kaksi Node-prosessia nginxin takana (A79, A82).
+- Kävijätilastot Google Analytics 4:llä vain suostumuksella. Asiakas ensin kielsi, sitten valitsi sen (A80); A87 jäi tarpeettomaksi.
+- Oletukset hyväksyttiin: cron poistaa vanhat kyytitilaukset (A81), Linux-virtuaalipalvelin EU:ssa (A82), PostgreSQL-testikanta (A83), refresh-token httpOnly-evästeessä ja access-token muistissa (A84), `zod` API-kerroksessa (A85), `date-fns` ja `@date-fns/tz` (A86), kuvien nimet osoitetunnuksesta (A88), blogin osoitteet (A89), WebP ja 1600 px (A90), rakenteinen tieto yrityksestä (A91).
+- Kerrosten suunnan valvovat ESLintin `no-restricted-imports` ja arkkitehtuuritesti. R6 ja J2 lasketaan tietokannasta sääntöinä, ei rate limit -paketilla.
+
+**Seuraavaksi**
+- rajapinta.md (ks. Seuraava askel ylhäällä).
 
 ---
 

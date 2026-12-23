@@ -22,18 +22,18 @@ Tekniikka: React + TypeScript (Vite), Node + Express, Prisma, PostgreSQL ja JWT 
 | 3 | [docs/Domain.md](docs/Domain.md) | Käsitteet, luokat ja säännöt (K, J, C, V, M, B, R, P, I) sekä vastaukset A14–A21, A31–A44 ja A55. | Valmis |
 | 4 | [docs/specs.md](docs/specs.md) | Speksien hakemisto, riippuvuudet ja vahvistusta odottavat oletukset. | Valmis |
 | 5 | docs/specs/001–011 | Käyttäytyminen Given–When–Then-kriteereinä (A = onnistuu, H = hylätään). | Valmis |
-| 6 | docs/arkkitehtuuri.md | Express-backendin kerrokset, React-frontendin rakenne, kiellot ja testit. | Ei aloitettu |
-| 7 | docs/rajapinta.md | Reitit, kentät, statuskoodit ja virhekoodit. | Ei aloitettu |
-| 8 | docs/asetukset.md | Arvot, jotka eivät ole koodissa (JWT-salaisuudet, DATABASE_URL, rajat). | Ei aloitettu |
-| 9 | docs/ui.md | Sivut, navigaatio, kielet ja ulkoasu. | Ei aloitettu |
-| 10 | docs/adr/ | Arkkitehtuuripäätökset (ensimmäinen: salasanan tiivistys frontissa ja backendissä, tokenien säilytys selaimessa). | Ei aloitettu |
-| 11 | README.md | Projektin yleiskuvaus ja käynnistysohje. | Ei aloitettu |
+| 6 | [docs/arkkitehtuuri.md](docs/arkkitehtuuri.md) | Express-backendin kerrokset, React-frontendin rakenne, kiellot ja testit sekä vastaukset A79–A91. | Valmis |
+| 7 | [docs/rajapinta.md](docs/rajapinta.md) | Reitit, kentät, statuskoodit ja virhekoodit sekä vastaukset A92–A94. | Valmis |
+| 8 | [docs/asetukset.md](docs/asetukset.md) | Arvot, jotka eivät ole koodissa (JWT-salaisuudet, DATABASE_URL, rajat) sekä vastaukset A95–A96. | Valmis |
+| 9 | [docs/ui.md](docs/ui.md) | Sivut ja osoitteet, navigaatio, kielet, ulkoasu, tilat ja sähköpostit sekä vastaukset A97–A103. | Valmis |
+| 10 | [docs/adr/](docs/adr/) | Arkkitehtuuripäätökset: 0001 palvelinpiirto, 0002 tokenien säilytys, 0003 salasanan tiivistys. | Valmis |
+| 11 | [README.md](README.md) | Yleiskuvaus, miten toimivuus testataan, käynnistys kehityksessä ja käyttöönotto tuotannossa. | Valmis |
 
 ## Mikä dokumentti voittaa
 
 | Asia | Ratkaisee |
 |------|-----------|
-| Asiakkaan vastaus | Havainnot.md (A1–A13), Domain.md (A14–A21, A31–A44, A55), speksit (A22–A30, A45–A54, A66–A78) ja Nykyinen-sivusto.md (A56–A65) |
+| Asiakkaan vastaus | Havainnot.md (A1–A13), Domain.md (A14–A21, A31–A44, A55), speksit (A22–A30, A45–A54, A66–A78), Nykyinen-sivusto.md (A56–A65), arkkitehtuuri.md (A79–A91), rajapinta.md (A92–A94), asetukset.md (A95–A96, A104) ja ui.md (A97–A103) |
 | Sääntö ja sen paikka (kerros) | Domain.md |
 | Käyttäytyminen, kriteerit, rajaukset | specs/ |
 | Kansiot, kerrokset, kiellot | arkkitehtuuri.md |
@@ -45,7 +45,7 @@ Jos kaksi dokumenttia sanoo eri asian samasta, pysähdy ja kysy.
 ## Työtapa
 
 - **Yksi tiedosto kerrallaan.** Käyttäjä opettelee samalla spec-pohjaista työtapaa, joten jokainen tiedosto käydään läpi ennen seuraavaa.
-- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A79).
+- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A105).
 - **Vastaukset viedään dokumentteihin.** Kun vastaus muuttaa domainia, päivitetään Domain.md:n luokat ja säännöt, ja sääntöön merkitään vastauksen tunnus (esim. "A16").
 - **Speksin rakenne** noudattaa Pelihuonetta ([../Pelihuone/docs/specs/007-uutiset.md](../Pelihuone/docs/specs/007-uutiset.md)): tavoite, oletukset (O), käyttäjätarinat, A-kriteerit, H-taulukko, ei-tavoitteet ja jäljitettävyys.
 - **Kirjaa lokiin.** Jokaisen työrupeaman lopuksi lisätään merkintä [LOKI.md](LOKI.md):hen: mitä tehtiin, mitä päätettiin ja mikä on seuraava askel.

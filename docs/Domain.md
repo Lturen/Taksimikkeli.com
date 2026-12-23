@@ -3,7 +3,7 @@
 Domain-malli kuvaa luokat ja liiketoimintasäännöt riippumatta tallennustavasta (Prisma ja PostgreSQL ovat infrastruktuuria).
 Ulkoasu ja julkisen sivun kiinteät tekstit (ja niiden käännökset) kuuluvat UI:hin, eivät tähän. Palvelut ja ilmoitukset ovat SuperAdminin muokattavaa dataa, joten ne ovat domainissa, ja niiden tekstit tallennetaan suomeksi ja englanniksi (A19).
 
-Lähteet: [Tilaus.md](Tilaus.md), [Havainnot.md](Havainnot.md) (A1–A13) ja tämän tiedoston kysymykset (A14–A21, A31–A44 ja A55). Vastaukset A22–A30 ja A45–A54 ovat spekseissä (hakemisto: [specs.md](specs.md)). Asiakkaan nykyisen sivuston perusteella tehdyt vastaukset A56–A65 ovat tiedostossa [Nykyinen-sivusto.md](Nykyinen-sivusto.md).
+Lähteet: [Tilaus.md](Tilaus.md), [Havainnot.md](Havainnot.md) (A1–A13) ja tämän tiedoston kysymykset (A14–A21, A31–A44 ja A55). Vastaukset A22–A30 ja A45–A54 ovat spekseissä (hakemisto: [specs.md](specs.md)). Asiakkaan nykyisen sivuston perusteella tehdyt vastaukset A56–A65 ovat tiedostossa [Nykyinen-sivusto.md](Nykyinen-sivusto.md). Hakukonenäkyvyyden vastaukset A79 ja A88–A90 ovat tiedostossa [arkkitehtuuri.md](arkkitehtuuri.md).
 
 ## Sanasto
 
@@ -18,8 +18,9 @@ Lähteet: [Tilaus.md](Tilaus.md), [Havainnot.md](Havainnot.md) (A1–A13) ja tä
 | **Vuoro** | `Shift` | Yhden kuljettajan työvuoro yhdellä autolla tietyllä aikavälillä. |
 | **Muistiinpano** | `Note` | Kirjautuneen käyttäjän kirjoittama sisäinen teksti, joka voi liittyä autoon, vuoroon, päivään tai mihin tahansa muuhun aiheeseen. |
 | **Aikaväli** | `TimeRange` | Alkamis- ja päättymisaika, jossa alku on ennen loppua. |
-| **Blogipostaus** | `BlogPost` | Kirjautuneen käyttäjän julkaisema teksti, jossa voi olla yksi kuva. |
-| **Kuva** | `Image` | Blogipostaukseen tai palveluun liitetty kuvatiedosto (JPEG, PNG tai WebP, enintään 5 MB). |
+| **Blogipostaus** | `BlogPost` | Kirjautuneen käyttäjän julkaisema teksti, jossa voi olla yksi kuva ja jolla on oma osoite. |
+| **Osoitetunnus** | `Slug` | Sivun osoitteen loppuosa, joka muodostetaan otsikosta (esim. `kela-kyydit`). Palvelulla ja blogipostauksella on oma, ja kuvan tiedostonimi muodostetaan siitä (P7, B11, B12). |
+| **Kuva** | `Image` | Blogipostaukseen tai palveluun liitetty kuvatiedosto. Vastaanotetaan JPEG-, PNG- tai WebP-muodossa (enintään 15 MB, A104), tallennetaan WebP:nä ja nimetään sivun osoitetunnuksen mukaan (B8, B11). |
 | **Kyytitilaus** | `RideOrder` | Asiakkaan julkisella lomakkeella lähettämä pyyntö taksikyydistä. |
 | **Palvelu** | `ServiceOffering` | SuperAdminin julkiselle sivulle lisäämä kuvaus yrityksen palvelusta (esim. lentokenttäkyydit). |
 | **Ilmoitus** | `Announcement` | SuperAdminin etusivulle julkaisema ajankohtainen tiedote, jolla voi olla voimassaoloaika. |
@@ -61,7 +62,7 @@ Seed luo alkutilanteen (Mercedes-Benz E-sarja ja VW Caddy Maxi); sen jälkeen Su
 - Kuljettaja (Käyttäjä, kumpi tahansa rooli; A36)
 - Auto (A2)
 - Aikaväli (Alkaa, Päättyy)
-- Lisätieto (valinnainen; SuperAdminin teksti vuorosta, eri asia kuin Muistiinpano)
+- Lisätieto (valinnainen; SuperAdminin teksti vuorosta, eri asia kuin Muistiinpano; enintään 500 merkkiä, V10)
 - Luonut (Käyttäjä, SuperAdmin)
 
 ### Muistiinpano
@@ -79,8 +80,10 @@ Seed luo alkutilanteen (Mercedes-Benz E-sarja ja VW Caddy Maxi); sen jälkeen Su
 - Kirjoittaja (Käyttäjä)
 - Näytä kirjoittajan nimi (kyllä | ei; oletus ei, jolloin sivustolla näkyy yrityksen nimi)
 - Otsikko
+- Osoitetunnus (`slug`, uniikki; muodostetaan otsikosta, B12, A89)
+- Kieli (fi | en; kieli, jolla postaus on kirjoitettu, oletus fi; B13)
 - Sisältö (pelkkää tekstiä)
-- Kuva (valinnainen: tiedostonimi palvelimella, tyyppi, koko ja valinnainen kuvausteksti)
+- Kuva (valinnainen: tiedostonimi palvelimella (B11), leveys, korkeus ja valinnainen kuvausteksti)
 - Julkaistu
 - Muokattu (tyhjä, jos ei muokattu)
 
@@ -110,7 +113,7 @@ Seed luo alkutilanteen (Mercedes-Benz E-sarja ja VW Caddy Maxi); sen jälkeen Su
 - Id
 - Otsikko (Käännetty teksti)
 - Kuvaus (Käännetty teksti, pelkkää tekstiä)
-- Kuva (valinnainen; A20) ja sen kuvausteksti (Käännetty teksti, valinnainen)
+- Kuva (valinnainen; A20: tiedostonimi palvelimella (B11), leveys ja korkeus) ja sen kuvausteksti (Käännetty teksti, valinnainen)
 - Osoitetunnus (`slug`, uniikki; sivun osoitteen loppuosa, esim. `lentokenttakyydit`)
 - Järjestysnumero (määrää näyttöjärjestyksen)
 - Näkyvissä (kyllä | ei)
@@ -188,6 +191,7 @@ Paikka-sarake kertoo, missä kerroksessa sääntö valvotaan:
 | V7 | Kalenterihaun aikaväli on enintään 62 päivää. | Service | Estää liian raskaan kyselyn. |
 | V8 | Päällekkäisyys tarkoittaa, että aikavälit leikkaavat. Vuoro, joka alkaa täsmälleen toisen päättyessä, ei ole päällekkäinen. | Domain (`TimeRange.Overlaps`) | Peräkkäiset vuorot samalla autolla ovat normaali vuoronvaihto. |
 | V9 | Vuoroa ei voi luoda menneisyyteen, eikä tulevaa vuoroa siirtää alkamaan menneisyydessä. Kesken olevasta vuorosta voi muuttaa vain päättymisaikaa, eikä uusi aika saa olla menneisyydessä. Ajat ovat minuutin tarkkuudella, ja kuluva minuutti kelpaa. Päättynyttä vuoroa ei voi muokata. Alkanutta vuoroa ei voi poistaa. | Domain (`Shift.Create(…, now)`, `Shift.Update(…, now)`) | A17, A37. Jos kuljettaja sairastuu, vuoro päätetään ja toinen kuljettaja saa uuden vuoron. |
+| V10 | Vuoron lisätieto on pelkkää tekstiä ja enintään 500 merkkiä. | Domain | A95 (asetukset.md). Raja on asetus `SHIFT_INFO_MAX_LENGTH`. |
 
 ### Muistiinpano
 | # | Sääntö | Paikka | Syy |
@@ -215,15 +219,18 @@ Paikka-sarake kertoo, missä kerroksessa sääntö valvotaan:
 | # | Sääntö | Paikka | Syy |
 |---|---|---|---|
 | B1 | Otsikko on 1–150 merkkiä ja sisältö 1–10 000 merkkiä. Sisältö on pelkkää tekstiä. | Domain | Tarvitsee vain postauksen omat tiedot. Pelkkä teksti estää HTML-injektion. |
-| B2 | Kuva on valinnainen. Sallitut tyypit ovat JPEG, PNG ja WebP, ja koko on enintään 5 MB. Tyyppi tarkistetaan tiedoston sisällöstä, ei pelkästä päätteestä. | Domain (tyyppi ja koko) + Infrastructure (sisällön tunnistus) | Tilaus; A7. Pääte on helppo väärentää. |
+| B2 | Kuva on valinnainen. Sallitut tyypit ovat JPEG, PNG ja WebP, ja alkuperäisen tiedoston koko on enintään 15 MB (A104). Tyyppi tarkistetaan tiedoston sisällöstä, ei pelkästä päätteestä. | Domain (tyyppi ja koko) + Infrastructure (sisällön tunnistus) | Tilaus; A7, raja muutettu A104 (asetukset.md): puhelimen kuvat ovat usein yli 5 MB, ja tallennettava kuva pienennetään joka tapauksessa (B8). Pääte on helppo väärentää. |
 | B3 | Kuka tahansa kirjautunut käyttäjä voi julkaista postauksen. | Service | Tilaus: työntekijät kirjoittavat blogia. |
 | B4 | Kirjoittaja voi muokata ja poistaa oman postauksensa. SuperAdmin voi poistaa minkä tahansa postauksen, mutta ei muokata toisen kirjoittamaa. | Service | A4. |
 | B5 | Kirjoittaja ja julkaisuaika asetetaan palvelimella. Muokkaus päivittää vain Muokattu-ajan. | Domain + Service | Asiakas ei voi väärentää tietoja. |
 | B6 | Kuka tahansa voi lukea postauksia kirjautumatta. Poistetun käyttäjän postaukset säilyvät näkyvissä samalla nimellä kuin ennen poistoa (B10). | Service | A4, A6. |
 | B7 | Postauksen poisto tai kuvan vaihto poistaa myös vanhan kuvatiedoston. | Service + Infrastructure | Levylle ei jää orpoja tiedostoja. |
-| B8 | Kuvasta poistetaan sijaintitieto ja muut piilotiedot ennen tallennusta. Kuva säilyy oikein päin. Alkuperäistä tiedostoa ei säilytetä. | Infrastructure | A50. Puhelimen kuvassa voi olla tarkka kuvauspaikka, esim. asiakkaan kotipiha. |
+| B8 | Kuvasta poistetaan sijaintitieto ja muut piilotiedot ennen tallennusta. Kuva säilyy oikein päin. Kuva tallennetaan aina WebP-muodossa ja pienennetään enimmäisleveyteen (asetus, oletus 1600 px); pienempää kuvaa ei suurenneta. Alkuperäistä tiedostoa ei säilytetä. | Infrastructure | A50, A90. Puhelimen kuvassa voi olla tarkka kuvauspaikka, esim. asiakkaan kotipiha. Kevyt kuva nopeuttaa sivua, mikä vaikuttaa hakusijoitukseen. |
 | B9 | Kuvalle voi antaa kuvaustekstin ruudunlukijoita varten, enintään 150 merkkiä. Ilman kuvaa sitä ei voi antaa. | Domain | A51. Saavutettavuus. |
 | B10 | Postauksessa näkyy yrityksen nimi, ellei kirjoittaja valitse oman nimensä näyttämistä. Valintaa voi muuttaa muokkaamalla. Jos nimi on piilotettu, sitä ei palauteta julkisessa rajapinnassa. Kirjautuneet näkevät kirjoittajan aina. | Domain + Service | Asiakkaan lisäys 2026-12-18. SuperAdminin on tiedettävä, kuka postauksen teki. |
+| B11 | Kuvan tiedostonimi muodostetaan sen sivun osoitetunnuksesta, jolle kuva kuuluu: palvelun kuva `palvelut/<osoitetunnus>.webp`, blogin kuva `blogi/<osoitetunnus>.webp`. Kun kuva vaihdetaan, nimeen lisätään seuraava vapaa numero (`kela-kyydit-2.webp`). Lähetetyn tiedoston nimeä ei käytetä. Nimi ei muutu, vaikka otsikkoa muokataan. | Domain (nimen muodostus) + Service (vapaa numero) + Infrastructure (tallennus) | A79, A88. Kuvan nimi kertoo hakukoneelle, mitä kuvassa on. Uusi nimi vaihdettaessa estää selainta ja hakukonetta näyttämästä vanhaa kuvaa välimuistista. |
+| B12 | Postauksen osoitetunnus muodostetaan otsikosta samoin kuin palvelun (P7): pienet kirjaimet, ä ja å → a, ö → o, muut merkit väliviivoiksi, ja varatun tunnuksen perään lisätään numero. Tunnus ei muutu, vaikka otsikkoa muokataan. Osoite on `/blogi/<osoitetunnus>`. | Domain + Service + DB | A89. Hakukoneiden ja jaettujen linkkien osoite ei katkea. |
+| B13 | Kirjoittaja valitsee postauksen kielen (suomi tai englanti, oletus suomi). Postaus näkyy kummankin kielen polulla samalla tekstillä, ja sivun `canonical`-linkki osoittaa kirjoituskielen polkuun. | Domain + UI | A21, A89. Hakukone ei tulkitse samaa tekstiä kahdessa osoitteessa kaksoissisällöksi. |
 
 ### Kyytitilaus
 | # | Sääntö | Paikka | Syy |
@@ -248,7 +255,7 @@ Paikka-sarake kertoo, missä kerroksessa sääntö valvotaan:
 | # | Sääntö | Paikka | Syy |
 |---|---|---|---|
 | P1 | Otsikko on 1–100 merkkiä ja kuvaus 1–2000 merkkiä, molemmat kummallakin kielellä. Suomenkielinen on pakollinen, englanninkielinen valinnainen. Kuvaus on pelkkää tekstiä. | Domain (VO `LocalizedText`) | A19. Pelkkä teksti estää HTML-injektion. |
-| P5 | Kuva on valinnainen, ja sille pätevät samat säännöt kuin blogin kuvalle (B2, B7–B9). | Domain + Infrastructure | A20. |
+| P5 | Kuva on valinnainen, ja sille pätevät samat säännöt kuin blogin kuvalle (B2, B7–B9, B11). | Domain + Infrastructure | A20, A88. |
 | P2 | Vain SuperAdmin voi lisätä, muokata, piilottaa ja poistaa palveluita. | Service | Asiakkaan lisäys. |
 | P3 | Julkisella sivulla näkyvät vain näkyvissä olevat palvelut järjestysnumeron mukaan. | Service (johdettu) | Piilotuksella palvelun voi poistaa näkyvistä menettämättä tekstiä. |
 | P4 | Palvelun suomenkielinen otsikko on uniikki (kirjainkoolla ei väliä). | Service + DB | Sama palvelu ei näy kahdesti. |
@@ -272,6 +279,7 @@ Paikka-sarake kertoo, missä kerroksessa sääntö valvotaan:
 | `Email` | **VO** | Sisältää validoinnin (K2) ja normalisoinnin (pienet kirjaimet, K1). |
 | `Password` | **VO** | Sisältää frontin tiivisteen muototarkistuksen (K3b). Elää vain pyynnön ajan; tallennetaan vain bcrypt-tiiviste. |
 | `TimeRange` (Alkaa + Päättyy) | **VO** | Alku ja loppu kuuluvat aina yhteen. Sisältää keston (V1) ja päällekkäisyystarkistuksen (V2, V3, V8). |
+| `Slug` | **VO** | Sisältää osoitetunnuksen muodostuksen otsikosta (P7, B12) ja kuvan tiedostonimen pohjan (B11). Sama sääntö palveluille ja blogille. |
 | `LocalizedText` (fi, en) | **VO** | Suomi ja englanti kuuluvat aina yhteen. Sisältää säännön "suomi pakollinen" ja valinnan näytettävästä kielestä (englanti puuttuu → suomi). |
 | `VehicleStatus` | **Enum** | Käytössä tai Huollossa. |
 | `Role` | **Enum** | Kaksi kiinteää arvoa, ei omaa logiikkaa. |
@@ -303,7 +311,10 @@ Autot, joita ei ole poistettu, nimen mukaan. Jokaisesta nimi, paikkamäärä ja 
 Näkyvissä olevat palvelut järjestysnumeron mukaan (P3). Samasta listasta muodostuvat navigaation Palvelut-valikon linkit (P6).
 
 ### Blogin etusivu
-Uusimmat postaukset julkaisuajan mukaan, uusin ensin, sivutettuna.
+Uusimmat postaukset julkaisuajan mukaan, uusin ensin, sivutettuna. Jokainen postaus linkittää omaan osoitteeseensa (B12).
+
+### Sivukartta
+Näkyvissä olevat palvelut ja kaikki blogipostaukset osoitteineen molemmilla kielillä sekä niiden muokkausajat ([arkkitehtuuri.md](arkkitehtuuri.md), Hakukonenäkyvyys).
 
 ## Kysymykset ja vastaukset
 

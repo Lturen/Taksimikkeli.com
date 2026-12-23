@@ -138,6 +138,7 @@ Hylkäys ei muuta mitään tietoja.
 | H17 | Kaksi SuperAdminia lisää samalle autolle päällekkäiset vuorot yhtä aikaa | molemmat pyynnöt saapuvat | toinen onnistuu, toinen hylätään: auto on jo vuorossa | V2 |
 | H18 | – | haetaan 63 päivän vuorot | hylätään: aikaväli on enintään 62 päivää | V7 |
 | H19 | Vuoroa ei ole | muokataan tai poistetaan se | hylätään: vuoroa ei löydy | V5 |
+| H20 | – | vuoron lisätieto on 501 merkkiä | hylätään: lisätieto on liian pitkä | V10 |
 
 ## Ei-tavoitteet
 
@@ -174,5 +175,6 @@ Kaikkiin on vastattu 2026-12-18.
 | V7 | A13, H18 |
 | V8 | A4, A8, A12 |
 | V9 | A8, A9, H10, H11, H12, H15, H16 |
+| V10 | H20 |
 | C4 | A14, H9 |
 | M4, M7 | A10, A11 |
