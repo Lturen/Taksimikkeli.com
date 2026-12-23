@@ -1,0 +1,60 @@
+import { createApp } from "./api/app.js";
+import { Login } from "./application/auth/Login.js";
+import { ConsoleLogger } from "./infrastructure/logging/ConsoleLogger.js";
+import { PrismaUnitOfWork } from "./infrastructure/persistence/PrismaUnitOfWork.js";
+import { createPrismaClient } from "./infrastructure/persistence/prismaClient.js";
+import { BcryptPasswordHasher } from "./infrastructure/security/BcryptPasswordHasher.js";
+import { JwtTokenService } from "./infrastructure/security/JwtTokenService.js";
+import { ConfigError, loadConfig } from "./infrastructure/settings/EnvSettings.js";
+import { SystemClock } from "./infrastructure/time/SystemClock.js";
+
+/**
+ * Composition root: luo Infrastructuren toteutukset kerran, antaa ne use caseille
+ * ja käynnistää Expressin (arkkitehtuuri.md, Elinkaari).
+ */
+async function main(): Promise<void> {
+  const logger = new ConsoleLogger();
+
+  let config;
+  try {
+    config = loadConfig();
+  } catch (error) {
+    if (error instanceof ConfigError) {
+      console.error(error.message);
+      process.exit(1);
+    }
+    throw error;
+  }
+  const { settings, server } = config;
+
+  const prisma = createPrismaClient(server.databaseUrl);
+  const unitOfWork = new PrismaUnitOfWork(prisma);
+  const passwordHasher = new BcryptPasswordHasher(server.bcryptCost);
+  const tokenService = new JwtTokenService(server.jwtSecret);
+  const clock = new SystemClock();
+
+  const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
+
+  const app = createApp({
+    useCases: { login },
+    logger,
+    cookie: { secure: server.publicSiteUrl.startsWith("https://") },
+    timeZone: server.timeZone,
+    trustProxy: server.trustProxy,
+  });
+
+  const httpServer = app.listen(server.port, () => {
+    logger.info("API käynnissä", { port: server.port, nodeEnv: server.nodeEnv });
+  });
+
+  const shutdown = (signal: string) => {
+    logger.info("API pysähtyy", { signal });
+    httpServer.close(() => {
+      void prisma.$disconnect().then(() => process.exit(0));
+    });
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+}
+
+void main();

@@ -151,7 +151,7 @@ Paikka-sarake kertoo, missä kerroksessa sääntö valvotaan:
 | # | Sääntö | Paikka | Syy |
 |---|---|---|---|
 | K1 | Sähköposti on uniikki (kirjainkoolla ei väliä, tallennetaan pienillä kirjaimilla). | Service + DB | Tarvitsee haun kaikista käyttäjistä; DB-indeksi estää kilpailutilanteen. |
-| K2 | Sähköpostin muoto on kelvollinen. | Domain (VO `Email`) | Sääntö yhdessä paikassa; vertailu arvon perusteella. |
+| K2 | Sähköpostin muoto on kelvollinen: välilyöntien poiston jälkeen enintään 100 merkkiä (asetus), tasan yksi `@`, molemmilla puolilla vähintään yksi merkki, ei välilyöntejä, ja `@`:n jälkeen piste, joka ei ole osan alussa eikä lopussa (A105). | Domain (VO `Email`) | Sääntö yhdessä paikassa; vertailu arvon perusteella. |
 | K3 | Salasana on 8–128 merkkiä. | UI | Backend näkee vain frontin tiivisteen, joten pituuden voi tarkistaa vain frontissa ennen tiivistämistä. |
 | K3b | Frontti lähettää salasanan SHA-256-tiivisteenä (64 heksamerkkiä). Backend hylkää arvon, joka ei ole tätä muotoa. | Domain (VO `Password`) + UI | Varmistaa, ettei selväkielinen salasana päädy backendiin tai lokeihin. |
 | K4 | Backend tiivistää frontilta tulleen arvon vielä bcryptillä ja tallentaa vain sen. | Service + Infrastructure | Ilman tätä frontin tiiviste toimisi salasanana tietokantavuodon jälkeen ("pass-the-hash"). |
@@ -345,6 +345,6 @@ Numerointi jatkuu Havainnot.md:n kysymyksistä (A1–A13). Kirjoita vastaus Vast
 | A43 | Vaatiiko sähköpostin "Hyväksy kyyti" -painike kirjautumisen? | Kyllä. Painike avaa tilauksen, ja hyväksyntä vahvistetaan yhdellä painalluksella. Kirjautuminen säilyy puhelimessa 7 päivää käytöstä, joten salasanaa kysytään harvoin. | Kyllä |
 | A44 | Mitä tapahtuu, jos kukaan ei voi ottaa kyytiä? | Järjestelmässä on myös "Hylkää kyyti", josta tilaajalle lähtee sähköposti. Se korvaisi tilan Käsitelty. | Oletus |
 | A55 | Miten kuljettaja saa tiedon hyväksytystä kyydistä, kun hän ei näe tilauksia eikä saa niistä sähköpostia? | SuperAdmin kertoo kyydistä kuljettajalle itse (esim. puhelimella). Järjestelmä ei välitä tietoa. | SuperAdmin kertoo itse |
-| A105 | Mikä on "kelvollinen" sähköpostin muoto (K2)? Sääntö ei kerro sitä, ja testi tarvitsee rajan. | Alusta ja lopusta poistetaan välilyönnit, ja kirjaimet muutetaan pieniksi (K1). Sen jälkeen: enintään 254 merkkiä, tasan yksi `@`, molemmilla puolilla vähintään yksi merkki, ei välilyöntejä, ja `@`:n jälkeisessä osassa on piste, joka ei ole osan alussa eikä lopussa (esim. `matti@taksimikkeli.com`). Ei tarkisteta, onko osoite oikeasti olemassa. | |
+| A105 | Mikä on "kelvollinen" sähköpostin muoto (K2)? Sääntö ei kerro sitä, ja testi tarvitsee rajan. | Alusta ja lopusta poistetaan välilyönnit, ja kirjaimet muutetaan pieniksi (K1). Sen jälkeen: enintään 254 merkkiä, tasan yksi `@`, molemmilla puolilla vähintään yksi merkki, ei välilyöntejä, ja `@`:n jälkeisessä osassa on piste, joka ei ole osan alussa eikä lopussa (esim. `matti@taksimikkeli.com`). Ei tarkisteta, onko osoite oikeasti olemassa. || Enintään 100 merkkiä; muuten oletus: `@` pakollinen ja sen jälkeen piste (2026-12-24) |
 
 **Muutos 2026-12-18:** asiakas päätti, että kyytitilauksen ilmoitus menee vain SuperAdmineille ja vain he näkevät, hyväksyvät ja hylkäävät tilaukset. Päätös korvaa vastaukset A38 ja A39 sekä vastauksen A41 siltä osin, että kuljettaja hyväksyy kyydin. Voimassa ovat säännöt R7, R8 ja R11–R14.

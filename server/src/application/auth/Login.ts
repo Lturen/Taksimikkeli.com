@@ -57,7 +57,7 @@ export class Login {
     const { unitOfWork, passwordHasher, tokenService, clock, settings } = this.deps;
     const now = clock.now();
 
-    const email = Email.create(command.email);
+    const email = Email.create(command.email, { maxLength: settings.emailMaxLength });
     if (!email.ok) return email;
     const password = Password.create(command.password);
     if (!password.ok) return password;
@@ -75,10 +75,12 @@ export class Login {
       }
 
       const user = await repos.users.findByEmail(email.value);
-      const valid =
-        user !== null &&
-        !user.isDeleted &&
-        (await passwordHasher.verify(password.value, user.passwordHash));
+      // Vertailu ajetaan aina, myös tuntemattomalle ja poistetulle, jotta vastausaika on sama (J1).
+      const passwordMatches = await passwordHasher.verify(
+        password.value,
+        user?.passwordHash ?? null,
+      );
+      const valid = user !== null && !user.isDeleted && passwordMatches;
 
       if (!valid || user === null) {
         attempts.registerFailure(now, {

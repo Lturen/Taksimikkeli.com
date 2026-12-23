@@ -35,7 +35,7 @@ function buildLogin(settings: Settings = testSettings()): Login {
 }
 
 function emailOf(raw: string): Email {
-  const result = Email.create(raw);
+  const result = Email.create(raw, { maxLength: 100 });
   if (!result.ok) throw new Error(`Testin sähköposti on virheellinen: ${raw}`);
   return result.value;
 }
@@ -220,7 +220,8 @@ describe("Login – hylkää", () => {
 
     expect(unknownEmail.ok).toBe(false);
     expect(wrongPassword.ok).toBe(false);
-    if (!unknownEmail.ok && !wrongPassword.ok) expect(unknownEmail.error).toEqual(wrongPassword.error);
+    if (!unknownEmail.ok && !wrongPassword.ok)
+      expect(unknownEmail.error).toEqual(wrongPassword.error);
   });
 
   it("hylkää poistetun käyttäjän oikealla salasanalla yleisellä virheellä", async () => {
@@ -242,8 +243,39 @@ describe("Login – hylkää", () => {
     expect(uow.refreshTokens.all()).toHaveLength(0);
   });
 
+  it("ajaa salasanavertailun myös tuntemattomalle sähköpostille, jottei vastausaika paljasta sitä", async () => {
+    await buildLogin().execute({
+      email: "tuntematon@taksimikkeli.com",
+      password: sha256("Taksi-2026"),
+    }); // J1, spec 001 H2
+
+    expect(hasher.verifiedHashes).toEqual([null]);
+  });
+
+  it("ajaa salasanavertailun myös poistetulle käyttäjälle", async () => {
+    await seedUser({
+      email: "matti@taksimikkeli.com",
+      password: "Taksi-2026",
+      deletedAt: new Date(at("09:00")),
+    });
+
+    await buildLogin().execute({ email: "matti@taksimikkeli.com", password: sha256("Taksi-2026") }); // J1, spec 001 H3
+
+    expect(hasher.verifiedHashes).toHaveLength(1);
+  });
+
   it("hylkää virheellisen sähköpostin kasvattamatta laskuria", async () => {
     const result = await buildLogin().execute({ email: "matti@", password: sha256("Taksi-2026") }); // spec 001 H5
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("INVALID_EMAIL");
+  });
+
+  it("hylkää asetusta pidemmän sähköpostin koodilla INVALID_EMAIL", async () => {
+    const result = await buildLogin(testSettings({ emailMaxLength: 30 })).execute({
+      email: "matti.virtanen@taksimikkeli.com", // 31 merkkiä
+      password: sha256("Taksi-2026"),
+    }); // K2, A105, kielto 7
 
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.code).toBe("INVALID_EMAIL");

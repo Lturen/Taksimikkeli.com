@@ -10,7 +10,8 @@ import { createTestApp, type TestApp } from "./testApp.js";
  *
  * Muualla testatut kriteerit:
  * - A5 (lomake lähettää tiivisteen): frontendin salasanatesti (web/tests).
- * - A10, A11, H11–H14 (SuperAdmin-komento): tests/application/CreateSuperAdmin.test.ts.
+ * - A10, A11, H11–H14 (SuperAdmin-komento): tests/application/CreateSuperAdmin.test.ts
+ *   ja tests/cli/createSuperAdminCommand.test.ts.
  */
 
 const GENERIC_ERROR = "Sähköposti tai salasana on väärin.";

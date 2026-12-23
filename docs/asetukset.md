@@ -35,6 +35,7 @@ Sarake **Julkinen** kertoo, palauttaako `GET /api/settings` arvon ([rajapinta.md
 | Muuttuja | Kuvaus | Oletus | Julkinen | Missä käytetään | Tila |
 |---|---|---|---|---|---|
 | `USER_NAME_MAX_LENGTH` | Käyttäjän nimen enimmäispituus (vähintään 1) | 100 | `userNameMaxLength` | 003 O3 | Odottaa vahvistusta |
+| `EMAIL_MAX_LENGTH` | Sähköpostin enimmäispituus merkkeinä välilyöntien poiston jälkeen | 100 | `emailMaxLength` | K2, A105 | Vahvistettu (A105) |
 | `VEHICLE_NAME_MAX_LENGTH` | Auton nimen enimmäispituus | 100 | `vehicleNameMaxLength` | C2 | Päätetty |
 | `REGISTRATION_NUMBER_MAX_LENGTH` | Rekisterinumeron enimmäispituus | 10 | `registrationNumberMaxLength` | C2 | Päätetty |
 | `TAXI_NUMBER_MAX_LENGTH` | Autonumeron enimmäispituus numeroina | 10 | `taxiNumberMaxLength` | C2, A63 | Odottaa vahvistusta |

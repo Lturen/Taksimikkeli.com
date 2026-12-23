@@ -12,6 +12,7 @@ import { testSettings } from "./fakes/testSettings.js";
  * Use case CreateSuperAdmin, jota komento `npm run create-superadmin` kutsuu (K7, spec 001 O8, O10).
  * Komento kysyy salasanan, tarkistaa sen pituuden (K3) ja tiivistää sen SHA-256:lla kuten frontti.
  * Use case saa siis 64 heksamerkin tiivisteen, ja se tiivistää sen vielä bcryptillä (K4).
+ * Pituuden testit (001 A11, H12): tests/cli/createSuperAdminCommand.test.ts (A107).
  */
 
 let uow: InMemoryUnitOfWork;
@@ -27,7 +28,7 @@ function buildCreateSuperAdmin(): CreateSuperAdmin {
 }
 
 function emailOf(raw: string): Email {
-  const result = Email.create(raw);
+  const result = Email.create(raw, { maxLength: 100 });
   if (!result.ok) throw new Error(`Testin sähköposti on virheellinen: ${raw}`);
   return result.value;
 }
@@ -111,8 +112,6 @@ describe("CreateSuperAdmin – onnistuu", () => {
 
     expect(uow.users.all()).toHaveLength(3);
   });
-
-  it.todo("luo SuperAdminin 8 ja 128 merkin salasanalla (spec 001 A11) – odottaa vastausta A107");
 });
 
 describe("CreateSuperAdmin – hylkää", () => {
@@ -152,8 +151,6 @@ describe("CreateSuperAdmin – hylkää", () => {
     if (!result.ok) expect(result.error.code).toBe("INVALID_REQUEST");
     expect(uow.users.all()).toHaveLength(0);
   });
-
-  it.todo("hylkää 7 ja 129 merkin salasanan (spec 001 H12) – odottaa vastausta A107");
 
   it("hylkää käytössä olevan sähköpostin eikä muuta olemassa olevaa käyttäjää", async () => {
     const create = buildCreateSuperAdmin();
@@ -197,6 +194,16 @@ describe("CreateSuperAdmin – hylkää", () => {
     const matti = await userByEmail("matti@taksimikkeli.com");
     expect(matti?.role).toBe("Admin");
     expect(matti?.passwordHash).toBe("fake-bcrypt:vanha");
+  });
+
+  it("hylkää yli 100 merkin sähköpostin", async () => {
+    const email = `${"a".repeat(50)}@${"b".repeat(46)}.com`; // 101 merkkiä
+
+    const result = await buildCreateSuperAdmin().execute({ ...mikko, email }); // K2, A105
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("INVALID_EMAIL");
+    expect(uow.users.all()).toHaveLength(0);
   });
 
   it("hylkää virheellisen sähköpostin", async () => {

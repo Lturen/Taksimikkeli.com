@@ -7,4 +7,5 @@ export interface Settings {
   readonly accessTokenMinutes: number;
   readonly refreshTokenDays: number;
   readonly userNameMaxLength: number;
+  readonly emailMaxLength: number;
 }

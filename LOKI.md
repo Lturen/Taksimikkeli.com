@@ -4,7 +4,29 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Speksin 001 testit ovat vihreitä kaikilla kolmella tasolla.** Speksistä 001 puuttuvat vielä `main.ts`, `EnvSettings`, `ConsoleLogger`, `SystemClock` ja komento `npm run create-superadmin` (odottaa A107:ää), ESLint sekä vastausajan tasaus (J1). Sen jälkeen speksi 002.
+**Speksi 001 on valmis.** Seuraavaksi speksi 002 (tokenit ja uloskirjautuminen): testit kriteereistä ensin, sitten koodi.
+
+---
+
+## 2026-12-24 — A105: sähköposti enintään 100 merkkiä
+
+- Käyttäjä vastasi A105: enintään 100 merkkiä, muuten oletus (`@` pakollinen ja sen jälkeen piste). A106–A108 oletuksella.
+- Raja on asetus `EMAIL_MAX_LENGTH=100` (kielto 7): päivitetty K2 (Domain.md), asetukset.md (julkinen `emailMaxLength`), rajapinta.md, `.env.example`, `Settings` ja `EnvSettings`.
+- `Email.create(raw, { maxLength })` ja uusi `Email.restore(value)`: tietokannasta luettua sähköpostia ei tarkisteta uudelleen, joten rajan muutos ei riko vanhoja käyttäjiä.
+- Testit ensin (5 punaista), sitten koodi: 121 läpi, 1 `todo`. Build, lint ja Prettier puhtaita.
+
+## 2026-12-24 — Speksin 001 viimeistely
+
+- A105–A108: ei vastauksia, edetään oletuksilla.
+- Käynnistys: `SystemClock`, `ConsoleLogger` (JSON-rivit), `EnvSettings` (tarkistaa asetukset käynnistyksessä ja kertoo virheelliset avaimet ilman arvoja) ja `main.ts`. Komennot `npm run dev`, `build` ja `start`; `tsconfig.build.json` kääntää vain `src/`:n. `createApp` sai asetuksen `trustProxy` (kielto 13).
+- Komento `npm run create-superadmin`: logiikka `cli/createSuperAdminCommand.ts` (testattava ilman päätettä), pääte `cli/terminalPrompt.ts` (piilotettu salasana) ja käynnistys `cli/createSuperAdmin.ts`. Testit `tests/cli/` (A107): 001 A11, H11–H14. Kokeiltu oikeassa päätteessä: salasana ei näy, kantaan bcrypt (kustannus 12).
+- Päätetty: komento kysyy salasanan kahdesti, ja pituus lasketaan merkkeinä (`[...password].length`). Frontendin on laskettava samoin (K3).
+- J1: `PasswordHasher.verify` hyväksyy `null`-tiivisteen ja ajaa silloin vertailun satunnaista tiivistettä vastaan, joten tuntematon ja poistettu käyttäjä vastaavat yhtä hitaasti kuin väärä salasana.
+- ESLint (`eslint.config.js`: kerrosten suunta, `any` kielletty), Prettier (`printWidth` 100) ja arkkitehtuuritesti (`tests/architecture.test.ts`, myös `new Date()` Domainissa ja Applicationissa).
+- TypeScript kiinnitetty versioon 6.0.3, koska `typescript-eslint` ei tue TypeScript 7:ää.
+- README: `.env.test` ja `npm run db:migrate:test`.
+- Tarkistukset: build, lint ja Prettier puhtaita; testit 116 läpi, 1 `todo` (001 A5 frontendissä); Domain-testit 1,3 s.
+- Avoinna: englanninkieliset virheviestit (`Accept-Language`, rajapinta.md) tehdään, kun virhekoodeja on enemmän.
 
 ---
 

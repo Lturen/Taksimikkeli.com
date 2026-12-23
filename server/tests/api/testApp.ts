@@ -49,7 +49,7 @@ export interface TestApp {
 }
 
 function emailOf(raw: string): Email {
-  const result = Email.create(raw);
+  const result = Email.create(raw, { maxLength: 100 });
   if (!result.ok) throw new Error(`Testin sähköposti on virheellinen: ${raw}`);
   return result.value;
 }
@@ -58,7 +58,9 @@ export function createTestApp(
   options: { now?: string; settings?: Partial<Settings> } = {},
 ): TestApp {
   if (TEST_DATABASE_URL === "" || !TEST_DATABASE_URL.includes("_test")) {
-    throw new Error("API-testit vaativat DATABASE_URL:n, joka osoittaa testikantaan (_test), ks. .env.test.");
+    throw new Error(
+      "API-testit vaativat DATABASE_URL:n, joka osoittaa testikantaan (_test), ks. .env.test.",
+    );
   }
 
   const settings = testSettings(options.settings);
@@ -70,13 +72,19 @@ export function createTestApp(
   const tokenService = new JwtTokenService(TEST_JWT_SECRET);
 
   const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
-  const createSuperAdminUseCase = new CreateSuperAdmin({ unitOfWork, passwordHasher, clock, settings });
+  const createSuperAdminUseCase = new CreateSuperAdmin({
+    unitOfWork,
+    passwordHasher,
+    clock,
+    settings,
+  });
 
   const app = createApp({
     useCases: { login },
     logger,
     cookie: { secure: false },
     timeZone: "Europe/Helsinki",
+    trustProxy: false,
   });
 
   return {

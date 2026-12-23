@@ -15,7 +15,7 @@ const policy = { maxFailedAttempts: 5, lockoutMinutes: 15 };
 const at = (time: string): Date => new Date(`2027-01-05T${time}:00+02:00`);
 
 function email(raw = "matti@taksimikkeli.com"): Email {
-  const result = Email.create(raw);
+  const result = Email.create(raw, { maxLength: 100 });
   if (!result.ok) throw new Error(`Testin sähköposti on virheellinen: ${raw}`);
   return result.value;
 }

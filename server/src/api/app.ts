@@ -17,12 +17,15 @@ export interface AppDeps {
   cookie: CookieOptions;
   /** Aikavyöhyke, jossa vastausten hetket näytetään (TIME_ZONE). */
   timeZone: string;
+  /** Luotetaanko nginxin X-Forwarded-For-otsikkoon (TRUST_PROXY, kielto 13). */
+  trustProxy: boolean;
 }
 
 /** Kokoaa Express-sovelluksen käynnistämättä sitä (arkkitehtuuri.md, api/app.ts). */
 export function createApp(deps: AppDeps): Express {
   const app = express();
   app.disable("x-powered-by");
+  if (deps.trustProxy) app.set("trust proxy", 1);
   app.use(express.json());
   app.use(cookieParser());
 

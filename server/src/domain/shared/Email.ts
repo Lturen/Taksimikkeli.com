@@ -1,8 +1,10 @@
 import { fail, ok, type Result } from "./Result.js";
 import { ruleViolation } from "./RuleViolation.js";
 
-/** Sähköpostin enimmäispituus (RFC 5321). Muodon raja, ei liiketoiminnan asetus (A105). */
-const MAX_LENGTH = 254;
+/** Sähköpostin rajat asetuksista (EMAIL_MAX_LENGTH, kielto 7). */
+export interface EmailLimits {
+  maxLength: number;
+}
 
 /**
  * Arvo: sähköposti. Toteuttaa säännön K2 (muoto, A105) ja normalisoinnin
@@ -12,9 +14,14 @@ export class Email {
   private constructor(readonly value: string) {}
 
   /** Luo sähköpostin tai hylkää muodon koodilla `INVALID_EMAIL`. */
-  static create(raw: string): Result<Email> {
+  static create(raw: string, limits: EmailLimits): Result<Email> {
     const value = raw.trim().toLowerCase();
-    return Email.isValid(value) ? ok(new Email(value)) : fail(invalidEmail());
+    return Email.isValid(value, limits.maxLength) ? ok(new Email(value)) : fail(invalidEmail());
+  }
+
+  /** Palauttaa tallennetun sähköpostin tarkistamatta sitä uudelleen (rajan muutos ei koske vanhoja). */
+  static restore(value: string): Email {
+    return new Email(value);
   }
 
   /** Vertailu arvon perusteella (K1). */
@@ -22,8 +29,9 @@ export class Email {
     return this.value === other.value;
   }
 
-  private static isValid(value: string): boolean {
-    if (value.length === 0 || value.length > MAX_LENGTH) return false;
+  private static isValid(value: string, maxLength: number): boolean {
+    const length = [...value].length;
+    if (length === 0 || length > maxLength) return false;
     if (/\s/.test(value)) return false;
 
     const parts = value.split("@");

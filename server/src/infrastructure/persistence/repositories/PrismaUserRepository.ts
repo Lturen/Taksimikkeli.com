@@ -45,12 +45,10 @@ function toRow(user: User): UserRow {
 }
 
 function toUser(row: UserRow): User {
-  const email = Email.create(row.email);
-  if (!email.ok) throw new Error(`Tietokannassa on virheellinen sähköposti käyttäjällä ${row.id}`);
   return User.restore({
     id: row.id,
     name: row.name,
-    email: email.value,
+    email: Email.restore(row.email),
     passwordHash: row.passwordHash,
     role: row.role,
     createdAt: row.createdAt,

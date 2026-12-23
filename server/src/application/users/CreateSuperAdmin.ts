@@ -36,7 +36,7 @@ export class CreateSuperAdmin {
 
     const name = User.validateName(command.name, settings.userNameMaxLength);
     if (!name.ok) return name;
-    const email = Email.create(command.email);
+    const email = Email.create(command.email, { maxLength: settings.emailMaxLength });
     if (!email.ok) return email;
     const password = Password.create(command.password);
     if (!password.ok) return password;

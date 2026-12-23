@@ -10,7 +10,11 @@ export class PrismaLoginAttemptRepository implements LoginAttemptRepository {
   async findByEmail(email: Email): Promise<LoginAttempts | null> {
     const row = await this.db.loginAttempt.findUnique({ where: { email: email.value } });
     if (!row) return null;
-    return LoginAttempts.restore({ email, failedCount: row.failedCount, lockedUntil: row.lockedUntil });
+    return LoginAttempts.restore({
+      email,
+      failedCount: row.failedCount,
+      lockedUntil: row.lockedUntil,
+    });
   }
 
   async save(attempts: LoginAttempts): Promise<void> {

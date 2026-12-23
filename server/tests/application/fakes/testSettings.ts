@@ -13,6 +13,7 @@ export function testSettings(overrides: Partial<Settings> = {}): Settings {
     accessTokenMinutes: 15,
     refreshTokenDays: 7,
     userNameMaxLength: 100,
+    emailMaxLength: 100,
     ...overrides,
   };
 }

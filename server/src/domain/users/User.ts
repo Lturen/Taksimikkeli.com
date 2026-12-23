@@ -56,7 +56,12 @@ export class User {
   static validateName(raw: string, maxLength: number): Result<string> {
     const name = raw.trim();
     if (name.length === 0) {
-      return fail(ruleViolation("FIELD_INVALID", "Nimi on pakollinen.", { field: "name", reason: "required" }));
+      return fail(
+        ruleViolation("FIELD_INVALID", "Nimi on pakollinen.", {
+          field: "name",
+          reason: "required",
+        }),
+      );
     }
     if (name.length > maxLength) {
       return fail(

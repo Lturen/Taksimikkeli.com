@@ -105,14 +105,15 @@ Lisäksi kirjautuminen ja yksi testikyytitilaus omalla sähköpostilla, joka hyl
 
 ### Asetukset
 
-Kopioi `server/.env.example` nimelle `server/.env` ja `web/.env.example` nimelle `web/.env`, ja täytä arvot ([docs/asetukset.md](docs/asetukset.md)). Kehityksessä `EMAIL_MODE=console`, jolloin sähköpostit tulostuvat API:n konsoliin eikä SMTP-palvelinta tarvita. `.env` ei koskaan mene gitiin.
+Kopioi `server/.env.example` nimelle `server/.env` ja `web/.env.example` nimelle `web/.env`, ja täytä arvot. API-testejä varten tee lisäksi `server/.env.test`, jossa on vain `DATABASE_URL` testikantaan `taksimikkeli_test` ([docs/asetukset.md](docs/asetukset.md)). Kehityksessä `EMAIL_MODE=console`, jolloin sähköpostit tulostuvat API:n konsoliin eikä SMTP-palvelinta tarvita. `.env` ei koskaan mene gitiin.
 
 ### Ensimmäinen käynnistys
 
 ```
 cd server
 npm install
-npx prisma migrate dev          # luo taulut
+npx prisma migrate dev          # luo taulut ja generoi Prisma-clientin (npm run db:generate)
+npm run db:migrate:test         # samat taulut testikantaan (.env.test)
 npx prisma db seed              # luo autot ja palvelut (004 O1, 007 O9), ei käyttäjiä
 npm run create-superadmin       # kysyy nimen, sähköpostin ja salasanan (001 O10); aja kahdesti
 npm run dev                     # API osoitteessa http://localhost:3001

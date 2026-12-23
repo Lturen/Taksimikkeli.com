@@ -14,7 +14,11 @@ export const REFRESH_COOKIE = "refreshToken";
 const REFRESH_COOKIE_PATH = "/api/auth";
 
 /** Reitit /api/auth (speksit 001 ja 002). Reitti ei tarkista sääntöjä (kielto 1). */
-export function authRoutes(deps: { login: Login; cookie: CookieOptions; timeZone: string }): Router {
+export function authRoutes(deps: {
+  login: Login;
+  cookie: CookieOptions;
+  timeZone: string;
+}): Router {
   const router = Router();
 
   router.post("/login", async (req, res) => {
@@ -27,14 +31,24 @@ export function authRoutes(deps: { login: Login; cookie: CookieOptions; timeZone
       return res.status(status).json(body);
     }
 
-    setRefreshCookie(res, result.value.refreshToken, result.value.refreshTokenExpiresAt, deps.cookie);
+    setRefreshCookie(
+      res,
+      result.value.refreshToken,
+      result.value.refreshTokenExpiresAt,
+      deps.cookie,
+    );
     return res.status(200).json(toAuthResultResponse(result.value, deps.timeZone));
   });
 
   return router;
 }
 
-function setRefreshCookie(res: Response, token: string, expiresAt: Date, cookie: CookieOptions): void {
+function setRefreshCookie(
+  res: Response,
+  token: string,
+  expiresAt: Date,
+  cookie: CookieOptions,
+): void {
   res.cookie(REFRESH_COOKIE, token, {
     httpOnly: true,
     secure: cookie.secure,

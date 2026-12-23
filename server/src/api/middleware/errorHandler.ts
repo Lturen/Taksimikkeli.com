@@ -25,5 +25,7 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
 }
 
 function isBodyParseError(err: unknown): boolean {
-  return typeof err === "object" && err !== null && "type" in err && err.type === "entity.parse.failed";
+  return (
+    typeof err === "object" && err !== null && "type" in err && err.type === "entity.parse.failed"
+  );
 }
