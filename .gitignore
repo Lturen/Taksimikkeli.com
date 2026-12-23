@@ -26,6 +26,8 @@ build/
 *.tsbuildinfo
 # Viten välimuisti
 .vite/
+# React Routerin generoidut reittityypit
+.react-router/
 
 # --- Prisma ---
 # migrations/-kansio VIEDÄÄN gitiin (tietokannan rakenne on osa koodia).

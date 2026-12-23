@@ -1,3 +1,6 @@
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Express } from "express";
 import { createApp } from "../../src/api/app.js";
 import { GetCurrentUser } from "../../src/application/auth/GetCurrentUser.js";
@@ -29,6 +32,7 @@ import { createPrismaClient } from "../../src/infrastructure/persistence/prismaC
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/BcryptPasswordHasher.js";
 import { JwtTokenService } from "../../src/infrastructure/security/JwtTokenService.js";
 import { FixedClock } from "../application/fakes/FixedClock.js";
+import { RecordingEmailSender } from "../application/fakes/RecordingEmailSender.js";
 import { RecordingLogger } from "../application/fakes/RecordingLogger.js";
 import { sha256 } from "../application/fakes/sha256.js";
 import { testSettings } from "../application/fakes/testSettings.js";
@@ -72,6 +76,23 @@ export interface TestApp {
   revokeAllRefreshTokens(email: string): Promise<void>;
   /** Refresh-tokenien rivit sellaisinaan (spec 002 A6). */
   refreshTokenRows(): Promise<Record<string, unknown>[]>;
+  /** Lähetetyt sähköpostit (R7, R12). Annetaan use caseille portin `EmailSender` toteutuksena. */
+  emails: RecordingEmailSender;
+  /** Luo alun palvelut kuten `npx prisma db seed` (007 O9). */
+  seedServices(): Promise<void>;
+  /** Poistaa vanhat kyytitilaukset kuten `npm run purge:ride-orders` (R10). */
+  purgeRideOrders(): Promise<void>;
+  /** Ladatut kuvat levyllä, esim. `blogi/uusi-mersu.webp`, aakkosjärjestyksessä (B7, B11). */
+  uploadedFiles(): Promise<string[]>;
+  readUpload(path: string): Promise<Buffer>;
+  /** Tyhjentää kuvakansion ja korjaa sen `breakUploads`in jäljiltä. */
+  resetUploads(): Promise<void>;
+  /** Kuvan tallennus epäonnistuu: kansion tilalla on tiedosto (006 H12). */
+  breakUploads(): Promise<void>;
+  /** Tietokanta hylkää rivien poiston taulusta, kunnes palautettua funktiota kutsutaan (003 H15). */
+  failDeletesFrom(table: "shifts"): Promise<() => Promise<void>>;
+  /** Montako riviä taulussa on. */
+  countRows(table: "ride_orders" | "shifts"): Promise<number>;
   /** Tyhjentää kaikki taulut (paitsi Prisman migraatiotaulun). */
   resetDatabase(): Promise<void>;
   close(): Promise<void>;
@@ -84,7 +105,7 @@ function emailOf(raw: string): Email {
 }
 
 export function createTestApp(
-  options: { now?: string; settings?: Partial<Settings> } = {},
+  options: { now?: string; settings?: Partial<Settings>; trustProxy?: boolean } = {},
 ): TestApp {
   if (TEST_DATABASE_URL === "" || !TEST_DATABASE_URL.includes("_test")) {
     throw new Error(
@@ -118,6 +139,19 @@ export function createTestApp(
     settings,
   });
 
+  const emails = new RecordingEmailSender();
+  // Kuvien väliaikainen kansio: annetaan kuvavarastolle ja `/kuvat`-tarjoilulle (UPLOADS_DIR).
+  let uploadsDir: string | null = null;
+  async function uploads(): Promise<string> {
+    uploadsDir ??= await mkdtemp(join(tmpdir(), "taksimikkeli-uploads-"));
+    return uploadsDir;
+  }
+
+  /*
+   * Speksien 005–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
+   * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `uploads()`-kansio.
+   * Siihen asti reitit puuttuvat, ja niiden testit ovat punaisia statuksella 404.
+   */
   const app = createApp({
     useCases: {
       login,
@@ -146,7 +180,7 @@ export function createTestApp(
     logger,
     cookie: { secure: false },
     timeZone: "Europe/Helsinki",
-    trustProxy: false,
+    trustProxy: options.trustProxy ?? false,
   });
 
   async function updateUser(
@@ -232,6 +266,58 @@ export function createTestApp(
       return prisma.$queryRaw<Record<string, unknown>[]>`SELECT * FROM refresh_tokens`;
     },
 
+    emails,
+
+    async seedServices() {
+      throw new Error("Speksi 007: kytke SeedServices tähän (kuten seedVehicles)");
+    },
+
+    async purgeRideOrders() {
+      throw new Error("Speksi 009: kytke PurgeOldRideOrders tähän");
+    },
+
+    async uploadedFiles() {
+      const entries = await readdir(await uploads(), { recursive: true, withFileTypes: true });
+      const root = await uploads();
+      return entries
+        .filter((e) => e.isFile())
+        .map((e) => join(e.parentPath, e.name).slice(root.length + 1))
+        .sort();
+    },
+
+    async readUpload(path) {
+      return readFile(join(await uploads(), path));
+    },
+
+    async resetUploads() {
+      const dir = await uploads();
+      await rm(dir, { recursive: true, force: true });
+      await mkdir(dir);
+    },
+
+    async breakUploads() {
+      const dir = await uploads();
+      await rm(dir, { recursive: true, force: true });
+      await writeFile(dir, "ei kansio");
+    },
+
+    async failDeletesFrom(table) {
+      await prisma.$executeRawUnsafe(`CREATE OR REPLACE FUNCTION test_fail_delete() RETURNS trigger
+        LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'testin virhe'; END $$`);
+      await prisma.$executeRawUnsafe(`CREATE TRIGGER test_fail_delete BEFORE DELETE ON "${table}"
+        FOR EACH ROW EXECUTE FUNCTION test_fail_delete()`);
+      return async () => {
+        await prisma.$executeRawUnsafe(`DROP TRIGGER test_fail_delete ON "${table}"`);
+      };
+    },
+
+    async countRows(table) {
+      const rows = await prisma.$queryRawUnsafe<{ count: bigint }[]>(
+        `SELECT count(*) AS count FROM "${table}"`,
+      );
+      return Number(rows[0]?.count ?? 0);
+    },
+
     async resetDatabase() {
       const tables = await prisma.$queryRaw<{ tablename: string }[]>`
         SELECT tablename FROM pg_tables
@@ -242,6 +328,7 @@ export function createTestApp(
     },
 
     async close() {
+      if (uploadsDir !== null) await rm(uploadsDir, { recursive: true, force: true });
       await prisma.$disconnect();
     },
   };

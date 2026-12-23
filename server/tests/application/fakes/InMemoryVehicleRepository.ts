@@ -29,6 +29,11 @@ export class InMemoryVehicleRepository implements VehicleRepository {
     return this.active().find((v) => v.taxiNumber === taxiNumber) ?? null;
   }
 
+  /** Autot vuoroihin ja muistiinpanoihin, myös poistetut (C5, M7). */
+  async listByIds(ids: readonly string[]): Promise<Vehicle[]> {
+    return this.all().filter((vehicle) => ids.includes(vehicle.id));
+  }
+
   async listActive(): Promise<Vehicle[]> {
     return this.active();
   }

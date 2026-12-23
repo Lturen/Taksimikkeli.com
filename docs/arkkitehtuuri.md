@@ -87,27 +87,29 @@ server/
       ports/        UserRepository.ts  RefreshTokenRepository.ts  VehicleRepository.ts  ShiftRepository.ts
                     NoteRepository.ts  BlogPostRepository.ts  RideOrderRepository.ts  ServiceOfferingRepository.ts
                     AnnouncementRepository.ts  UnitOfWork.ts  PasswordHasher.ts  TokenService.ts
-                    ImageStore.ts  EmailSender.ts  Settings.ts  Logger.ts
+                    ImageStore.ts  EmailSender.ts  Settings.ts  Logger.ts  LocalTime.ts (A110)
     application/
       shared/       CurrentUser.ts  Page.ts
       auth/         Login.ts  RefreshSession.ts  Logout.ts  GetCurrentUser.ts
       users/        CreateEmployee.ts  UpdateEmployee.ts  DeleteEmployee.ts  SetEmployeePassword.ts
                     ChangeOwnPassword.ts  ChangeOwnEmail.ts  ListUsers.ts  CreateSuperAdmin.ts  ResetSuperAdminPassword.ts
       vehicles/     CreateVehicle.ts  UpdateVehicle.ts  DeleteVehicle.ts  SetVehicleStatus.ts  ListVehicles.ts
+                    SeedVehicles.ts
       shifts/       CreateShift.ts  UpdateShift.ts  DeleteShift.ts  GetCalendar.ts  GetVehiclesOnDuty.ts
       notes/        CreateNote.ts  UpdateNote.ts  DeleteNote.ts  ListNotes.ts
-      blog/         PublishPost.ts  EditPost.ts  DeletePost.ts  ListPosts.ts  GetPost.ts
+      blog/         PublishPost.ts  EditPost.ts  DeletePost.ts  ListPosts.ts  ListPublicPosts.ts  GetPost.ts
       rideOrders/   SubmitRideOrder.ts  AcceptRideOrder.ts  RejectRideOrder.ts  ListRideOrders.ts
-                    GetRideOrder.ts  PurgeOldRideOrders.ts
+                    GetRideOrder.ts  GetRideOrderOptions.ts  PurgeOldRideOrders.ts
       services/     CreateService.ts  UpdateService.ts  DeleteService.ts  ListServices.ts  GetServiceBySlug.ts
+                    ListPublicServices.ts  ReorderServices.ts  SeedServices.ts
       announcements/ CreateAnnouncement.ts  UpdateAnnouncement.ts  DeleteAnnouncement.ts  ListAnnouncements.ts
-      site/         GetFrontPage.ts  GetFleet.ts  GetPublicSettings.ts
+      site/         GetFrontPage.ts  GetFleet.ts  GetPublicSettings.ts  GetSitemap.ts
     infrastructure/
       persistence/  prismaClient.ts  PrismaUnitOfWork.ts  repositories/
-      time/         SystemClock.ts
+      time/         SystemClock.ts  (ja LocalTime-portin toteutus date-fnsillä, A110)
       security/     BcryptPasswordHasher.ts  JwtTokenService.ts
       images/       SharpDiskImageStore.ts
-      email/        SmtpEmailSender.ts  ConsoleEmailSender.ts  templates/
+      email/        SmtpEmailSender.ts  ConsoleEmailSender.ts  templates/renderEmail.ts
       settings/     EnvSettings.ts
       logging/      ConsoleLogger.ts
     api/
@@ -122,6 +124,8 @@ server/
   tests/
     domain/         (yksi tiedosto per entiteetti tai arvo)
     application/    fakes/ (InMemory*Repository, FixedClock, RecordingEmailSender, FakeImageStore) + yksi tiedosto per use case
+    infrastructure/ (sähköpostien pohjat, A113)
+    cli/            (komennot, A107)
     api/            (yksi tiedosto per speksi: spec001-kirjautuminen.test.ts … spec011-muistiinpanot.test.ts)
 web/                (React-frontend palvelinpiirrolla, ks. osio Frontend)
 ```
@@ -322,7 +326,7 @@ web/
     consent/      ConsentBanner.tsx  analytics.ts
     theme/        theme.css
     components/   (jaetut osat: Button, FormField, ErrorMessage, CallButton, ResponsiveImage, ...)
-  tests/          (peilaa app-rakennetta)
+  tests/          (peilaa app-rakennetta; support/ = fake-API, testidata ja sivun avaaminen)
 ```
 
 ### Suunta
@@ -384,7 +388,7 @@ Asiakas: "Mennään hakukoneoptimointi edellä." Siksi julkiset sivut piirretä�
 | Blogipostauksella oma osoite otsikosta, esim. `/blogi/uusi-mersu-kalustoon` | Kuten palvelun osoitetunnus P7 (A89) |
 | Yrityksen tiedot Googlen paikallishakuun (JSON-LD: taksiyritys, nimi, puhelin, alue) | `seo/structuredData.ts` (A91) |
 | `sitemap.xml` näkyvistä palveluista ja blogipostauksista sekä `robots.txt`, joka sulkee hallintasivut pois | Frontendin resurssireitit |
-| Tuntematon osoite palauttaa statuksen 404, ei tyhjää sivua statuksella 200 | `not-found.tsx` (010 H4) |
+| Tuntematon osoite palauttaa statuksen 404, ei tyhjää sivua statuksella 200 | `not-found.tsx` (010 H1–H4) |
 
 Päätös on kirjattu: [ADR 0001](adr/0001-palvelinpiirto.md).
 
@@ -436,7 +440,10 @@ Numerointi jatkuu (edellinen A78). Kirjoita vastaus Vastaus-sarakkeeseen; tyhjä
 | A89 | Saako blogipostaus oman osoitteen otsikosta? Nyt postauksen osoitetta ei ole määritelty, ja kuvan nimi (A88) tarvitsee sen. | Kyllä: `/blogi/<osoitetunnus>` ja `/en/blogi/<osoitetunnus>`, muodostus kuten P7. Tunnus ei muutu muokatessa. Postaus näkyy kummallakin kielipolulla samalla tekstillä, koska se kirjoitetaan yhdellä kielellä (A21), ja `canonical` osoittaa kirjoituskielen polkuun. Muutos Domain.md:hen (BlogPost) ja speksiin 006. | Oletus |
 | A90 | Muunnetaanko ladatut kuvat WebP-muotoon ja pienennetään? Sivun nopeus vaikuttaa hakusijoitukseen, ja puhelimen kuva voi olla 4000 px leveä. | Kyllä: aina WebP, enimmäisleveys 1600 px (asetus), pienempää kuvaa ei suurenneta. Täydentää sääntöä B8 (alkuperäistä ei säilytetä). | Oletus |
 | A91 | Lisätäänkö sivuille Googlen paikallishakua varten rakenteinen tieto yrityksestä (nimi, puhelin, toiminta-alue Mikkeli, logo)? | Kyllä, kaikille julkisille sivuille. Tiedot ovat kiinteitä asetuksia, eivät SuperAdminin muokattavia. | Oletus |
-| A106 | Missä kirjautumisen epäonnistuneet yritykset (J2) tallennetaan? Kansiorakenteessa on `domain/auth/LoginAttempts.ts`, mutta porttilistassa ei ole sille repositoriota. Yritykset on tallennettava myös sähköposteille, joita ei ole (001 O5), joten ne eivät voi olla käyttäjän rivillä. | Uusi portti `domain/ports/LoginAttemptRepository.ts` (`findByEmail`, `save`), Prisma-toteutus ja taulu `login_attempts` (sähköposti pienillä kirjaimilla avaimena, `failed_count`, `locked_until`). Kuuluu `UnitOfWork`in repositorioihin. Testit (001) olettavat tämän. || Edetään oletuksella (2026-12-24) |
-| A107 | Missä testataan SuperAdmin-komennon salasanan pituus (K3; 001 A11, H12)? Komento tarkistaa pituuden ennen SHA-256-tiivistystä, joten use case ei näe sitä. Kansiorakenteessa ei ole testikansiota komennoille. | Uusi kansio `server/tests/cli/`. Komennon logiikka on funktiossa, joka saa kysymykset ja use casen parametreina, joten sen voi testata ilman päätettä. Siihen asti A11 ja H12 ovat `it.todo` use case -testissä. || Edetään oletuksella (2026-12-24) |
-| A108 | Kuka antaa uudelle riville tunnisteen (UUID)? Domain ja Application eivät saa käyttää `node:crypto`a (kielto 3). | Repositorio: `UserRepository.nextId()` ja vastaavat. Prisma-toteutus käyttää `crypto.randomUUID()`:tä, ja testin fake antaa ennustettavat tunnisteet. Ei uutta porttia. || Edetään oletuksella (2026-12-24) |
+| A106 | Missä kirjautumisen epäonnistuneet yritykset (J2) tallennetaan? Kansiorakenteessa on `domain/auth/LoginAttempts.ts`, mutta porttilistassa ei ole sille repositoriota. Yritykset on tallennettava myös sähköposteille, joita ei ole (001 O5), joten ne eivät voi olla käyttäjän rivillä. | Uusi portti `domain/ports/LoginAttemptRepository.ts` (`findByEmail`, `save`), Prisma-toteutus ja taulu `login_attempts` (sähköposti pienillä kirjaimilla avaimena, `failed_count`, `locked_until`). Kuuluu `UnitOfWork`in repositorioihin. Testit (001) olettavat tämän. | Edetään oletuksella (2026-12-24) |
+| A107 | Missä testataan SuperAdmin-komennon salasanan pituus (K3; 001 A11, H12)? Komento tarkistaa pituuden ennen SHA-256-tiivistystä, joten use case ei näe sitä. Kansiorakenteessa ei ole testikansiota komennoille. | Uusi kansio `server/tests/cli/`. Komennon logiikka on funktiossa, joka saa kysymykset ja use casen parametreina, joten sen voi testata ilman päätettä. Siihen asti A11 ja H12 ovat `it.todo` use case -testissä. | Edetään oletuksella (2026-12-24) |
+| A108 | Kuka antaa uudelle riville tunnisteen (UUID)? Domain ja Application eivät saa käyttää `node:crypto`a (kielto 3). | Repositorio: `UserRepository.nextId()` ja vastaavat. Prisma-toteutus käyttää `crypto.randomUUID()`:tä, ja testin fake antaa ennustettavat tunnisteet. Ei uutta porttia. | Edetään oletuksella (2026-12-24) |
 | A109 | Mikä Prisman versio? Prisma 7:stä alkaen client vaatii ajurisovittimen: paketit `@prisma/adapter-pg` ja `pg`, joita Teknologiat-taulukko ei nimeä. Prisma 6 toimii ilman niitä, mutta se on edellinen pääversio. | Prisma 7 ja `@prisma/adapter-pg` + `pg`. Ne ovat Prisman virallinen tapa yhdistää PostgreSQL:ään, eikä vanhaa versiota kannata aloittaa uuteen projektiin. Lisätään Teknologiat-taulukkoon. | Prisma 7 (2026-12-23) |
+| A110 | Miten kuukausi- ja päivälaskenta Suomen ajassa tehdään (R2, R10, V7, M2)? Domain ja Application eivät saa käyttää `date-fns`iä. | Uusi portti `domain/ports/LocalTime.ts` (`startOfDay`, `dateOf`, `addDays`, `addMonths`). Toteutus on Infrastructuressa. | Edetään oletuksella (2026-12-24) |
+| A113 | Missä testataan sähköpostien tekstit (ui.md, Sähköpostit)? | Uusi kansio `server/tests/infrastructure/`: `renderEmail` on puhdas funktio, joten sen voi testata ilman SMTP:tä. | Edetään oletuksella (2026-12-24) |
+| A114 | Saako käyttää paketteja, joita Teknologiat-taulukot eivät nimeä mutta joita nimetyt paketit tarvitsevat? | Kyllä. `web/`: `@react-router/node`, `serve` ja `dev`, `isbot` (palvelinpiirto), `jsdom` ja `@testing-library/dom` (testit) sekä `@types/*`. `server/`: `@types/multer` ja `@types/nodemailer`. | Edetään oletuksella (2026-12-24) |

@@ -4,7 +4,7 @@ Tämä dokumentti kokoaa vaatimukset, jotka kuuluvat käyttöliittymään (React
 
 Lähteet: [Tilaus.md](Tilaus.md), [Havainnot.md](Havainnot.md), [Nykyinen-sivusto.md](Nykyinen-sivusto.md), speksit [001](specs/001-kirjautuminen.md)–[011](specs/011-muistiinpanot.md), erityisesti [010](specs/010-julkinen-sivusto-ja-kieli.md). Malli: [../../Pelihuone/docs/ui.md](../../Pelihuone/docs/ui.md).
 
-**Tila: valmis.** Kysymysten A97–A103 vastaukset ovat tiedoston lopussa.
+**Tila: valmis.** Kysymysten A97–A103 ja A116 vastaukset ovat tiedoston lopussa.
 
 ## Sivut ja osoitteet
 
@@ -167,6 +167,22 @@ Jokaisella sivulla käsitellään nämä tilat ([arkkitehtuuri.md](arkkitehtuuri
 - Päätös vaatii vahvistuksen, ja vahvistusikkunassa voi kirjoittaa tilaajalle viestin (R13, R14).
 - Jos päätöksen sähköposti epäonnistui, sivulla on kehotus soittaa tilaajalle ja numero linkkinä (R12).
 
+## Painikkeiden ja kenttien nimet (A116)
+
+Frontendin testit etsivät painikkeet ja kentät näillä nimillä, joten käännöstiedostossa `fi.json` on käytettävä samoja. Nimeä voi vaihtaa, kun saman muuttaa testiin.
+
+| Missä | Nimet |
+|---|---|
+| Julkinen sivusto | Valikko, Hallinta, Henkilökunta, Tietosuojaseloste, Evästeasetukset, Hyväksy tilastot, Vain välttämättömät. Kielilinkin nimi alkaa EN tai FI. Englanniksi: Book a ride. |
+| Kirjautuminen | Sähköposti, Salasana, Kirjaudu, Kirjaudu ulos |
+| Hallinnan valikko | Kalenteri, Muistiinpanot, Autot, Blogi, Kyytitilaukset, Palvelut, Ilmoitukset, Käyttäjät, Oma tili. Englanniksi: Vehicles. |
+| Kaikki hallintasivut | Tallenna, Poista, Yritä uudelleen. Lataus on `role="status"`, virhe `role="alert"` ja vahvistus `<dialog>`. |
+| Käyttäjät ja oma tili | Lisää työntekijä, Aseta salasana, Nimi, Uusi salasana, Nykyinen salasana, Vaihda salasana, Vaihda sähköposti |
+| Kalenteri ja palvelut | Lisää vuoro, Seuraava (viikko), Siirrä alas |
+| Blogi | Uusi postaus, Otsikko, Teksti, Kuva, Kuvan kuvausteksti, Julkaise |
+| Kyytitilauslomake | Nimi, Puhelin, Sähköposti, Nouto-osoite, Määränpää, Päivä, Kellonaika, Henkilömäärä, Toivottu auto, Lähetä tilaus. Englanniksi: Send request. |
+| Kyytitilauksen käsittely | Hyväksy, Hylkää, Viesti, Hyväksytty |
+
 ## Sähköpostit (009)
 
 Sähköpostit lähettää backend ([arkkitehtuuri.md](arkkitehtuuri.md)), joten niiden tekstit ovat backendin pohjissa eivätkä frontendin käännöstiedostoissa. Viesti lähetetään sekä pelkkänä tekstinä että yksinkertaisena HTML:nä ilman kuvia ja ulkoisia tiedostoja. Lähettäjä ja vastausosoite: [asetukset.md](asetukset.md) (A96).
@@ -199,3 +215,4 @@ Numerointi jatkuu (edellinen A96). Kirjoita vastaus Vastaus-sarakkeeseen; tyhjä
 | A101 | Mikä sivu aukeaa kirjautumisen jälkeen? | Kalenteri kaikille. Poikkeus: sähköpostin "Avaa tilaus" -linkistä tullut SuperAdmin palaa tilaukseen (009 O10). | Oletus |
 | A102 | Miltä kalenteri näyttää? | Tietokoneella viikkonäkymä maanantaista sunnuntaihin, puhelimella yksi päivä kerrallaan. Kuukausinäkymää ei tehdä. | Oletus |
 | A103 | Mikä on favicon (selaimen välilehden ja hakutuloksen pieni kuva)? Asiakas haluaa logoksi VO-LA Vernerin kuvan, ja nykyisen sivuston faviconina oleva Mercedeksen tähti on Mercedes-Benzin tavaramerkki. | VOLA-logon sininen tiesymboli neliöksi rajattuna tummalla pohjalla. Ohjelmoija tekee, asiakas hyväksyy. | Oletus. Isommat kuvat kysytään asiakkaalta myöhemmin (A99). |
+| A116 | Mitkä ovat painikkeiden ja kenttien tarkat nimet? Testit etsivät ne nimellä, mutta dokumentti nimesi vain osan. | Osion [Painikkeiden ja kenttien nimet](#painikkeiden-ja-kenttien-nimet-a116) taulukko. | Edetään oletuksella (2026-12-24) |

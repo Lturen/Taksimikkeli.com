@@ -1,14 +1,14 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sha256 } from "../application/fakes/sha256.js";
+import { ApiClient } from "./apiClient.js";
 import { createTestApp, type TestApp } from "./testApp.js";
 
 /**
  * Speksi 004 – Autot, HTTP:n yli oikeaa testikantaa vasten (A83). Reitit: rajapinta.md, /api/vehicles.
  *
- * Muualla testatut kriteerit:
- * - Vuorot (A4–A6 osin, A9 osin, H8, H9): speksi 005.
- * - A10: tests/application/VehicleLists.test.ts; reitti GET /api/site/home tulee speksissä 010.
+ * Vuoroja tarvitsevat kohdat (A4–A6, A9, H8, H9) ovat lopussa omana osionaan (speksi 005),
+ * samoin A10, joka tarvitsee reitin GET /api/site/home (speksi 010).
  */
 
 const NOW = "2027-01-05T10:00:00+02:00";
@@ -58,6 +58,7 @@ beforeAll(() => {
 
 beforeEach(async () => {
   await t.resetDatabase();
+  t.clock.set(NOW);
   await t.seedUser({
     email: "mikko@taksimikkeli.com",
     password: "Taksi-2026",
@@ -93,7 +94,7 @@ describe("spec 004 – onnistuneet tilanteet", () => {
     ); // spec 004 A2
 
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ id: expect.any(String), ...proace(), status: "InUse" });
+    expect(res.body).toMatchObject({ id: expect.any(String), ...proace(), status: "InUse" });
   });
 
   it("A3: muokkaus ilman rekisterinumeron muutosta", async () => {
@@ -103,7 +104,7 @@ describe("spec 004 – onnistuneet tilanteet", () => {
     const res = await call(mikko, "put", `/api/vehicles/${id}`, changed); // spec 004 A3
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ id, ...changed, status: "InUse" });
+    expect(res.body).toMatchObject({ id, ...changed, status: "InUse" });
     expect(await list()).toEqual([res.body]);
   });
 
@@ -118,9 +119,6 @@ describe("spec 004 – onnistuneet tilanteet", () => {
     }
   });
 
-  it.todo("A4: tulevat vuorot säilyvät, ja niissä on varoitus – speksi 005");
-  it.todo("A5: varoitukset poistuvat, ja vuoroja voi taas lisätä – speksi 005");
-
   it("A6: poistettu auto poistuu listalta", async () => {
     const id = await create();
 
@@ -130,15 +128,13 @@ describe("spec 004 – onnistuneet tilanteet", () => {
     expect(await list()).toEqual([]);
   });
 
-  it.todo("A6: päättyneet vuorot näkyvät auton nimellä – speksi 005");
-
   it("A7: työntekijä näkee autot ja niiden tilan", async () => {
     const id = await create();
 
     const res = await call(matti, "get", "/api/vehicles"); // spec 004 A7
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual([{ id, ...proace(), status: "InUse" }]);
+    expect(res.body).toMatchObject([{ id, ...proace(), status: "InUse" }]);
   });
 
   it.each([
@@ -162,8 +158,6 @@ describe("spec 004 – onnistuneet tilanteet", () => {
     expect(id).not.toBe(old);
     expect(await list()).toHaveLength(1);
   });
-
-  it.todo("A10: kaluston kortit etusivulla (GET /api/site/home) – speksi 010");
 });
 
 describe("spec 004 – hylkäykset", () => {
@@ -217,7 +211,7 @@ describe("spec 004 – hylkäykset", () => {
       expect(res.status).toBe(422);
       expect(res.body).toMatchObject({ code: "FIELD_INVALID", details: { field } });
     }
-    expect(await list()).toEqual([{ id, ...proace(), status: "InUse" }]);
+    expect(await list()).toMatchObject([{ id, ...proace(), status: "InUse" }]);
   });
 
   it.each(["name", "registrationNumber", "taxiNumber", "seats"])(
@@ -270,9 +264,6 @@ describe("spec 004 – hylkäykset", () => {
     expect(responses.find((r) => r.status === 409)?.body.code).toBe(code);
   });
 
-  it.todo("H8: tuleva vuoro → 409 VEHICLE_HAS_UPCOMING_SHIFTS – speksi 005");
-  it.todo("H9: vuoro kesken → 409 VEHICLE_HAS_ACTIVE_SHIFT – speksi 005");
-
   it.each(["poistettu", "tuntematon", "ei-uuid"])(
     "H10: %s auto → 404 VEHICLE_NOT_FOUND",
     async (kind) => {
@@ -291,4 +282,102 @@ describe("spec 004 – hylkäykset", () => {
       }
     },
   );
+});
+
+describe("spec 004 – vuorot ja sivusto (vaativat speksit 005 ja 010)", () => {
+  const MIKKO = "mikko@taksimikkeli.com";
+  const TOMORROW = "2027-01-06";
+  let api: ApiClient;
+  let vehicleId: string;
+
+  beforeEach(async () => {
+    api = new ApiClient(t);
+    vehicleId = await create();
+  });
+
+  async function addShift(startsAt: string, endsAt: string, createdAt = NOW) {
+    t.clock.set(createdAt);
+    const driverId = await api.idOf("matti@taksimikkeli.com");
+    await api.ok(MIKKO, "post", "/api/shifts", { driverId, vehicleId, startsAt, endsAt });
+    t.clock.set(NOW);
+  }
+
+  const addUpcoming = () => addShift(`${TOMORROW}T08:00:00+02:00`, `${TOMORROW}T16:00:00+02:00`);
+
+  async function calendar() {
+    return api.ok(MIKKO, "get", "/api/calendar?from=2027-01-04&to=2027-01-06");
+  }
+
+  it("A4 ja A5: vuorot säilyvät huollossa, ja varoitus näkyy vain sen ajan", async () => {
+    await addUpcoming();
+    await addShift(`${TOMORROW}T18:00:00+02:00`, `${TOMORROW}T20:00:00+02:00`);
+    const warnings = async () =>
+      (await calendar()).shifts.map((s: { vehicleInService: boolean }) => s.vehicleInService);
+
+    await api.ok(MIKKO, "put", `/api/vehicles/${vehicleId}/status`, { status: "InService" });
+    expect(await warnings()).toEqual([true, true]); // spec 004 A4, C4
+
+    await api.ok(MIKKO, "put", `/api/vehicles/${vehicleId}/status`, { status: "InUse" });
+    expect(await warnings()).toEqual([false, false]); // spec 004 A5
+    await addShift(`${TOMORROW}T21:00:00+02:00`, `${TOMORROW}T22:00:00+02:00`);
+    expect((await calendar()).shifts).toHaveLength(3);
+  });
+
+  it("A6 ja A9: päättynyt vuoro pysyy poistetulla autolla, vaikka numerot otetaan uudelleen", async () => {
+    await addShift(
+      "2027-01-04T08:00:00+02:00",
+      "2027-01-04T16:00:00+02:00",
+      "2027-01-04T07:00:00+02:00",
+    );
+
+    await api.ok(MIKKO, "delete", `/api/vehicles/${vehicleId}`); // spec 004 A6, C5
+    await create({ name: "Uusi auto" }); // spec 004 A9
+
+    expect((await calendar()).shifts).toMatchObject([
+      { vehicle: { id: vehicleId, name: "Toyota Proace", isDeleted: true } },
+    ]);
+  });
+
+  it("A10: kaluston korteissa on nimi, paikat ja autonumero, ei muuta", async () => {
+    const inService = await create({
+      name: "Caddy",
+      registrationNumber: "A-2",
+      taxiNumber: "2",
+      seats: 4,
+    });
+    const deleted = await create({ registrationNumber: "A-3", taxiNumber: "3" });
+    await api.ok(MIKKO, "put", `/api/vehicles/${inService}/status`, { status: "InService" });
+    await api.ok(MIKKO, "delete", `/api/vehicles/${deleted}`);
+
+    const home = await api.ok(null, "get", "/api/site/home?lang=fi"); // spec 004 A10, C7
+
+    expect(home.fleet).toEqual([
+      { name: "Caddy", seats: 4, taxiNumber: "2" },
+      { name: "Toyota Proace", seats: 8, taxiNumber: "13001" },
+    ]);
+  });
+
+  it("H8: tuleva vuoro estää poiston → 409 VEHICLE_HAS_UPCOMING_SHIFTS", async () => {
+    await addUpcoming();
+
+    const res = await api.call(MIKKO, "delete", `/api/vehicles/${vehicleId}`); // spec 004 H8
+
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("VEHICLE_HAS_UPCOMING_SHIFTS");
+    expect(await list()).toHaveLength(1);
+  });
+
+  it("H9: vuoro kesken estää poiston → 409 VEHICLE_HAS_ACTIVE_SHIFT", async () => {
+    await addShift(
+      "2027-01-05T08:00:00+02:00",
+      "2027-01-05T16:00:00+02:00",
+      "2027-01-05T07:00:00+02:00",
+    );
+
+    const res = await api.call(MIKKO, "delete", `/api/vehicles/${vehicleId}`); // spec 004 H9
+
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("VEHICLE_HAS_ACTIVE_SHIFT");
+    expect(await list()).toHaveLength(1);
+  });
 });

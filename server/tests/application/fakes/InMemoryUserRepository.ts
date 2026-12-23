@@ -30,6 +30,11 @@ export class InMemoryUserRepository implements UserRepository {
     return this.all().find((user) => user.email.equals(email)) ?? null;
   }
 
+  /** Nimet vuoroihin, muistiinpanoihin ja postauksiin, myös poistetut (K8, B6). */
+  async listByIds(ids: readonly string[]): Promise<User[]> {
+    return this.all().filter((user) => ids.includes(user.id));
+  }
+
   async listActive(): Promise<User[]> {
     return this.all().filter((user) => !user.isDeleted);
   }

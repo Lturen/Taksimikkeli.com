@@ -1,6 +1,7 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sha256 } from "../application/fakes/sha256.js";
+import { ApiClient } from "./apiClient.js";
 import { createTestApp, type TestApp } from "./testApp.js";
 
 /**
@@ -9,7 +10,8 @@ import { createTestApp, type TestApp } from "./testApp.js";
  *
  * Muualla testatut kriteerit:
  * - H7 (salasanan pituus): frontend (web/tests); komennolle tests/cli/.
- * - A3:n vuorot, A10 ja H15: speksi 005. A3:n blogipostaus: speksi 006.
+ *
+ * A3, A10 ja H15 tarvitsevat vuorot (005) ja blogin (006), joten ne ovat lopussa omana osionaan.
  */
 
 const MIKKO = "mikko@taksimikkeli.com";
@@ -154,9 +156,6 @@ describe("spec 003 – onnistuneet tilanteet", () => {
     expect(row?.name).toBe("Matti Virtanen");
   });
 
-  it.todo("A3: tuleva vuoro poistuu ja mennyt säilyy – speksi 005");
-  it.todo("A3: blogipostaus säilyy – speksi 006");
-
   it("A4: poisto katkaisee pääsyn heti", async () => {
     const phone = await login(MATTI);
     await call(await login(MIKKO), "delete", `/api/users/${await idOf(MATTI)}`);
@@ -228,8 +227,6 @@ describe("spec 003 – onnistuneet tilanteet", () => {
 
     expect(res.status).toBe(201);
   });
-
-  it.todo("A10: kesken oleva vuoro säilyy kalenterissa – speksi 005");
 
   it("A11: työntekijän tietojen muokkaus ei katkaise istuntoa", async () => {
     const phone = await login(MATTI);
@@ -370,7 +367,7 @@ describe("spec 003 – hylkäykset", () => {
     expect(res.body.code).toBe("INVALID_REQUEST");
   });
 
-  it.todo("H7: 7 tai 129 merkin salasana hylätään lomakkeella – frontend (web/tests)");
+  it.todo("H7: 7 tai 129 merkin salasana hylätään lomakkeella – web/tests/auth/passwords.test.tsx");
 
   it("H8: salasana ei ole tiiviste → 400 INVALID_REQUEST, eikä arvo päädy lokiin", async () => {
     const mikko = await login(MIKKO);
@@ -499,8 +496,6 @@ describe("spec 003 – hylkäykset", () => {
     expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
     expect(responses.find((r) => r.status === 409)?.body.code).toBe("EMAIL_TAKEN");
   });
-
-  it.todo("H15: vuorojen poiston epäonnistuminen peruu koko poiston – speksi 005");
 
   it.each([false, true])(
     "H18: sähköpostiksi toisen osoite (poistettu: %s) → 409 EMAIL_TAKEN",
@@ -644,5 +639,97 @@ describe("spec 003 – rinnakkaisuus", () => {
 
     expect(deleted.status).toBe(204);
     expect((await t.findUser(MATTI))?.isDeleted).toBe(true); // K8, K10
+  });
+});
+
+describe("spec 003 – vuorot ja blogi (vaativat speksit 005 ja 006)", () => {
+  let api: ApiClient;
+  let mattiId: string;
+
+  /** Lisää Matille vuoron. Aiemmin alkanut vuoro lisätään siirtämällä kelloa hetkeksi. */
+  async function addShift(startsAt: string, endsAt: string, createdAt = at("10:00")) {
+    t.clock.set(createdAt);
+    await api.ok(MIKKO, "post", "/api/shifts", { driverId: mattiId, vehicleId, startsAt, endsAt });
+    t.clock.set(at("10:00"));
+  }
+
+  async function shiftStarts(): Promise<string[]> {
+    const calendar = await api.ok(MIKKO, "get", "/api/calendar?from=2027-01-03&to=2027-01-06");
+    return calendar.shifts.map((s: { startsAt: string }) => s.startsAt);
+  }
+
+  let vehicleId: string;
+
+  beforeEach(async () => {
+    api = new ApiClient(t);
+    mattiId = await idOf(MATTI);
+    const vehicle = await api.ok(MIKKO, "post", "/api/vehicles", {
+      name: "Mercedes-Benz E",
+      registrationNumber: "ABC-123",
+      taxiNumber: "12944",
+      seats: 4,
+    });
+    vehicleId = vehicle.id;
+  });
+
+  it("A3: tuleva vuoro poistuu, ja mennyt säilyy työntekijän nimellä", async () => {
+    await addShift(
+      "2027-01-03T08:00:00+02:00",
+      "2027-01-03T16:00:00+02:00",
+      "2027-01-03T07:00:00+02:00",
+    );
+    await addShift("2027-01-05T08:00:00+02:00", "2027-01-05T16:00:00+02:00");
+
+    await api.ok(MIKKO, "delete", `/api/users/${mattiId}`); // spec 003 A3, K8
+
+    const calendar = await api.ok(MIKKO, "get", "/api/calendar?from=2027-01-03&to=2027-01-06");
+    expect(calendar.shifts).toHaveLength(1);
+    expect(calendar.shifts[0]).toMatchObject({
+      startsAt: "2027-01-03T08:00:00+02:00",
+      driver: { name: "Matti Virtanen" },
+    });
+  });
+
+  it("A3: työntekijän blogipostaus säilyy", async () => {
+    await api.okForm(MATTI, "post", "/api/blog-posts", {
+      title: "Työpäivä",
+      content: "Teksti",
+      language: "fi",
+      showAuthorName: true,
+    });
+
+    await api.ok(MIKKO, "delete", `/api/users/${mattiId}`); // spec 003 A3, B6
+
+    const blog = await api.ok(null, "get", "/api/site/blog");
+    expect(blog.items).toMatchObject([{ title: "Työpäivä", byline: "Matti Virtanen" }]);
+  });
+
+  it("A10: kesken oleva vuoro säilyy kalenterissa", async () => {
+    await addShift(at("08:00"), at("16:00"), at("07:30"));
+    t.clock.set(at("12:00"));
+
+    await api.ok(MIKKO, "delete", `/api/users/${mattiId}`); // spec 003 A10, A28
+
+    const calendar = await api.ok(MIKKO, "get", "/api/calendar?from=2027-01-04&to=2027-01-04");
+    expect(calendar.shifts).toMatchObject([
+      { startsAt: at("08:00"), endsAt: at("16:00"), driver: { name: "Matti Virtanen" } },
+    ]);
+  });
+
+  it("H15: vuorojen poiston epäonnistuminen peruu koko poiston", async () => {
+    const phone = await login(MATTI);
+    await addShift("2027-01-05T08:00:00+02:00", "2027-01-05T16:00:00+02:00");
+    const restore = await t.failDeletesFrom("shifts");
+
+    const res = await api
+      .call(MIKKO, "delete", `/api/users/${mattiId}`) // spec 003 H15, K8
+      .finally(restore);
+
+    expect(res.status).toBe(500);
+    expect(res.body).toMatchObject({ code: "INTERNAL_ERROR" });
+    expect(JSON.stringify(res.body)).not.toContain("testin virhe");
+    expect((await t.findUser(MATTI))?.isDeleted).toBe(false);
+    expect((await refresh(phone.cookie)).status).toBe(200);
+    expect(await shiftStarts()).toEqual(["2027-01-05T08:00:00+02:00"]);
   });
 });

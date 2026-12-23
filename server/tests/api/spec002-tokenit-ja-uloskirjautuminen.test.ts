@@ -131,7 +131,7 @@ describe("spec 002 – onnistuneet tilanteet", () => {
     expect(refreshCookieLine(res)).toMatch(/Path=\/api\/auth/i);
   });
 
-  it.todo("A4: uusiminen ei näy käyttäjälle – frontend (web/tests)");
+  it.todo("A4: uusiminen ei näy käyttäjälle – web/tests/auth/session.test.tsx");
 
   it("A5: maanantaina 10:00 luotu token uusitaan seuraavana maanantaina 09:59", async () => {
     const session = await login();
@@ -198,7 +198,9 @@ describe("spec 002 – onnistuneet tilanteet", () => {
     expect(res.status).toBe(204);
   });
 
-  it.todo("A10: kaksi välilehteä uusii tokenin vain kerran – frontend, Web Locks (web/tests)");
+  it.todo(
+    "A10: kaksi välilehteä uusii tokenin vain kerran – Web Locks, web/tests/auth/session.test.tsx",
+  );
 });
 
 describe("spec 002 – hylkäykset", () => {

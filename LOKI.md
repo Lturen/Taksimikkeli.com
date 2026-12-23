@@ -4,16 +4,39 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Speksit 001–004 ovat valmiit backendissä.** Seuraavaksi speksi 005 (vuorokalenteri): testit kriteereistä ensin, sitten koodi.
+**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 005–011 ja frontendistä.** Aloita speksistä 005 (vuorokalenteri).
 
-Speksissä 005 tehdään myös aiemmista spekseistä odottavat kohdat:
+Järjestys: 005 → 006 → 007 → 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
 
-- 003 A3 (vuorot), A10 ja H15: `DeleteEmployee` poistaa tulevat vuorot (K8).
-- 004 A4–A6 (vuorot), H8 ja H9: `DeleteVehicle` hylkää, jos autolla on tuleva tai kesken oleva vuoro (C5). Vuoron luonnin on varattava auton rivi (`findByIdForUpdate`), jottei autoa voi poistaa samalla hetkellä.
+1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
+2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
+3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
+4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec005`.
 
-Myöhemmin: 003 A3:n blogipostaus (006), auton `notes`-kenttä vastauksessa (011) ja kaluston kortit reitillä `GET /api/site/home` (004 A10, speksi 010; use case `GetFleet` on valmis).
+Huomioitavaa:
+
+| Speksi | Mitä lisäksi |
+|---|---|
+| 005 | Taulun nimi `shifts`. V2 ja V3 vaativat käsin kirjoitetun exclusion constraintin ja `btree_gist`-laajennuksen. `LocalTime`-portin toteutus (A110). `DeleteEmployee` poistaa tulevat vuorot (K8), ja `DeleteVehicle` hylkää auton, jolla on vuoroja (C5); vuoron luonti varaa auton rivin. |
+| 006 | Kuvavarasto (`SharpDiskImageStore`), `/kuvat`-tarjoilu sekä asetukset `UPLOADS_DIR`, `IMAGE_MAX_WIDTH_PX` ja `IMAGE_WEBP_QUALITY`. |
+| 007 | Seed luo palvelut. Kytke `seedServices` tiedostossa `testApp.ts`. |
+| 009 | Taulun nimi `ride_orders`. Sähköpostin lähettäjät sekä asetukset `EMAIL_MODE`, `SMTP_*`, `EMAIL_FROM` ja `EMAIL_REPLY_TO`. Komento `purge:ride-orders`; kytke `purgeRideOrders` tiedostossa `testApp.ts`. |
+| 011 | Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
+| `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
+
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 005–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Testit spekseille 005–011 ja frontendille
+
+- Testit kirjoitettu kaikista speksien A- ja H-kriteereistä: Domain, use caset, sähköpostien pohjat, API ja frontend. Skriptillä tarkistettu, että jokaiseen kriteeriin viitataan testissä ja jokaisella virhekoodilla on API-testi.
+- Domain-testit on ajettu kertakäyttöistä toteutusta vasten: kaikki 232 läpi. Muita uusia testejä ei ole ajettu toteutusta vasten.
+- Pohjat valmiiksi: 25 uutta lukuasetusta ja `COMPANY_NAME`, portit `EmailSender`, `ImageStore` ja `LocalTime`, paketit `sharp`, `multer` ja `nodemailer` sekä kansion `web/` asetukset ja testien apuluokat.
+- Uudet asetukset on lisättävä jokaiseen `.env`-tiedostoon (mallit `server/.env.example`ssa), muuten palvelin ei käynnisty.
+- Edetty oletuksella: A110–A116 (Domain.md, arkkitehtuuri.md, rajapinta.md, ui.md). Asiakkaan tai tekijän kannattaa katsoa ainakin A112.
+- `npm audit`: `web/` 0; `server/` 4 vakavaa, jotka tulevat Prisman komentorivityökalun mukana. Korjaus vaatisi Prisman pääversion vaihdon, joten sitä ei tehty.
+- Tila: `server/` 391 läpi, 261 punaista, 4 `todo` (siirretty frontendin testeihin) ja 21 tiedostoa, jotka eivät lataudu puuttuvan koodin takia. `web/` kaikki punaisia, koska `web/app/` puuttuu. Speksien 001–004 vanhat testit vihreitä, lint ja Prettier puhtaita, `server/` kääntyy.
 
 ## 2026-12-24 — Speksi 004: autot
 

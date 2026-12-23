@@ -111,7 +111,7 @@ describe("spec 001 – onnistuneet tilanteet", () => {
     expect(Object.keys(res.body).sort()).toEqual(["accessToken", "accessTokenExpiresAt", "user"]);
   });
 
-  it.todo("A5: lomake lähettää salasanan tiivisteenä – frontendin salasanatesti (web/tests)");
+  it.todo("A5: lomake lähettää salasanan tiivisteenä – web/tests/auth/session.test.tsx");
 
   it("A6: tietokannassa on vain bcrypt-tiiviste", async () => {
     await t.createSuperAdmin({
