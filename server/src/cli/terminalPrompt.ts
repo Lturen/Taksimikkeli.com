@@ -1,5 +1,5 @@
 import { createInterface } from "node:readline/promises";
-import type { Prompt } from "./createSuperAdminCommand.js";
+import type { Prompt } from "./prompt.js";
 
 /** Kysymykset päätteessä. Piilotettu vastaus luetaan merkki kerrallaan ilman kaiutusta. */
 export class TerminalPrompt implements Prompt {

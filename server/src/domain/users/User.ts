@@ -28,7 +28,7 @@ export interface NewUser {
  * Entiteetti: käyttäjä. Poistettu käyttäjä säilyy rivinä, mutta ei voi kirjautua (A6, K10).
  */
 export class User {
-  private constructor(private readonly props: UserProps) {}
+  private constructor(private props: UserProps) {}
 
   /** Luo uuden käyttäjän. Nimi on 1–`nameMaxLength` merkkiä välilyöntien poiston jälkeen (003 O3). */
   static create(input: NewUser, limits: { nameMaxLength: number }): Result<User> {
@@ -73,6 +73,38 @@ export class User {
       );
     }
     return ok(name);
+  }
+
+  /** Tila tallennusta varten. */
+  toProps(): UserProps {
+    return { ...this.props };
+  }
+
+  /** Muuttaa nimen ja sähköpostin (K12). Virheellinen nimi hylätään, eikä mikään muutu. */
+  updateDetails(
+    input: { name: string; email: Email },
+    limits: { nameMaxLength: number },
+  ): Result<void> {
+    const name = User.validateName(input.name, limits.nameMaxLength);
+    if (!name.ok) return name;
+    this.props = { ...this.props, name: name.value, email: input.email };
+    return ok(undefined);
+  }
+
+  /** Vaihtaa sähköpostin (K13). */
+  changeEmail(email: Email): void {
+    this.props = { ...this.props, email };
+  }
+
+  /** Vaihtaa salasanan bcrypt-tiivisteen (K4–K6, K11). */
+  changePasswordHash(passwordHash: string): void {
+    this.props = { ...this.props, passwordHash };
+  }
+
+  /** Merkitsee poistetuksi (K8). Toistettu poisto säilyttää ensimmäisen hetken. */
+  markDeleted(now: Date): void {
+    if (this.isDeleted) return;
+    this.props = { ...this.props, deletedAt: now };
   }
 
   get id(): string {

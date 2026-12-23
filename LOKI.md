@@ -4,7 +4,26 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Speksit 001 ja 002 ovat valmiit.** Seuraavaksi speksi 003 (käyttäjien hallinta): testit kriteereistä ensin, sitten koodi. Samalla A8 SuperAdminin toiminnolla ja J9 (salasanan vaihto mitätöi tokenit).
+**Speksit 001–003 ovat valmiit backendissä.** Seuraavaksi speksi 004 (autot): testit kriteereistä ensin, sitten koodi.
+
+Odottaa myöhempiä speksejä: 003 A3 (vuorot), A10 ja H15 tehdään speksissä 005, jolloin `DeleteEmployee` poistaa myös tulevat vuorot (K8). 003 A3:n blogipostaus testataan speksissä 006.
+
+---
+
+## 2026-12-24 — Speksi 003: käyttäjien hallinta
+
+- Testit ensin: Domain `User`, kahdeksan use casea, komento ja API `spec003-kayttajien-hallinta.test.ts`. Punaiset puuttuvasta toteutuksesta, sitten koodi.
+- Domain: `User.updateDetails`, `changeEmail`, `changePasswordHash`, `markDeleted` ja `toProps`; `emailTaken`. `UserRepository` sai metodit `listActive` ja `findByIdForUpdate`, ja `add` ja `save` palauttavat `Result`in.
+- Application: `ListUsers`, `CreateEmployee`, `UpdateEmployee`, `DeleteEmployee`, `SetEmployeePassword`, `ChangeOwnPassword`, `ChangeOwnEmail` ja `ResetSuperAdminPassword`. Yhteiset osat: `requireSuperAdmin`, `findEmployeeForUpdate`, `verifyCurrentPassword` (J2) ja `replacePassword` (J9, J10).
+- API: `/api/users`, `PUT /api/me/password` ja `PUT /api/me/email`. Istunnon vastaus ja eväste siirrettiin tiedostoon `sessionResponse.ts`, koska myös salasanan vaihto palauttaa ne.
+- Komento `npm run reset-superadmin-password` (K11). Salasanan kysyminen on yhteinen `create-superadmin`-komennon kanssa (`cli/prompt.ts`). Molemmat kokeiltu oikeassa päätteessä testikantaa vasten.
+- Päätetty: käyttäjän rivi varataan muutoksen ajaksi (`FOR NO KEY UPDATE`). Ilman sitä samanaikainen muokkaus kumosi salasanan vaihdon, ja salasanan vaihto palautti poistetun käyttäjän. Kummallekin on testi.
+- Päätetty: uniikin indeksin virhe muutetaan koodiksi `EMAIL_TAKEN` repositoriossa (H14).
+- Päätetty: puuttuva nykyinen salasana (H21) on 400 `INVALID_REQUEST` kuten muutkin puuttuvat kentät. Laskuri nollautuu vasta, kun vaihto onnistuu, joten hylkäys (`EMAIL_TAKEN`) ei nollaa sitä.
+- Päätetty: komento vastaa työntekijän sähköpostiin "SuperAdminia ei löydy", koska työntekijän salasanan asettaa SuperAdmin (K5).
+- Tehty myös 002 A8 SuperAdminin toiminnolla ja J9.
+- Testit: 301 läpi, 8 `todo` (001 A5, 002 A4 ja A10 sekä 003 H7 frontendissä; 003 A3 kahdesti, A10 ja H15 spekseissä 005 ja 006). Build, lint ja Prettier puhtaita.
+- Havaittu: kirjautumisen laskuri (J2) luetaan ja tallennetaan ilman lukkoa, joten monta samanaikaista kirjautumisyritystä voi laskea yhdeksi ja ohittaa viiden yrityksen rajan. Koskee speksiä 001. Kirjataan korjattavaksi.
 
 ---
 

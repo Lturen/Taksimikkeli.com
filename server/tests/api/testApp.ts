@@ -5,6 +5,14 @@ import { Login } from "../../src/application/auth/Login.js";
 import { Logout } from "../../src/application/auth/Logout.js";
 import { RefreshSession } from "../../src/application/auth/RefreshSession.js";
 import { CreateSuperAdmin } from "../../src/application/users/CreateSuperAdmin.js";
+import { ChangeOwnEmail } from "../../src/application/users/ChangeOwnEmail.js";
+import { ChangeOwnPassword } from "../../src/application/users/ChangeOwnPassword.js";
+import { CreateEmployee } from "../../src/application/users/CreateEmployee.js";
+import { DeleteEmployee } from "../../src/application/users/DeleteEmployee.js";
+import { ListUsers } from "../../src/application/users/ListUsers.js";
+import { ResetSuperAdminPassword } from "../../src/application/users/ResetSuperAdminPassword.js";
+import { SetEmployeePassword } from "../../src/application/users/SetEmployeePassword.js";
+import { UpdateEmployee } from "../../src/application/users/UpdateEmployee.js";
 import type { Settings } from "../../src/domain/ports/Settings.js";
 import { Email } from "../../src/domain/shared/Email.js";
 import { Password } from "../../src/domain/users/Password.js";
@@ -36,7 +44,9 @@ export interface TestApp {
   logger: RecordingLogger;
   /** Luo SuperAdminin samalla use casella kuin komento `npm run create-superadmin`. */
   createSuperAdmin(input: { name: string; email: string; password: string }): Promise<void>;
-  /** Lisää käyttäjän suoraan tietokantaan. Työntekijöiden lisäys sovelluksessa tulee speksissä 003. */
+  /** Vaihtaa SuperAdminin salasanan kuten komento `npm run reset-superadmin-password` (K11). */
+  resetSuperAdminPassword(input: { email: string; password: string }): Promise<void>;
+  /** Lisää käyttäjän suoraan tietokantaan. */
   seedUser(input: {
     name?: string;
     email: string;
@@ -93,8 +103,33 @@ export function createTestApp(
     settings,
   });
 
+  const resetSuperAdminPasswordUseCase = new ResetSuperAdminPassword({
+    unitOfWork,
+    passwordHasher,
+    clock,
+    settings,
+  });
+
   const app = createApp({
-    useCases: { login, refreshSession, logout, getCurrentUser },
+    useCases: {
+      login,
+      refreshSession,
+      logout,
+      getCurrentUser,
+      listUsers: new ListUsers({ unitOfWork }),
+      createEmployee: new CreateEmployee({ unitOfWork, passwordHasher, clock, settings }),
+      updateEmployee: new UpdateEmployee({ unitOfWork, settings }),
+      deleteEmployee: new DeleteEmployee({ unitOfWork, clock }),
+      setEmployeePassword: new SetEmployeePassword({ unitOfWork, passwordHasher, clock }),
+      changeOwnPassword: new ChangeOwnPassword({
+        unitOfWork,
+        passwordHasher,
+        tokenService,
+        clock,
+        settings,
+      }),
+      changeOwnEmail: new ChangeOwnEmail({ unitOfWork, passwordHasher, clock, settings }),
+    },
     logger,
     cookie: { secure: false },
     timeZone: "Europe/Helsinki",
@@ -109,17 +144,7 @@ export function createTestApp(
       const user = await repos.users.findByEmail(emailOf(email));
       if (!user) throw new Error(`Käyttäjää ei ole: ${email}`);
       const { deletedAt, role } = change(user);
-      await repos.users.save(
-        User.restore({
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          passwordHash: user.passwordHash,
-          role,
-          createdAt: user.createdAt,
-          deletedAt,
-        }),
-      );
+      await repos.users.save(User.restore({ ...user.toProps(), role, deletedAt }));
     });
   }
 
@@ -137,12 +162,20 @@ export function createTestApp(
       if (!result.ok) throw new Error(`SuperAdminin luonti epäonnistui: ${result.error.code}`);
     },
 
+    async resetSuperAdminPassword(input) {
+      const result = await resetSuperAdminPasswordUseCase.execute({
+        email: input.email,
+        newPassword: sha256(input.password),
+      });
+      if (!result.ok) throw new Error(`Salasanan vaihto epäonnistui: ${result.error.code}`);
+    },
+
     async seedUser(input) {
       const password = Password.create(sha256(input.password));
       if (!password.ok) throw new Error("Testin salasana on virheellinen");
       const passwordHash = await passwordHasher.hash(password.value);
       await unitOfWork.run(async (repos) => {
-        await repos.users.add(
+        const added = await repos.users.add(
           User.restore({
             id: repos.users.nextId(),
             name: input.name ?? "Matti Virtanen",
@@ -153,6 +186,7 @@ export function createTestApp(
             deletedAt: input.deletedAt ?? null,
           }),
         );
+        if (!added.ok) throw new Error(`Testin käyttäjän lisäys epäonnistui: ${added.error.code}`);
       });
     },
 

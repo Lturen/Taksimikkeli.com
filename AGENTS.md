@@ -10,7 +10,7 @@ Tekniikka: React + TypeScript (Vite), Node + Express, Prisma, PostgreSQL ja JWT 
 
 ## Tila
 
-**Suunnitteluvaihe: vain dokumentaatio, ei koodia.** Projekti tehdään spec-pohjaisesti: ensin dokumentit, sitten testit speksien kriteereistä ja vasta sitten koodi. Malli on kansio [../Pelihuone](../Pelihuone/).
+**Toteutusvaihe: backend (`server/`) speksi kerrallaan.** Speksit 001–003 ovat valmiit backendissä, ja frontendiä (`web/`) ei ole vielä aloitettu. Ajantasainen tilanne on [LOKI.md](LOKI.md):ssä. Projekti tehdään spec-pohjaisesti: ensin dokumentit, sitten testit speksien kriteereistä ja vasta sitten koodi. Malli on kansio [../Pelihuone](../Pelihuone/).
 
 ## Lue tässä järjestyksessä
 
@@ -45,7 +45,7 @@ Jos kaksi dokumenttia sanoo eri asian samasta, pysähdy ja kysy.
 ## Työtapa
 
 - **Yksi tiedosto kerrallaan.** Käyttäjä opettelee samalla spec-pohjaista työtapaa, joten jokainen tiedosto käydään läpi ennen seuraavaa.
-- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A105).
+- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A110).
 - **Vastaukset viedään dokumentteihin.** Kun vastaus muuttaa domainia, päivitetään Domain.md:n luokat ja säännöt, ja sääntöön merkitään vastauksen tunnus (esim. "A16").
 - **Speksin rakenne** noudattaa Pelihuonetta ([../Pelihuone/docs/specs/007-uutiset.md](../Pelihuone/docs/specs/007-uutiset.md)): tavoite, oletukset (O), käyttäjätarinat, A-kriteerit, H-taulukko, ei-tavoitteet ja jäljitettävyys.
 - **Kirjaa lokiin.** Jokaisen työrupeaman lopuksi lisätään merkintä [LOKI.md](LOKI.md):hen: mitä tehtiin, mitä päätettiin ja mikä on seuraava askel.

@@ -4,10 +4,18 @@ import type { GetCurrentUser } from "../application/auth/GetCurrentUser.js";
 import type { Login } from "../application/auth/Login.js";
 import type { Logout } from "../application/auth/Logout.js";
 import type { RefreshSession } from "../application/auth/RefreshSession.js";
+import type { ChangeOwnEmail } from "../application/users/ChangeOwnEmail.js";
+import type { ChangeOwnPassword } from "../application/users/ChangeOwnPassword.js";
+import type { CreateEmployee } from "../application/users/CreateEmployee.js";
+import type { DeleteEmployee } from "../application/users/DeleteEmployee.js";
+import type { ListUsers } from "../application/users/ListUsers.js";
+import type { SetEmployeePassword } from "../application/users/SetEmployeePassword.js";
+import type { UpdateEmployee } from "../application/users/UpdateEmployee.js";
 import type { Logger } from "../domain/ports/Logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
-import { authRoutes, type CookieOptions } from "./routes/authRoutes.js";
-import { meRoutes } from "./routes/userRoutes.js";
+import { authRoutes } from "./routes/authRoutes.js";
+import type { CookieOptions } from "./routes/sessionResponse.js";
+import { meRoutes, userRoutes } from "./routes/userRoutes.js";
 
 /** Use caset, joita reitit kutsuvat. Täydentyy speksi kerrallaan. */
 export interface UseCases {
@@ -15,6 +23,13 @@ export interface UseCases {
   refreshSession: RefreshSession;
   logout: Logout;
   getCurrentUser: GetCurrentUser;
+  changeOwnEmail: ChangeOwnEmail;
+  changeOwnPassword: ChangeOwnPassword;
+  createEmployee: CreateEmployee;
+  deleteEmployee: DeleteEmployee;
+  listUsers: ListUsers;
+  setEmployeePassword: SetEmployeePassword;
+  updateEmployee: UpdateEmployee;
 }
 
 /** Sovelluksen kokoamisen riippuvuudet. `main.ts` ja testit antavat ne. */
@@ -36,12 +51,10 @@ export function createApp(deps: AppDeps): Express {
   app.use(express.json());
   app.use(cookieParser());
 
-  const { login, refreshSession, logout, getCurrentUser } = deps.useCases;
-  app.use(
-    "/api/auth",
-    authRoutes({ login, refreshSession, logout, cookie: deps.cookie, timeZone: deps.timeZone }),
-  );
-  app.use("/api/me", meRoutes({ getCurrentUser }));
+  const { useCases, cookie, timeZone } = deps;
+  app.use("/api/auth", authRoutes({ ...useCases, cookie, timeZone }));
+  app.use("/api/me", meRoutes({ ...useCases, cookie, timeZone }));
+  app.use("/api/users", userRoutes({ ...useCases, timeZone }));
 
   app.use(errorHandler(deps.logger));
   return app;

@@ -4,7 +4,7 @@ import type { UnitOfWork } from "../../domain/ports/UnitOfWork.js";
 import type { Clock } from "../../domain/shared/Clock.js";
 import { Email } from "../../domain/shared/Email.js";
 import { fail, ok, type Result } from "../../domain/shared/Result.js";
-import { ruleViolation } from "../../domain/shared/RuleViolation.js";
+import { emailTaken } from "../../domain/users/emailTaken.js";
 import { Password } from "../../domain/users/Password.js";
 import { User } from "../../domain/users/User.js";
 
@@ -43,7 +43,7 @@ export class CreateSuperAdmin {
 
     return unitOfWork.run(async (repos) => {
       if ((await repos.users.findByEmail(email.value)) !== null) {
-        return fail(ruleViolation("EMAIL_TAKEN", "Sähköposti on jo käytössä."));
+        return fail(emailTaken());
       }
 
       const passwordHash = await passwordHasher.hash(password.value);
@@ -60,7 +60,8 @@ export class CreateSuperAdmin {
       );
       if (!user.ok) return user;
 
-      await repos.users.add(user.value);
+      const added = await repos.users.add(user.value);
+      if (!added.ok) return added;
       return ok({ id: user.value.id });
     });
   }

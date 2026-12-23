@@ -1,10 +1,15 @@
 import type { UserRepository } from "../../../src/domain/ports/UserRepository.js";
 import type { Email } from "../../../src/domain/shared/Email.js";
-import type { User } from "../../../src/domain/users/User.js";
+import { fail, ok, type Result } from "../../../src/domain/shared/Result.js";
+import { emailTaken } from "../../../src/domain/users/emailTaken.js";
+import { User, type UserProps } from "../../../src/domain/users/User.js";
 
-/** Käyttäjät muistissa. Haku sähköpostilla löytää myös poistetut (K1, A15). */
+/**
+ * Käyttäjät muistissa. Haku sähköpostilla löytää myös poistetut (K1, A15).
+ * Tila tallennetaan kopioina kuten tietokantaan, jotta entiteetin muutos ei näy ennen tallennusta.
+ */
 export class InMemoryUserRepository implements UserRepository {
-  private readonly users = new Map<string, User>();
+  private readonly rows = new Map<string, UserProps>();
   private sequence = 0;
 
   nextId(): string {
@@ -13,26 +18,42 @@ export class InMemoryUserRepository implements UserRepository {
   }
 
   async findById(id: string): Promise<User | null> {
-    return this.users.get(id) ?? null;
+    const row = this.rows.get(id);
+    return row ? User.restore(row) : null;
+  }
+
+  async findByIdForUpdate(id: string): Promise<User | null> {
+    return this.findById(id);
   }
 
   async findByEmail(email: Email): Promise<User | null> {
-    for (const user of this.users.values()) {
-      if (user.email.equals(email)) return user;
-    }
-    return null;
+    return this.all().find((user) => user.email.equals(email)) ?? null;
   }
 
-  async add(user: User): Promise<void> {
-    this.users.set(user.id, user);
+  async listActive(): Promise<User[]> {
+    return this.all().filter((user) => !user.isDeleted);
   }
 
-  async save(user: User): Promise<void> {
-    this.users.set(user.id, user);
+  async add(user: User): Promise<Result<void>> {
+    return this.store(user);
+  }
+
+  async save(user: User): Promise<Result<void>> {
+    return this.store(user);
   }
 
   /** Testin apu: kaikki tallennetut käyttäjät. */
   all(): User[] {
-    return [...this.users.values()];
+    return [...this.rows.values()].map((row) => User.restore(row));
+  }
+
+  /** Uniikki sähköposti kuten tietokannan indeksissä (K1). */
+  private store(user: User): Result<void> {
+    const taken = this.all().some(
+      (other) => other.id !== user.id && other.email.equals(user.email),
+    );
+    if (taken) return fail(emailTaken());
+    this.rows.set(user.id, user.toProps());
+    return ok(undefined);
   }
 }

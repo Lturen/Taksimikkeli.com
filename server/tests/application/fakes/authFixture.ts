@@ -1,6 +1,8 @@
-import { Login } from "../../../src/application/auth/Login.js";
+import { Login, type LoginResult } from "../../../src/application/auth/Login.js";
+import type { CurrentUser } from "../../../src/application/shared/CurrentUser.js";
 import type { Settings } from "../../../src/domain/ports/Settings.js";
 import { Email } from "../../../src/domain/shared/Email.js";
+import type { Result } from "../../../src/domain/shared/Result.js";
 import type { Role } from "../../../src/domain/users/Role.js";
 import { User } from "../../../src/domain/users/User.js";
 import { FakePasswordHasher } from "./FakePasswordHasher.js";
@@ -42,16 +44,31 @@ export class AuthFixture {
 
   /** Merkitsee käyttäjän poistetuksi suoraan repositorioon (poisto toimintona: 003). */
   async deleteUser(user: User): Promise<void> {
-    await this.uow.users.save(User.restore({ ...propsOf(user), deletedAt: this.clock.now() }));
+    await this.uow.users.save(User.restore({ ...user.toProps(), deletedAt: this.clock.now() }));
   }
 
   /** Vaihtaa käyttäjän roolin suoraan repositorioon. */
   async changeRole(user: User, role: Role): Promise<void> {
-    await this.uow.users.save(User.restore({ ...propsOf(user), role }));
+    await this.uow.users.save(User.restore({ ...user.toProps(), role }));
   }
 
-  /** Kirjautuu salasanalla "Taksi-2026" ja palauttaa tokenit. Yksi kirjautuminen = yksi laite. */
-  async login(email: string): Promise<{ accessToken: string; refreshToken: string }> {
+  /** Kutsuja sellaisena kuin GetCurrentUser antaa sen use caselle (J4). */
+  actor(user: User): CurrentUser {
+    return { id: user.id, name: user.name, email: user.email.value, role: user.role };
+  }
+
+  /** Kirjautuu ja palauttaa tokenit. Yksi kirjautuminen = yksi laite. */
+  async login(
+    email: string,
+    password = "Taksi-2026",
+  ): Promise<{ accessToken: string; refreshToken: string }> {
+    const result = await this.tryLogin(email, password);
+    if (!result.ok) throw new Error(`Testin kirjautuminen epäonnistui: ${result.error.code}`);
+    return { accessToken: result.value.accessToken, refreshToken: result.value.refreshToken };
+  }
+
+  /** Yrittää kirjautua ja palauttaa use casen tuloksen sellaisenaan. */
+  async tryLogin(email: string, password: string): Promise<Result<LoginResult>> {
     const login = new Login({
       unitOfWork: this.uow,
       passwordHasher: this.passwordHasher,
@@ -59,25 +76,11 @@ export class AuthFixture {
       clock: this.clock,
       settings: this.settings,
     });
-    const result = await login.execute({ email, password: sha256("Taksi-2026") });
-    if (!result.ok) throw new Error(`Testin kirjautuminen epäonnistui: ${result.error.code}`);
-    return { accessToken: result.value.accessToken, refreshToken: result.value.refreshToken };
+    return login.execute({ email, password: sha256(password) });
   }
 
   /** Tallennettu token sen selväkielisen arvon perusteella. */
   async storedToken(refreshToken: string) {
     return this.uow.refreshTokens.findByHash(this.tokenService.hashRefreshToken(refreshToken));
   }
-}
-
-function propsOf(user: User) {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    passwordHash: user.passwordHash,
-    role: user.role,
-    createdAt: user.createdAt,
-    deletedAt: user.deletedAt,
-  };
 }

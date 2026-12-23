@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { UserRepository } from "../../../domain/ports/UserRepository.js";
 import { Email } from "../../../domain/shared/Email.js";
+import { fail, ok, type Result } from "../../../domain/shared/Result.js";
+import { emailTaken } from "../../../domain/users/emailTaken.js";
 import { User } from "../../../domain/users/User.js";
-import type { Prisma, User as UserRow } from "../generated/client.js";
+import { Prisma, type User as UserRow } from "../generated/client.js";
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** Käyttäjät PostgreSQL:ssä. */
 export class PrismaUserRepository implements UserRepository {
@@ -13,8 +17,16 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async findById(id: string): Promise<User | null> {
+    if (!UUID.test(id)) return null; // muu kuin UUID ei voi olla kenenkään tunniste
     const row = await this.db.user.findUnique({ where: { id } });
     return row ? toUser(row) : null;
+  }
+
+  /** NO KEY UPDATE ei estä samanaikaista kirjautumista, joka vain viittaa riviin (refresh_tokens). */
+  async findByIdForUpdate(id: string): Promise<User | null> {
+    if (!UUID.test(id)) return null;
+    await this.db.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR NO KEY UPDATE`;
+    return this.findById(id);
   }
 
   async findByEmail(email: Email): Promise<User | null> {
@@ -22,26 +34,36 @@ export class PrismaUserRepository implements UserRepository {
     return row ? toUser(row) : null;
   }
 
-  async add(user: User): Promise<void> {
-    await this.db.user.create({ data: toRow(user) });
+  async listActive(): Promise<User[]> {
+    const rows = await this.db.user.findMany({ where: { deletedAt: null } });
+    return rows.map(toUser);
   }
 
-  async save(user: User): Promise<void> {
+  async add(user: User): Promise<Result<void>> {
+    return uniqueEmail(this.db.user.create({ data: toRow(user) }));
+  }
+
+  async save(user: User): Promise<Result<void>> {
     const { id, ...data } = toRow(user);
-    await this.db.user.update({ where: { id }, data });
+    return uniqueEmail(this.db.user.update({ where: { id }, data }));
+  }
+}
+
+/** Muuttaa uniikin indeksin virheen samaksi hylkäykseksi kuin K1:n tarkistus (003 H14). */
+async function uniqueEmail(write: Promise<unknown>): Promise<Result<void>> {
+  try {
+    await write;
+    return ok(undefined);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return fail(emailTaken());
+    }
+    throw error;
   }
 }
 
 function toRow(user: User): UserRow {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email.value,
-    passwordHash: user.passwordHash,
-    role: user.role,
-    createdAt: user.createdAt,
-    deletedAt: user.deletedAt,
-  };
+  return { ...user.toProps(), email: user.email.value };
 }
 
 function toUser(row: UserRow): User {

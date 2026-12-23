@@ -3,6 +3,13 @@ import { GetCurrentUser } from "./application/auth/GetCurrentUser.js";
 import { Login } from "./application/auth/Login.js";
 import { Logout } from "./application/auth/Logout.js";
 import { RefreshSession } from "./application/auth/RefreshSession.js";
+import { ChangeOwnEmail } from "./application/users/ChangeOwnEmail.js";
+import { ChangeOwnPassword } from "./application/users/ChangeOwnPassword.js";
+import { CreateEmployee } from "./application/users/CreateEmployee.js";
+import { DeleteEmployee } from "./application/users/DeleteEmployee.js";
+import { ListUsers } from "./application/users/ListUsers.js";
+import { SetEmployeePassword } from "./application/users/SetEmployeePassword.js";
+import { UpdateEmployee } from "./application/users/UpdateEmployee.js";
 import { ConsoleLogger } from "./infrastructure/logging/ConsoleLogger.js";
 import { PrismaUnitOfWork } from "./infrastructure/persistence/PrismaUnitOfWork.js";
 import { createPrismaClient } from "./infrastructure/persistence/prismaClient.js";
@@ -42,7 +49,25 @@ async function main(): Promise<void> {
   const getCurrentUser = new GetCurrentUser({ unitOfWork, tokenService, clock });
 
   const app = createApp({
-    useCases: { login, refreshSession, logout, getCurrentUser },
+    useCases: {
+      login,
+      refreshSession,
+      logout,
+      getCurrentUser,
+      listUsers: new ListUsers({ unitOfWork }),
+      createEmployee: new CreateEmployee({ unitOfWork, passwordHasher, clock, settings }),
+      updateEmployee: new UpdateEmployee({ unitOfWork, settings }),
+      deleteEmployee: new DeleteEmployee({ unitOfWork, clock }),
+      setEmployeePassword: new SetEmployeePassword({ unitOfWork, passwordHasher, clock }),
+      changeOwnPassword: new ChangeOwnPassword({
+        unitOfWork,
+        passwordHasher,
+        tokenService,
+        clock,
+        settings,
+      }),
+      changeOwnEmail: new ChangeOwnEmail({ unitOfWork, passwordHasher, clock, settings }),
+    },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },
     timeZone: server.timeZone,

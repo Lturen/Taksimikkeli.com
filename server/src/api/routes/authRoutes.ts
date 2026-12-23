@@ -1,20 +1,16 @@
-import { Router, type Response } from "express";
+import { Router } from "express";
 import type { Login } from "../../application/auth/Login.js";
 import type { Logout } from "../../application/auth/Logout.js";
 import type { RefreshSession } from "../../application/auth/RefreshSession.js";
-import type { AuthSession } from "../../application/auth/issueSession.js";
-import { loginRequestSchema, toAuthResultResponse } from "../contracts/authContracts.js";
+import { loginRequestSchema } from "../contracts/authContracts.js";
 import { ruleViolationToHttp } from "../errors/ruleViolationToHttp.js";
 import { sendInvalidRequest } from "../middleware/errorHandler.js";
-
-/** Evästeen asetukset (A84). `secure` on pois vain kehityksessä ja testeissä. */
-export interface CookieOptions {
-  secure: boolean;
-}
-
-/** Evästeen nimi ja polku (rajapinta.md, Tunnistautuminen). */
-export const REFRESH_COOKIE = "refreshToken";
-const REFRESH_COOKIE_PATH = "/api/auth";
+import {
+  clearRefreshCookie,
+  REFRESH_COOKIE,
+  sendSession,
+  type CookieOptions,
+} from "./sessionResponse.js";
 
 /** Reitit /api/auth (speksit 001 ja 002). Reitti ei tarkista sääntöjä (kielto 1). */
 export function authRoutes(deps: {
@@ -35,7 +31,7 @@ export function authRoutes(deps: {
       const { status, body } = ruleViolationToHttp(result.error);
       return res.status(status).json(body);
     }
-    return sendSession(res, result.value);
+    return sendSession(res, result.value, deps);
   });
 
   router.post("/refresh", async (req, res) => {
@@ -47,7 +43,7 @@ export function authRoutes(deps: {
       const { status, body } = ruleViolationToHttp(result.error);
       return res.status(status).json(body);
     }
-    return sendSession(res, result.value);
+    return sendSession(res, result.value, deps);
   });
 
   router.post("/logout", async (req, res) => {
@@ -56,28 +52,7 @@ export function authRoutes(deps: {
     return res.status(204).end();
   });
 
-  function sendSession(res: Response, session: AuthSession): Response {
-    res.cookie(REFRESH_COOKIE, session.refreshToken, {
-      ...cookieAttributes(deps.cookie),
-      expires: session.refreshTokenExpiresAt,
-    });
-    return res.status(200).json(toAuthResultResponse(session, deps.timeZone));
-  }
-
   return router;
-}
-
-function cookieAttributes(cookie: CookieOptions) {
-  return {
-    httpOnly: true,
-    secure: cookie.secure,
-    sameSite: "strict" as const,
-    path: REFRESH_COOKIE_PATH,
-  };
-}
-
-function clearRefreshCookie(res: Response, cookie: CookieOptions): void {
-  res.clearCookie(REFRESH_COOKIE, cookieAttributes(cookie));
 }
 
 function refreshCookieOf(cookies: unknown): string | null {

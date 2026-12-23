@@ -17,6 +17,8 @@
     "start": "node --env-file=.env dist/main.js",
     "create-superadmin": "node --env-file=.env dist/cli/createSuperAdmin.js",
     "precreate-superadmin": "npm run build",
+    "reset-superadmin-password": "node --env-file=.env dist/cli/resetSuperAdminPassword.js",
+    "prereset-superadmin-password": "npm run build",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

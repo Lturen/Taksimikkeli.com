@@ -9,6 +9,7 @@ import { fail, ok, type Result } from "../../domain/shared/Result.js";
 import { ruleViolation } from "../../domain/shared/RuleViolation.js";
 import { Password } from "../../domain/users/Password.js";
 import { issueSession, type AuthSession } from "./issueSession.js";
+import { tooManyAttempts } from "./tooManyAttempts.js";
 
 /** Kirjautumisen syöte: sähköposti ja frontin SHA-256-tiiviste (K3b). */
 export interface LoginCommand {
@@ -51,13 +52,7 @@ export class Login {
       const attempts =
         (await repos.loginAttempts.findByEmail(email.value)) ?? LoginAttempts.start(email.value);
 
-      if (attempts.isLocked(now)) {
-        return fail(
-          ruleViolation("TOO_MANY_ATTEMPTS", "Liian monta yritystä. Yritä myöhemmin uudelleen.", {
-            retryAfterSeconds: attempts.retryAfterSeconds(now),
-          }),
-        );
-      }
+      if (attempts.isLocked(now)) return fail(tooManyAttempts(attempts, now));
 
       const user = await repos.users.findByEmail(email.value);
       // Vertailu ajetaan aina, myös tuntemattomalle ja poistetulle, jotta vastausaika on sama (J1).

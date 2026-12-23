@@ -11,7 +11,7 @@ import { createTestApp, TEST_JWT_SECRET, type TestApp } from "./testApp.js";
  *
  * Muualla testatut kriteerit:
  * - A4 ja A10 (uusiminen näkymättömästi, yksi uusiminen välilehtien välillä): frontend (web/tests).
- * - A8 SuperAdminin toiminnolla: speksi 003. Tässä rooli luetaan /api/me:ssä tietokannasta.
+ * - A8 SuperAdminin toiminnolla: spec003-kayttajien-hallinta.test.ts. Tässä rooli luetaan /api/me:ssä tietokannasta.
  */
 
 /** Maanantai 4.1.2027 ja seuraava maanantai, Helsingin talviaika. */

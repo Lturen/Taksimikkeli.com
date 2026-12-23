@@ -1,59 +1,18 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CreateSuperAdmin } from "../../src/application/users/CreateSuperAdmin.js";
-import {
-  runCreateSuperAdmin,
-  type CommandOutput,
-  type Prompt,
-} from "../../src/cli/createSuperAdminCommand.js";
+import { runCreateSuperAdmin } from "../../src/cli/createSuperAdminCommand.js";
 import { FakePasswordHasher } from "../application/fakes/FakePasswordHasher.js";
 import { FixedClock } from "../application/fakes/FixedClock.js";
 import { InMemoryUnitOfWork } from "../application/fakes/InMemoryUnitOfWork.js";
 import { sha256 } from "../application/fakes/sha256.js";
 import { testSettings } from "../application/fakes/testSettings.js";
+import { RecordingOutput, ScriptedPrompt } from "./scriptedTerminal.js";
 
 /**
  * Komento `npm run create-superadmin` ilman päätettä (A107).
  * Komento kysyy nimen, sähköpostin ja salasanan kahdesti, tarkistaa salasanan pituuden (K3)
  * ja tiivistää sen SHA-256:lla kuten frontti ennen use casea (001 O10).
  */
-
-/** Vastaa kysymyksiin annetussa järjestyksessä ja muistaa, mitkä kysyttiin piilotettuina. */
-class ScriptedPrompt implements Prompt {
-  readonly hiddenQuestions: string[] = [];
-  private readonly answers: string[];
-
-  constructor(answers: string[]) {
-    this.answers = [...answers];
-  }
-
-  async ask(_question: string): Promise<string> {
-    return this.next();
-  }
-
-  async askHidden(question: string): Promise<string> {
-    this.hiddenQuestions.push(question);
-    return this.next();
-  }
-
-  private next(): string {
-    const answer = this.answers.shift();
-    if (answer === undefined) throw new Error("Komento kysyi enemmän kuin testi vastasi");
-    return answer;
-  }
-}
-
-class RecordingOutput implements CommandOutput {
-  readonly lines: string[] = [];
-  info(message: string): void {
-    this.lines.push(`INFO ${message}`);
-  }
-  error(message: string): void {
-    this.lines.push(`ERROR ${message}`);
-  }
-  text(): string {
-    return this.lines.join("\n");
-  }
-}
 
 let uow: InMemoryUnitOfWork;
 let output: RecordingOutput;
