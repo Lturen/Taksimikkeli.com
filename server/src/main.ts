@@ -1,5 +1,8 @@
 import { createApp } from "./api/app.js";
+import { GetCurrentUser } from "./application/auth/GetCurrentUser.js";
 import { Login } from "./application/auth/Login.js";
+import { Logout } from "./application/auth/Logout.js";
+import { RefreshSession } from "./application/auth/RefreshSession.js";
 import { ConsoleLogger } from "./infrastructure/logging/ConsoleLogger.js";
 import { PrismaUnitOfWork } from "./infrastructure/persistence/PrismaUnitOfWork.js";
 import { createPrismaClient } from "./infrastructure/persistence/prismaClient.js";
@@ -34,9 +37,12 @@ async function main(): Promise<void> {
   const clock = new SystemClock();
 
   const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
+  const refreshSession = new RefreshSession({ unitOfWork, tokenService, clock, settings });
+  const logout = new Logout({ unitOfWork, tokenService, clock });
+  const getCurrentUser = new GetCurrentUser({ unitOfWork, tokenService, clock });
 
   const app = createApp({
-    useCases: { login },
+    useCases: { login, refreshSession, logout, getCurrentUser },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },
     timeZone: server.timeZone,

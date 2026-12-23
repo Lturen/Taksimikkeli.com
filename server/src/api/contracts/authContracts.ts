@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { AuthUser, LoginResult } from "../../application/auth/Login.js";
+import type { AuthSession } from "../../application/auth/issueSession.js";
+import type { CurrentUser } from "../../application/shared/CurrentUser.js";
 import { formatDateTime } from "./dateTime.js";
 
 /** POST /api/auth/login – pyynnön kentät ja tyypit. Muodot tarkistaa Domain (A85, kielto 2). */
@@ -24,12 +25,12 @@ export interface AuthResultResponse {
 }
 
 /** Muuttaa use casen käyttäjän vastauksen muotoon. */
-export function toMeResponse(user: AuthUser): MeResponse {
+export function toMeResponse(user: CurrentUser): MeResponse {
   return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
-/** Muuttaa kirjautumisen tuloksen vastauksen muotoon. */
-export function toAuthResultResponse(result: LoginResult, timeZone: string): AuthResultResponse {
+/** Muuttaa kirjautumisen tai uusimisen tuloksen vastauksen muotoon. */
+export function toAuthResultResponse(result: AuthSession, timeZone: string): AuthResultResponse {
   return {
     accessToken: result.accessToken,
     accessTokenExpiresAt: formatDateTime(result.accessTokenExpiresAt, timeZone),

@@ -1,6 +1,9 @@
 import type { Express } from "express";
 import { createApp } from "../../src/api/app.js";
+import { GetCurrentUser } from "../../src/application/auth/GetCurrentUser.js";
 import { Login } from "../../src/application/auth/Login.js";
+import { Logout } from "../../src/application/auth/Logout.js";
+import { RefreshSession } from "../../src/application/auth/RefreshSession.js";
 import { CreateSuperAdmin } from "../../src/application/users/CreateSuperAdmin.js";
 import type { Settings } from "../../src/domain/ports/Settings.js";
 import { Email } from "../../src/domain/shared/Email.js";
@@ -24,7 +27,7 @@ import { testSettings } from "../application/fakes/testSettings.js";
  */
 
 const TEST_DATABASE_URL = process.env.DATABASE_URL ?? "";
-const TEST_JWT_SECRET = "test-secret-joka-on-vahintaan-32-merkkia-pitka";
+export const TEST_JWT_SECRET = "test-secret-joka-on-vahintaan-32-merkkia-pitka";
 const TEST_BCRYPT_COST = 4;
 
 export interface TestApp {
@@ -43,6 +46,14 @@ export interface TestApp {
   }): Promise<void>;
   /** Lukee käyttäjän rivin tietokannasta. */
   findUser(email: string): Promise<User | null>;
+  /** Merkitsee käyttäjän poistetuksi suoraan tietokantaan (poisto toimintona: 003). */
+  deleteUser(email: string): Promise<void>;
+  /** Vaihtaa käyttäjän roolin suoraan tietokantaan (spec 002 A8). */
+  changeRole(email: string, role: Role): Promise<void>;
+  /** Mitätöi käyttäjän kaikki refresh-tokenit kuten salasanan vaihto (J9, spec 002 H10). */
+  revokeAllRefreshTokens(email: string): Promise<void>;
+  /** Refresh-tokenien rivit sellaisinaan (spec 002 A6). */
+  refreshTokenRows(): Promise<Record<string, unknown>[]>;
   /** Tyhjentää kaikki taulut (paitsi Prisman migraatiotaulun). */
   resetDatabase(): Promise<void>;
   close(): Promise<void>;
@@ -72,6 +83,9 @@ export function createTestApp(
   const tokenService = new JwtTokenService(TEST_JWT_SECRET);
 
   const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
+  const refreshSession = new RefreshSession({ unitOfWork, tokenService, clock, settings });
+  const logout = new Logout({ unitOfWork, tokenService, clock });
+  const getCurrentUser = new GetCurrentUser({ unitOfWork, tokenService, clock });
   const createSuperAdminUseCase = new CreateSuperAdmin({
     unitOfWork,
     passwordHasher,
@@ -80,12 +94,34 @@ export function createTestApp(
   });
 
   const app = createApp({
-    useCases: { login },
+    useCases: { login, refreshSession, logout, getCurrentUser },
     logger,
     cookie: { secure: false },
     timeZone: "Europe/Helsinki",
     trustProxy: false,
   });
+
+  async function updateUser(
+    email: string,
+    change: (user: User) => { deletedAt: Date | null; role: Role },
+  ): Promise<void> {
+    await unitOfWork.run(async (repos) => {
+      const user = await repos.users.findByEmail(emailOf(email));
+      if (!user) throw new Error(`Käyttäjää ei ole: ${email}`);
+      const { deletedAt, role } = change(user);
+      await repos.users.save(
+        User.restore({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          passwordHash: user.passwordHash,
+          role,
+          createdAt: user.createdAt,
+          deletedAt,
+        }),
+      );
+    });
+  }
 
   return {
     app,
@@ -122,6 +158,26 @@ export function createTestApp(
 
     async findUser(email) {
       return unitOfWork.run((repos) => repos.users.findByEmail(emailOf(email)));
+    },
+
+    async deleteUser(email) {
+      await updateUser(email, (user) => ({ deletedAt: clock.now(), role: user.role }));
+    },
+
+    async changeRole(email, role) {
+      await updateUser(email, () => ({ deletedAt: null, role }));
+    },
+
+    async revokeAllRefreshTokens(email) {
+      await unitOfWork.run(async (repos) => {
+        const user = await repos.users.findByEmail(emailOf(email));
+        if (!user) throw new Error(`Käyttäjää ei ole: ${email}`);
+        await repos.refreshTokens.revokeAllForUser(user.id, clock.now());
+      });
+    },
+
+    async refreshTokenRows() {
+      return prisma.$queryRaw<Record<string, unknown>[]>`SELECT * FROM refresh_tokens`;
     },
 
     async resetDatabase() {

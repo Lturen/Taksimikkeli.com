@@ -4,7 +4,19 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Speksi 001 on valmis.** Seuraavaksi speksi 002 (tokenit ja uloskirjautuminen): testit kriteereistä ensin, sitten koodi.
+**Speksit 001 ja 002 ovat valmiit.** Seuraavaksi speksi 003 (käyttäjien hallinta): testit kriteereistä ensin, sitten koodi. Samalla A8 SuperAdminin toiminnolla ja J9 (salasanan vaihto mitätöi tokenit).
+
+---
+
+## 2026-12-24 — Speksi 002: tokenit ja uloskirjautuminen
+
+- Testit ensin: Domain `RefreshToken`, use caset `RefreshSession`, `Logout`, `GetCurrentUser` (yhteinen `fakes/authFixture.ts`) ja API `spec002-tokenit-ja-uloskirjautuminen.test.ts`. Punaiset oikeista syistä, sitten koodi.
+- Domain: `RefreshToken.isExpired`, `isUsable`, `markReplaced` (J6) ja `revoke` (J8). Portit: `RefreshTokenRepository` (`findByHash`, ehdollinen `replace`, `save`, `revokeAllForUser`) ja `TokenService` (`verifyAccessToken`, `hashRefreshToken`, rooli tokeniin).
+- Application: `issueSession` (yhteinen kirjautumiselle ja uusimiselle), `RefreshSession`, `Logout`, `GetCurrentUser`, `CurrentUser`.
+- Infrastructure: JWT:ssä `sub`, `role`, `iat`, `exp` (002 A2); tarkistus vain HS256 ja kello parametrina (`clockTimestamp`). Korvaus `updateMany`-ehdolla, joten rinnakkaisista uusimisista vain yksi onnistuu (H11).
+- API: `POST /api/auth/refresh` (epäonnistuessa eväste poistetaan), `POST /api/auth/logout` (aina 204), `GET /api/me` ja middleware `authenticate`.
+- Päätetty: rooli on tokenissa (002 A2), mutta sitä ei lueta (kielto 8; A8). A1 ja A8 testataan reitillä `GET /api/me`, koska kalenteria ja SuperAdminin toimintoja ei vielä ole; A8:n täysi testi speksissä 003.
+- Testit: 181 läpi, 3 `todo` (001 A5, 002 A4 ja A10 frontendissä). H11 ajettu 5 kertaa vakaasti. Build, lint ja Prettier puhtaita.
 
 ---
 

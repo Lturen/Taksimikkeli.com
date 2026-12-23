@@ -1,5 +1,4 @@
 import { LoginAttempts } from "../../domain/auth/LoginAttempts.js";
-import { RefreshToken } from "../../domain/auth/RefreshToken.js";
 import type { PasswordHasher } from "../../domain/ports/PasswordHasher.js";
 import type { Settings } from "../../domain/ports/Settings.js";
 import type { TokenService } from "../../domain/ports/TokenService.js";
@@ -8,8 +7,8 @@ import type { Clock } from "../../domain/shared/Clock.js";
 import { Email } from "../../domain/shared/Email.js";
 import { fail, ok, type Result } from "../../domain/shared/Result.js";
 import { ruleViolation } from "../../domain/shared/RuleViolation.js";
-import type { Role } from "../../domain/users/Role.js";
 import { Password } from "../../domain/users/Password.js";
+import { issueSession, type AuthSession } from "./issueSession.js";
 
 /** Kirjautumisen syöte: sähköposti ja frontin SHA-256-tiiviste (K3b). */
 export interface LoginCommand {
@@ -17,22 +16,8 @@ export interface LoginCommand {
   password: string;
 }
 
-/** Kirjautuneen käyttäjän tiedot vastauksessa (rajapinta.md, Me). */
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-}
-
-/** Onnistuneen kirjautumisen tulos. Refresh-token menee evästeeseen, ei vastauksen runkoon (A84). */
-export interface LoginResult {
-  accessToken: string;
-  accessTokenExpiresAt: Date;
-  refreshToken: string;
-  refreshTokenExpiresAt: Date;
-  user: AuthUser;
-}
+/** Onnistuneen kirjautumisen tulos (sama kuin uusimisessa). */
+export type LoginResult = AuthSession;
 
 /** Riippuvuudet konstruktorissa (arkkitehtuuri.md, Konventiot). */
 export interface LoginDeps {
@@ -96,28 +81,7 @@ export class Login {
         await repos.loginAttempts.save(attempts);
       }
 
-      const access = tokenService.createAccessToken({
-        userId: user.id,
-        now,
-        expiresInMinutes: settings.accessTokenMinutes,
-      });
-      const refresh = tokenService.createRefreshToken();
-      const refreshToken = RefreshToken.create({
-        id: repos.refreshTokens.nextId(),
-        userId: user.id,
-        tokenHash: refresh.tokenHash,
-        now,
-        validForDays: settings.refreshTokenDays,
-      });
-      await repos.refreshTokens.add(refreshToken);
-
-      return ok({
-        accessToken: access.token,
-        accessTokenExpiresAt: access.expiresAt,
-        refreshToken: refresh.token,
-        refreshTokenExpiresAt: refreshToken.expiresAt,
-        user: { id: user.id, name: user.name, email: user.email.value, role: user.role },
-      });
+      return ok(await issueSession({ repos, user, tokenService, settings, now }));
     });
   }
 }
