@@ -4,9 +4,9 @@ import { ok, type Result } from "../../domain/shared/Result.js";
 import { Vehicle, type VehicleDetails } from "../../domain/vehicles/Vehicle.js";
 import { vehicleLimits } from "./vehicleLimits.js";
 
-/** Alun autot. Rekisterinumerot, paikat ja Caddyn autonumero ovat paikkamerkkejä (A47, A57, A63). */
+/** Alun autot. Paikkamäärät sekä Caddyn rekisteri- ja autonumero ovat paikkamerkkejä (A47, A57, A63). */
 const INITIAL_VEHICLES: readonly VehicleDetails[] = [
-  { name: "Mercedes-Benz E", registrationNumber: "XXX-001", taxiNumber: "12944", seats: 4 },
+  { name: "Mercedes-Benz E", registrationNumber: "LSK-149", taxiNumber: "12944", seats: 4 },
   { name: "Volkswagen Caddy Maxi", registrationNumber: "XXX-002", taxiNumber: "0", seats: 4 },
 ];
 

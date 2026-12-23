@@ -71,6 +71,8 @@ describe("SeedVehicles", () => {
       ["Mercedes-Benz E", "12944", 4, "InUse"],
       ["Volkswagen Caddy Maxi", "0", 4, "InUse"],
     ]);
+    // Mercedeksen numero on oikea, Caddyn paikkamerkki (004 O1).
+    expect(f.uow.vehicles.all().map((v) => v.registrationNumber)).toEqual(["LSK-149", "XXX-002"]);
   });
 
   it("ei luo autoja uudelleen, vaikka ne on korjattu tai poistettu", async () => {

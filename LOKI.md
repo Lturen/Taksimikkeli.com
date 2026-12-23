@@ -28,6 +28,10 @@ Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 005–011
 
 ---
 
+## 2026-12-24 — Mercedeksen rekisterinumero seediin
+
+- Seedissä on nyt Mercedeksen oikea rekisterinumero LSK-149 paikkamerkin `XXX-001` tilalla (004 O1, A47). Caddyn rekisteri- ja autonumero sekä kummankin paikkamäärä odottavat vielä asiakkaan tietoja.
+
 ## 2026-12-24 — Testit spekseille 005–011 ja frontendille
 
 - Testit kirjoitettu kaikista speksien A- ja H-kriteereistä: Domain, use caset, sähköpostien pohjat, API ja frontend. Skriptillä tarkistettu, että jokaiseen kriteeriin viitataan testissä ja jokaisella virhekoodilla on API-testi.

@@ -14,7 +14,7 @@ SuperAdmin pitää yrityksen autot ajan tasalla: lisää, muokkaa ja poistaa aut
 
 | # | Oletus | Tila |
 |---|---|---|
-| O1 | Yrityksen kaksi autoa luodaan seedillä. Uusi ajo ei luo niitä toiseen kertaan eikä muuta niiden tietoja. Seedin rekisterinumerot ja paikkamäärät (4) ovat paikkamerkkejä, jotka SuperAdmin korjaa sovelluksessa. Mercedeksen autonumero on 12944. Caddyn autonumero ei ole vielä tiedossa, joten seedissä on paikkamerkki `0`, jonka SuperAdmin korjaa. | Vahvistettu (vastaukset A47, A57 ja A63) |
+| O1 | Yrityksen kaksi autoa luodaan seedillä. Uusi ajo ei luo niitä toiseen kertaan eikä muuta niiden tietoja. Mercedeksen autonumero on 12944 ja rekisterinumero LSK-149. Caddyn numeroita ei vielä tiedetä, joten seedissä on paikkamerkit: autonumero `0` ja rekisterinumero `XXX-002`. Myös paikkamäärät (4) ovat paikkamerkkejä. SuperAdmin korjaa paikkamerkit sovelluksessa. | Vahvistettu (vastaukset A47, A57 ja A63) |
 | O2 | Uusi auto on aina tilassa Käytössä. | Päätetty |
 | O3 | Kaikki kirjautuneet näkevät autolistan ja autojen tilan, mutta vain SuperAdmin muuttaa niitä. | Odottaa asiakkaan vahvistusta |
 | O4 | Autolistalla ei ole poistettuja autoja. Järjestys on nimen mukaan. | Päätetty |
@@ -120,7 +120,7 @@ Kaikkiin on vastattu 2026-12-18.
 |---|---------|--------|---------|
 | A45 | Voiko poistetun auton rekisterinumerolla lisätä auton uudelleen (esim. auto poistettiin vahingossa)? | Kyllä. Tarkennetaan sääntöön C3. | Kyllä |
 | A46 | Voiko auton poistaa, kun sillä on vuoro kesken? C5 mainitsee vain tulevat vuorot. | Ei. Tarkennetaan sääntöön C5. | Ei |
-| A47 | Mitkä ovat autojen rekisterinumerot ja montako matkustajaa niihin mahtuu? | Seedissä on keksityt rekisterinumerot ja 4 paikkaa kummassakin, ja SuperAdmin korjaa ne sovelluksessa. | Oletus. Auton voi myös laittaa huoltoon, jolloin sitä ei voi lisätä vuoroille (V4, C4) |
+| A47 | Mitkä ovat autojen rekisterinumerot ja montako matkustajaa niihin mahtuu? | Seedissä on keksityt rekisterinumerot ja 4 paikkaa kummassakin, ja SuperAdmin korjaa ne sovelluksessa. | Oletus. Auton voi myös laittaa huoltoon, jolloin sitä ei voi lisätä vuoroille (V4, C4). Täydennys 2026-12-24: Mercedeksen rekisterinumero on LSK-149. |
 
 ## Jäljitettävyys
 
