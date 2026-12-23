@@ -1,0 +1,132 @@
+import type { Express } from "express";
+import { createApp } from "../../src/api/app.js";
+import { Login } from "../../src/application/auth/Login.js";
+import { CreateSuperAdmin } from "../../src/application/users/CreateSuperAdmin.js";
+import type { Settings } from "../../src/domain/ports/Settings.js";
+import { Email } from "../../src/domain/shared/Email.js";
+import { Password } from "../../src/domain/users/Password.js";
+import type { Role } from "../../src/domain/users/Role.js";
+import { User } from "../../src/domain/users/User.js";
+import { PrismaUnitOfWork } from "../../src/infrastructure/persistence/PrismaUnitOfWork.js";
+import { createPrismaClient } from "../../src/infrastructure/persistence/prismaClient.js";
+import { BcryptPasswordHasher } from "../../src/infrastructure/security/BcryptPasswordHasher.js";
+import { JwtTokenService } from "../../src/infrastructure/security/JwtTokenService.js";
+import { FixedClock } from "../application/fakes/FixedClock.js";
+import { RecordingLogger } from "../application/fakes/RecordingLogger.js";
+import { sha256 } from "../application/fakes/sha256.js";
+import { testSettings } from "../application/fakes/testSettings.js";
+
+/**
+ * API-testien kokoonpano (arkkitehtuuri.md, Testit; A83).
+ * Sama kokoaminen kuin main.ts:ssä, mutta kello on kiinteä, loki kerätään muistiin
+ * ja bcryptin työmäärä on pieni, jotta testit ovat nopeita.
+ * Tietokanta on `.env.test`-tiedoston DATABASE_URL (taksimikkeli_test).
+ */
+
+const TEST_DATABASE_URL = process.env.DATABASE_URL ?? "";
+const TEST_JWT_SECRET = "test-secret-joka-on-vahintaan-32-merkkia-pitka";
+const TEST_BCRYPT_COST = 4;
+
+export interface TestApp {
+  app: Express;
+  clock: FixedClock;
+  logger: RecordingLogger;
+  /** Luo SuperAdminin samalla use casella kuin komento `npm run create-superadmin`. */
+  createSuperAdmin(input: { name: string; email: string; password: string }): Promise<void>;
+  /** Lisää käyttäjän suoraan tietokantaan. Työntekijöiden lisäys sovelluksessa tulee speksissä 003. */
+  seedUser(input: {
+    name?: string;
+    email: string;
+    password: string;
+    role?: Role;
+    deletedAt?: Date | null;
+  }): Promise<void>;
+  /** Lukee käyttäjän rivin tietokannasta. */
+  findUser(email: string): Promise<User | null>;
+  /** Tyhjentää kaikki taulut (paitsi Prisman migraatiotaulun). */
+  resetDatabase(): Promise<void>;
+  close(): Promise<void>;
+}
+
+function emailOf(raw: string): Email {
+  const result = Email.create(raw);
+  if (!result.ok) throw new Error(`Testin sähköposti on virheellinen: ${raw}`);
+  return result.value;
+}
+
+export function createTestApp(
+  options: { now?: string; settings?: Partial<Settings> } = {},
+): TestApp {
+  if (TEST_DATABASE_URL === "" || !TEST_DATABASE_URL.includes("_test")) {
+    throw new Error("API-testit vaativat DATABASE_URL:n, joka osoittaa testikantaan (_test), ks. .env.test.");
+  }
+
+  const settings = testSettings(options.settings);
+  const clock = new FixedClock(options.now ?? "2027-01-05T10:00:00+02:00");
+  const logger = new RecordingLogger();
+  const prisma = createPrismaClient(TEST_DATABASE_URL);
+  const unitOfWork = new PrismaUnitOfWork(prisma);
+  const passwordHasher = new BcryptPasswordHasher(TEST_BCRYPT_COST);
+  const tokenService = new JwtTokenService(TEST_JWT_SECRET);
+
+  const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
+  const createSuperAdminUseCase = new CreateSuperAdmin({ unitOfWork, passwordHasher, clock, settings });
+
+  const app = createApp({
+    useCases: { login },
+    logger,
+    cookie: { secure: false },
+    timeZone: "Europe/Helsinki",
+  });
+
+  return {
+    app,
+    clock,
+    logger,
+
+    async createSuperAdmin(input) {
+      const result = await createSuperAdminUseCase.execute({
+        name: input.name,
+        email: input.email,
+        password: sha256(input.password),
+      });
+      if (!result.ok) throw new Error(`SuperAdminin luonti epäonnistui: ${result.error.code}`);
+    },
+
+    async seedUser(input) {
+      const password = Password.create(sha256(input.password));
+      if (!password.ok) throw new Error("Testin salasana on virheellinen");
+      const passwordHash = await passwordHasher.hash(password.value);
+      await unitOfWork.run(async (repos) => {
+        await repos.users.add(
+          User.restore({
+            id: repos.users.nextId(),
+            name: input.name ?? "Matti Virtanen",
+            email: emailOf(input.email),
+            passwordHash,
+            role: input.role ?? "Admin",
+            createdAt: clock.now(),
+            deletedAt: input.deletedAt ?? null,
+          }),
+        );
+      });
+    },
+
+    async findUser(email) {
+      return unitOfWork.run((repos) => repos.users.findByEmail(emailOf(email)));
+    },
+
+    async resetDatabase() {
+      const tables = await prisma.$queryRaw<{ tablename: string }[]>`
+        SELECT tablename FROM pg_tables
+        WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+      if (tables.length === 0) return;
+      const list = tables.map((t) => `"public"."${t.tablename}"`).join(", ");
+      await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`);
+    },
+
+    async close() {
+      await prisma.$disconnect();
+    },
+  };
+}

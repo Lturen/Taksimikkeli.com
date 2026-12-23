@@ -4,7 +4,52 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Suunnitteludokumentit ovat valmiit.** Seuraavaksi käydään [docs/specs.md](docs/specs.md):n vahvistusta odottavat oletukset läpi asiakkaan kanssa, ja sitten aloitetaan koodi speksi kerrallaan: testit kriteereistä ensin, sitten koodi.
+**Speksin 001 testit ovat vihreitä kaikilla kolmella tasolla.** Speksistä 001 puuttuvat vielä `main.ts`, `EnvSettings`, `ConsoleLogger`, `SystemClock` ja komento `npm run create-superadmin` (odottaa A107:ää), ESLint sekä vastausajan tasaus (J1). Sen jälkeen speksi 002.
+
+---
+
+## 2026-12-23 — Speksin 001 Infrastructure ja API
+
+- PostgreSQL 18 alustettu; kannat `taksimikkeli` ja `taksimikkeli_test` (btree_gist mukana). Yhteys Unix-socketin kautta omalla käyttäjällä.
+- Prisma 7 + `@prisma/adapter-pg` + `pg` (A109). `.env` luetaan `prisma.config.ts`:ssä ja `vitest.config.ts`:ssä Noden `process.loadEnvFile`illa, ei dotenvillä. Generoitu client kansiossa `src/infrastructure/persistence/generated/` (ei gitissä).
+- Migraatio `kirjautuminen`: taulut `users`, `login_attempts`, `refresh_tokens`.
+- Infrastructure: Prisma-repositoriot, `PrismaUnitOfWork` (transaktio), `BcryptPasswordHasher`, `JwtTokenService`.
+- API: `createApp`, `POST /api/auth/login`, refresh-eväste (httpOnly, SameSite=Strict, Path=/api/auth), virhekoodien statukset, zod vain kenttien olemassaoloon, hetket Helsingin ajassa.
+- Testit: 98 läpi, 3 `todo` (001 A5 frontendissä, A11 ja H12 odottavat A107:ää).
+- Lisätty `LoginResult`iin `refreshTokenExpiresAt` evästeen vanhenemista varten.
+- Paketit: express, zod, bcrypt, jsonwebtoken, cookie-parser, @prisma/client, @prisma/adapter-pg, pg, date-fns, @date-fns/tz; kehitykseen prisma, tsx, supertest ja tyypit.
+
+---
+
+## 2026-12-23 — Speksin 001 Domain ja Application
+
+- Kirjoitettiin Domain: `Result`, `RuleViolation`, `Clock`, `Email`, `Password`, `Role`, `User`, `LoginAttempts`, `RefreshToken` (vain luonti; loput speksissä 002) ja portit.
+- Kirjoitettiin use caset `Login` ja `CreateSuperAdmin`.
+- Testit: 75 läpi, 2 `todo` (A107). API-testi odottaa Infrastructurea.
+- Päätetty: nimen tarkistus (003 O3) on `User.validateName`issa, jotta use case voi tarkistaa nimen ennen bcryptiä. Sähköpostin 254 merkin raja on muodon raja (RFC 5321), ei asetus.
+- Havaittu: Prisma 7:stä alkaen client vaatii ajurisovittimen (`@prisma/adapter-pg` ja `pg`), joita Teknologiat-taulukko ei nimeä → kysymys A109.
+- Havaittu: tuntemattomalle sähköpostille ei ajeta bcrypt-vertailua, joten vastaus on nopeampi kuin väärällä salasanalla. Vastausaika voi siis paljastaa käytössä olevat sähköpostit (J1). Kirjataan korjattavaksi.
+
+---
+
+## 2026-12-23 — Speksin 001 testit
+
+- Kirjoitettiin Domain-testit `Email`, `Password` ja `LoginAttempts`, use case -testit `Login` ja `CreateSuperAdmin` sekä käsin kirjoitetut fake-toteutukset (`tests/application/fakes/`).
+- Kirjoitettiin API-testi `spec001-kirjautuminen.test.ts` ja apumoduuli `testApp.ts`, joka kokoaa sovelluksen testikantaa vasten kiinteällä kellolla.
+- Kaikki 6 testitiedostoa ovat punaisia, koska `src/` puuttuu (ja API-testiltä `supertest`, Express, Prisma ja PostgreSQL). Testeissä ei ole muita virheitä.
+- Testit määräävät rajapinnat: `Result`/`RuleViolation`, `Email`, `Password`, `User.restore`, `LoginAttempts`, portit `UserRepository`, `LoginAttemptRepository`, `RefreshTokenRepository`, `UnitOfWork`, `PasswordHasher`, `TokenService`, `Clock`, `Settings`, `Logger` sekä `createApp`.
+- Päätetty: viides väärä yritys palauttaa vielä `LOGIN_FAILED`, esto alkaa siitä (001 O3). `TOO_MANY_ATTEMPTS`-virheessä on `retryAfterSeconds`.
+- Uudet kysymykset: A105 (Domain.md: sähköpostin muoto), A106–A108 (arkkitehtuuri.md: yritysten tallennus, komennon testikansio, tunnisteiden luonti).
+- 001 A5 testataan frontendissä; A11 ja H12 ovat `it.todo` vastaukseen A107 asti.
+
+---
+
+## 2026-12-23 — Backendin pohja
+
+- Node v22.23.4 asennettu; `.nvmrc` = 22. PostgreSQL asennetaan ennen API-testejä.
+- Luotiin `server/package.json` (ES-moduulit, skriptit `typecheck`, `test`, `test:domain`), `tsconfig.json` (strict, NodeNext) ja `vitest.config.ts` (testitiedostot peräkkäin, A83).
+- Asennettiin vain testaamiseen tarvittavat: `typescript`, `vitest`, `@types/node@22`. Muut Teknologiat-taulukon paketit lisätään, kun koodi tarvitsee niitä. `build`- ja `lint`-skriptit tulevat, kun `src/` ja `eslint.config.js` ovat olemassa.
+- Testijärjestys sovittu: pohja → Email → Password → LoginAttempts → use caset → API-testi.
 
 ---
 
