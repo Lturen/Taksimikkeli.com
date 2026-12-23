@@ -23,7 +23,7 @@ export async function verifyCurrentPassword(input: {
 }): Promise<Result<LoginAttempts>> {
   const { repos, user, password, passwordHasher, settings, now } = input;
   const attempts =
-    (await repos.loginAttempts.findByEmail(user.email)) ?? LoginAttempts.start(user.email);
+    (await repos.loginAttempts.findByEmailForUpdate(user.email)) ?? LoginAttempts.start(user.email);
   if (attempts.isLocked(now)) return fail(tooManyAttempts(attempts, now)); // H20
 
   if (!(await passwordHasher.verify(password, user.passwordHash))) {

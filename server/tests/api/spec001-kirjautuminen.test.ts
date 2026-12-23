@@ -281,6 +281,23 @@ describe("spec 001 – hylkäykset", () => {
   });
 });
 
+describe("spec 001 – rinnakkaisuus", () => {
+  it.each(["matti@taksimikkeli.com", "tuntematon@taksimikkeli.com"])(
+    "J2: kymmenestä samanaikaisesta väärästä yrityksestä vain viisi tarkistetaan (%s)",
+    async (email) => {
+      await t.seedUser({ email: "matti@taksimikkeli.com", password: "Taksi-2026" });
+
+      const responses = await Promise.all(
+        Array.from({ length: 10 }, () => login(email, "väärä-salasana")),
+      ); // spec 001 H8, H9, O5
+
+      const statuses = responses.map((r) => r.status).sort();
+      expect(statuses).toEqual([...Array(5).fill(401), ...Array(5).fill(429)]);
+      expect((await login(email, "Taksi-2026")).status).toBe(429);
+    },
+  );
+});
+
 describe("spec 001 – tietosuoja", () => {
   it("vastaus ei sisällä salasanan tiivistettä eikä frontin tiivistettä", async () => {
     await t.createSuperAdmin({

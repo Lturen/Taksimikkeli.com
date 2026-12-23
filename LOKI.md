@@ -10,6 +10,14 @@ Odottaa myöhempiä speksejä: 003 A3 (vuorot), A10 ja H15 tehdään speksissä 
 
 ---
 
+## 2026-12-24 — Speksi 001: yritysrajan kilpailutilanne (J2)
+
+- Todistettu testeillä: kymmenen samanaikaista väärää yritystä ohitti viiden yrityksen rajan sekä kirjautumisessa että salasanan vaihdossa.
+- Korjattu: laskuri varataan sähköpostin mukaan transaktion ajaksi (`LoginAttemptRepository.findByEmailForUpdate`, PostgreSQL:n `pg_advisory_xact_lock`). Rivilukko ei riitä, koska tuntemattomalla sähköpostilla ei ole vielä riviä (001 O5). Käytössä kirjautumisessa, oman salasanan ja sähköpostin vaihdossa sekä salasanan asetuksessa.
+- Lukitusjärjestys on aina ensin käyttäjän rivi, sitten laskuri. Kirjautuminen lukitsee vain laskurin.
+- arkkitehtuuri.md: J2 lisätty tietokannan suojien taulukkoon.
+- Testit: 304 läpi, 8 `todo`. Build, lint ja Prettier puhtaita.
+
 ## 2026-12-24 — Speksi 003: käyttäjien hallinta
 
 - Testit ensin: Domain `User`, kahdeksan use casea, komento ja API `spec003-kayttajien-hallinta.test.ts`. Punaiset puuttuvasta toteutuksesta, sitten koodi.
@@ -23,7 +31,7 @@ Odottaa myöhempiä speksejä: 003 A3 (vuorot), A10 ja H15 tehdään speksissä 
 - Päätetty: komento vastaa työntekijän sähköpostiin "SuperAdminia ei löydy", koska työntekijän salasanan asettaa SuperAdmin (K5).
 - Tehty myös 002 A8 SuperAdminin toiminnolla ja J9.
 - Testit: 301 läpi, 8 `todo` (001 A5, 002 A4 ja A10 sekä 003 H7 frontendissä; 003 A3 kahdesti, A10 ja H15 spekseissä 005 ja 006). Build, lint ja Prettier puhtaita.
-- Havaittu: kirjautumisen laskuri (J2) luetaan ja tallennetaan ilman lukkoa, joten monta samanaikaista kirjautumisyritystä voi laskea yhdeksi ja ohittaa viiden yrityksen rajan. Koskee speksiä 001. Kirjataan korjattavaksi.
+- Havaittu: kirjautumisen laskuri (J2) luetaan ja tallennetaan ilman lukkoa, joten monta samanaikaista kirjautumisyritystä voi laskea yhdeksi ja ohittaa viiden yrityksen rajan. Koskee speksiä 001. Korjattu samana päivänä (ks. yllä).
 
 ---
 

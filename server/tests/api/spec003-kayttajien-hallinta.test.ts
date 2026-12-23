@@ -603,6 +603,20 @@ describe("spec 003 – hylkäykset", () => {
 });
 
 describe("spec 003 – rinnakkaisuus", () => {
+  it("samanaikaiset kirjautumiset ja salasanan vaihdot laskevat samaan rajaan", async () => {
+    const matti = await login(MATTI);
+
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () => [
+        tryLogin(MATTI, "vaara"),
+        call(matti, "put", "/api/me/password", passwordChange("vaara")),
+      ]).flat(),
+    ); // J2, O11
+
+    expect(responses.filter((r) => r.status === 429)).toHaveLength(5);
+    expect(responses.filter((r) => [401, 422].includes(r.status))).toHaveLength(5);
+  });
+
   it("samanaikainen muokkaus ei kumoa salasanan vaihtoa", async () => {
     const mikko = await login(MIKKO);
     const matti = await login(MATTI);

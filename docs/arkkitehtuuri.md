@@ -199,6 +199,7 @@ Testeissä use caset saavat muistissa pidetyt repositoriot ja kiinteän kellon. 
 | C3 | Osittaiset uniikki-indeksit rekisterinumeroon ja autonumeroon, joissa `deleted_at IS NULL` |
 | V2 | `EXCLUDE USING gist (vehicle_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)` (vaatii `btree_gist`-laajennuksen) |
 | V3 | Sama kuljettajalle (`driver_id`) |
+| J2 | Kirjautumisyritysten laskuri varataan sähköpostin mukaan transaktion ajaksi (`pg_advisory_xact_lock`), koska tuntemattomalla sähköpostilla ei ole vielä riviä, jonka voisi lukita |
 | J6 | Refresh-token päivitetään korvatuksi ehdolla "ei vielä korvattu eikä mitätöity"; jos päivitys ei osu riviin, uusinta hylätään |
 | R11 | Kyytitilauksen tila päivitetään ehdolla "tila on yhä Uusi" |
 | P4, P7 | Uniikki indeksi `lower(title_fi)`:hen ja `slug`iin |

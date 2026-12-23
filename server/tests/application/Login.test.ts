@@ -62,7 +62,7 @@ async function seedUser(input: {
 }
 
 async function failedCount(rawEmail: string): Promise<number> {
-  const attempts = await uow.loginAttempts.findByEmail(emailOf(rawEmail));
+  const attempts = await uow.loginAttempts.findByEmailForUpdate(emailOf(rawEmail));
   return attempts ? attempts.failedCount(clock.now()) : 0;
 }
 

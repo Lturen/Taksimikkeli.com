@@ -7,7 +7,9 @@ import type { Prisma } from "../generated/client.js";
 export class PrismaLoginAttemptRepository implements LoginAttemptRepository {
   constructor(private readonly db: Prisma.TransactionClient) {}
 
-  async findByEmail(email: Email): Promise<LoginAttempts | null> {
+  /** Neuvoa-antava lukko sähköpostin mukaan, koska rivilukko ei toimi ennen kuin rivi on olemassa. */
+  async findByEmailForUpdate(email: Email): Promise<LoginAttempts | null> {
+    await this.db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${email.value}, 0))`;
     const row = await this.db.loginAttempt.findUnique({ where: { email: email.value } });
     if (!row) return null;
     return LoginAttempts.restore({

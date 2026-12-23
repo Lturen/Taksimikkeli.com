@@ -17,7 +17,7 @@ export async function replacePassword(
   if (!saved.ok) return saved;
 
   await repos.refreshTokens.revokeAllForUser(user.id, now);
-  const attempts = await repos.loginAttempts.findByEmail(user.email);
+  const attempts = await repos.loginAttempts.findByEmailForUpdate(user.email);
   if (attempts !== null) {
     attempts.reset();
     await repos.loginAttempts.save(attempts);

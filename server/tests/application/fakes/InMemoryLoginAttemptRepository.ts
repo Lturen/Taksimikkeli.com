@@ -6,7 +6,7 @@ import type { Email } from "../../../src/domain/shared/Email.js";
 export class InMemoryLoginAttemptRepository implements LoginAttemptRepository {
   private readonly byEmail = new Map<string, LoginAttempts>();
 
-  async findByEmail(email: Email): Promise<LoginAttempts | null> {
+  async findByEmailForUpdate(email: Email): Promise<LoginAttempts | null> {
     return this.byEmail.get(email.value) ?? null;
   }
 

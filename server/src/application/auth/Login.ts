@@ -50,7 +50,8 @@ export class Login {
 
     return unitOfWork.run(async (repos) => {
       const attempts =
-        (await repos.loginAttempts.findByEmail(email.value)) ?? LoginAttempts.start(email.value);
+        (await repos.loginAttempts.findByEmailForUpdate(email.value)) ??
+        LoginAttempts.start(email.value);
 
       if (attempts.isLocked(now)) return fail(tooManyAttempts(attempts, now));
 
