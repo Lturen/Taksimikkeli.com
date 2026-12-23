@@ -51,3 +51,22 @@ model RefreshToken {
   @@index([userId])
   @@map("refresh_tokens")
 }
+
+enum VehicleStatus {
+  InUse
+  InService
+}
+
+/// Auto. Numerot ovat uniikkeja vain poistamattomissa (C3), joten osittaiset uniikki-indeksit
+/// ovat migraatiossa `autot` käsin kirjoitettuna SQL:nä.
+model Vehicle {
+  id                 String        @id @db.Uuid
+  name               String
+  registrationNumber String        @map("registration_number")
+  taxiNumber         String        @map("taxi_number")
+  seats              Int
+  status             VehicleStatus
+  deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  @@map("vehicles")
+}

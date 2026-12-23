@@ -14,6 +14,10 @@ export function testSettings(overrides: Partial<Settings> = {}): Settings {
     refreshTokenDays: 7,
     userNameMaxLength: 100,
     emailMaxLength: 100,
+    vehicleNameMaxLength: 100,
+    registrationNumberMaxLength: 10,
+    taxiNumberMaxLength: 10,
+    maxSeats: 8,
     ...overrides,
   };
 }

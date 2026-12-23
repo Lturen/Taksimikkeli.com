@@ -4,11 +4,28 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Speksit 001–003 ovat valmiit backendissä.** Seuraavaksi speksi 004 (autot): testit kriteereistä ensin, sitten koodi.
+**Speksit 001–004 ovat valmiit backendissä.** Seuraavaksi speksi 005 (vuorokalenteri): testit kriteereistä ensin, sitten koodi.
 
-Odottaa myöhempiä speksejä: 003 A3 (vuorot), A10 ja H15 tehdään speksissä 005, jolloin `DeleteEmployee` poistaa myös tulevat vuorot (K8). 003 A3:n blogipostaus testataan speksissä 006.
+Speksissä 005 tehdään myös aiemmista spekseistä odottavat kohdat:
+
+- 003 A3 (vuorot), A10 ja H15: `DeleteEmployee` poistaa tulevat vuorot (K8).
+- 004 A4–A6 (vuorot), H8 ja H9: `DeleteVehicle` hylkää, jos autolla on tuleva tai kesken oleva vuoro (C5). Vuoron luonnin on varattava auton rivi (`findByIdForUpdate`), jottei autoa voi poistaa samalla hetkellä.
+
+Myöhemmin: 003 A3:n blogipostaus (006), auton `notes`-kenttä vastauksessa (011) ja kaluston kortit reitillä `GET /api/site/home` (004 A10, speksi 010; use case `GetFleet` on valmis).
 
 ---
+
+## 2026-12-24 — Speksi 004: autot
+
+- Testit ensin: Domain `Vehicle`, use caset ja API `spec004-autot.test.ts`. Punaiset puuttuvasta toteutuksesta, sitten koodi.
+- Domain: `Vehicle` (C2), `VehicleStatus`, `vehicleViolations` ja portti `VehicleRepository`.
+- Application: `CreateVehicle`, `UpdateVehicle`, `SetVehicleStatus`, `DeleteVehicle`, `ListVehicles`, `SeedVehicles` ja `GetFleet` (C7).
+- Tietokanta: migraatio `autot`. Rekisterinumeron ja autonumeron uniikit indeksit koskevat vain poistamattomia autoja (C3, A45), joten ne on kirjoitettu käsin SQL:nä.
+- API: `/api/vehicles`. Hylkäyksen lähetys siirrettiin yhteiseen tiedostoon `sendViolation.ts`.
+- Asetukset: `VEHICLE_NAME_MAX_LENGTH`, `REGISTRATION_NUMBER_MAX_LENGTH`, `TAXI_NUMBER_MAX_LENGTH` ja `MAX_SEATS`. Ne on lisättävä jokaiseen `.env`-tiedostoon, muuten palvelin ei käynnisty.
+- Seed: `npx prisma db seed` (`src/cli/seed.ts`). Kokeiltu kahdesti testikantaa vasten.
+- Päätetty: seed luo autot vain, kun taulussa ei ole yhtään autoa, edes poistettua. Näin uusi ajo ei kumoa SuperAdminin korjauksia eikä poistoja (004 O1). Paikkamerkkirekisterinumerot ovat `XXX-001` ja `XXX-002`.
+- Testit: 387 läpi, 14 `todo` (odottavat frontendiä tai speksejä 005, 006 ja 010). Build, lint ja Prettier puhtaita.
 
 ## 2026-12-24 — Speksi 001: yritysrajan kilpailutilanne (J2)
 

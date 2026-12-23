@@ -1,5 +1,6 @@
 import type { UnitOfWork } from "../../domain/ports/UnitOfWork.js";
 import { ok, type Result } from "../../domain/shared/Result.js";
+import { byName } from "../shared/byName.js";
 import type { CurrentUser } from "../shared/CurrentUser.js";
 import { requireSuperAdmin } from "../shared/requireSuperAdmin.js";
 import { toUserView, type UserView } from "./UserView.js";
@@ -24,9 +25,7 @@ export class ListUsers {
 
     const users = await this.deps.unitOfWork.run((repos) => repos.users.listActive());
     return ok(
-      users
-        .map(toUserView)
-        .sort((a, b) => a.name.localeCompare(b.name, "fi") || a.email.localeCompare(b.email, "fi")),
+      users.map(toUserView).sort((a, b) => byName(a, b) || a.email.localeCompare(b.email, "fi")),
     );
   }
 }

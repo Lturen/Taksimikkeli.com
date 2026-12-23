@@ -10,7 +10,7 @@ Tekniikka: React + TypeScript (Vite), Node + Express, Prisma, PostgreSQL ja JWT 
 
 ## Tila
 
-**Toteutusvaihe: backend (`server/`) speksi kerrallaan.** Speksit 001–003 ovat valmiit backendissä, ja frontendiä (`web/`) ei ole vielä aloitettu. Ajantasainen tilanne on [LOKI.md](LOKI.md):ssä. Projekti tehdään spec-pohjaisesti: ensin dokumentit, sitten testit speksien kriteereistä ja vasta sitten koodi. Malli on kansio [../Pelihuone](../Pelihuone/).
+**Toteutusvaihe: backend (`server/`) speksi kerrallaan.** Speksit 001–004 ovat valmiit backendissä, ja frontendiä (`web/`) ei ole vielä aloitettu. Ajantasainen tilanne on [LOKI.md](LOKI.md):ssä. Projekti tehdään spec-pohjaisesti: ensin dokumentit, sitten testit speksien kriteereistä ja vasta sitten koodi. Malli on kansio [../Pelihuone](../Pelihuone/).
 
 ## Lue tässä järjestyksessä
 

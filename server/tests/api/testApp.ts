@@ -13,6 +13,12 @@ import { ListUsers } from "../../src/application/users/ListUsers.js";
 import { ResetSuperAdminPassword } from "../../src/application/users/ResetSuperAdminPassword.js";
 import { SetEmployeePassword } from "../../src/application/users/SetEmployeePassword.js";
 import { UpdateEmployee } from "../../src/application/users/UpdateEmployee.js";
+import { CreateVehicle } from "../../src/application/vehicles/CreateVehicle.js";
+import { DeleteVehicle } from "../../src/application/vehicles/DeleteVehicle.js";
+import { ListVehicles } from "../../src/application/vehicles/ListVehicles.js";
+import { SeedVehicles } from "../../src/application/vehicles/SeedVehicles.js";
+import { SetVehicleStatus } from "../../src/application/vehicles/SetVehicleStatus.js";
+import { UpdateVehicle } from "../../src/application/vehicles/UpdateVehicle.js";
 import type { Settings } from "../../src/domain/ports/Settings.js";
 import { Email } from "../../src/domain/shared/Email.js";
 import { Password } from "../../src/domain/users/Password.js";
@@ -46,6 +52,8 @@ export interface TestApp {
   createSuperAdmin(input: { name: string; email: string; password: string }): Promise<void>;
   /** Vaihtaa SuperAdminin salasanan kuten komento `npm run reset-superadmin-password` (K11). */
   resetSuperAdminPassword(input: { email: string; password: string }): Promise<void>;
+  /** Luo alun autot kuten `npx prisma db seed` (004 O1). */
+  seedVehicles(): Promise<void>;
   /** Lisää käyttäjän suoraan tietokantaan. */
   seedUser(input: {
     name?: string;
@@ -129,6 +137,11 @@ export function createTestApp(
         settings,
       }),
       changeOwnEmail: new ChangeOwnEmail({ unitOfWork, passwordHasher, clock, settings }),
+      listVehicles: new ListVehicles({ unitOfWork }),
+      createVehicle: new CreateVehicle({ unitOfWork, settings }),
+      updateVehicle: new UpdateVehicle({ unitOfWork, settings }),
+      setVehicleStatus: new SetVehicleStatus({ unitOfWork }),
+      deleteVehicle: new DeleteVehicle({ unitOfWork, clock }),
     },
     logger,
     cookie: { secure: false },
@@ -168,6 +181,11 @@ export function createTestApp(
         newPassword: sha256(input.password),
       });
       if (!result.ok) throw new Error(`Salasanan vaihto epäonnistui: ${result.error.code}`);
+    },
+
+    async seedVehicles() {
+      const result = await new SeedVehicles({ unitOfWork, settings }).execute();
+      if (!result.ok) throw new Error(`Autojen luonti epäonnistui: ${result.error.code}`);
     },
 
     async seedUser(input) {

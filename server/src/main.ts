@@ -10,6 +10,11 @@ import { DeleteEmployee } from "./application/users/DeleteEmployee.js";
 import { ListUsers } from "./application/users/ListUsers.js";
 import { SetEmployeePassword } from "./application/users/SetEmployeePassword.js";
 import { UpdateEmployee } from "./application/users/UpdateEmployee.js";
+import { CreateVehicle } from "./application/vehicles/CreateVehicle.js";
+import { DeleteVehicle } from "./application/vehicles/DeleteVehicle.js";
+import { ListVehicles } from "./application/vehicles/ListVehicles.js";
+import { SetVehicleStatus } from "./application/vehicles/SetVehicleStatus.js";
+import { UpdateVehicle } from "./application/vehicles/UpdateVehicle.js";
 import { ConsoleLogger } from "./infrastructure/logging/ConsoleLogger.js";
 import { PrismaUnitOfWork } from "./infrastructure/persistence/PrismaUnitOfWork.js";
 import { createPrismaClient } from "./infrastructure/persistence/prismaClient.js";
@@ -67,6 +72,11 @@ async function main(): Promise<void> {
         settings,
       }),
       changeOwnEmail: new ChangeOwnEmail({ unitOfWork, passwordHasher, clock, settings }),
+      listVehicles: new ListVehicles({ unitOfWork }),
+      createVehicle: new CreateVehicle({ unitOfWork, settings }),
+      updateVehicle: new UpdateVehicle({ unitOfWork, settings }),
+      setVehicleStatus: new SetVehicleStatus({ unitOfWork }),
+      deleteVehicle: new DeleteVehicle({ unitOfWork, clock }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },

@@ -11,11 +11,17 @@ import type { DeleteEmployee } from "../application/users/DeleteEmployee.js";
 import type { ListUsers } from "../application/users/ListUsers.js";
 import type { SetEmployeePassword } from "../application/users/SetEmployeePassword.js";
 import type { UpdateEmployee } from "../application/users/UpdateEmployee.js";
+import type { CreateVehicle } from "../application/vehicles/CreateVehicle.js";
+import type { DeleteVehicle } from "../application/vehicles/DeleteVehicle.js";
+import type { ListVehicles } from "../application/vehicles/ListVehicles.js";
+import type { SetVehicleStatus } from "../application/vehicles/SetVehicleStatus.js";
+import type { UpdateVehicle } from "../application/vehicles/UpdateVehicle.js";
 import type { Logger } from "../domain/ports/Logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRoutes } from "./routes/authRoutes.js";
 import type { CookieOptions } from "./routes/sessionResponse.js";
 import { meRoutes, userRoutes } from "./routes/userRoutes.js";
+import { vehicleRoutes } from "./routes/vehicleRoutes.js";
 
 /** Use caset, joita reitit kutsuvat. Täydentyy speksi kerrallaan. */
 export interface UseCases {
@@ -30,6 +36,11 @@ export interface UseCases {
   listUsers: ListUsers;
   setEmployeePassword: SetEmployeePassword;
   updateEmployee: UpdateEmployee;
+  createVehicle: CreateVehicle;
+  deleteVehicle: DeleteVehicle;
+  listVehicles: ListVehicles;
+  setVehicleStatus: SetVehicleStatus;
+  updateVehicle: UpdateVehicle;
 }
 
 /** Sovelluksen kokoamisen riippuvuudet. `main.ts` ja testit antavat ne. */
@@ -55,6 +66,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/auth", authRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/me", meRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/users", userRoutes({ ...useCases, timeZone }));
+  app.use("/api/vehicles", vehicleRoutes(useCases));
 
   app.use(errorHandler(deps.logger));
   return app;

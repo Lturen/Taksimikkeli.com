@@ -50,6 +50,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       refreshTokenDays: read.positiveInt("REFRESH_TOKEN_DAYS"),
       userNameMaxLength: read.positiveInt("USER_NAME_MAX_LENGTH"),
       emailMaxLength: read.positiveInt("EMAIL_MAX_LENGTH"),
+      vehicleNameMaxLength: read.positiveInt("VEHICLE_NAME_MAX_LENGTH"),
+      registrationNumberMaxLength: read.positiveInt("REGISTRATION_NUMBER_MAX_LENGTH"),
+      taxiNumberMaxLength: read.positiveInt("TAXI_NUMBER_MAX_LENGTH"),
+      maxSeats: read.positiveInt("MAX_SEATS"),
     },
     server: {
       nodeEnv,

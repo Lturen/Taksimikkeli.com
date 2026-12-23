@@ -3,6 +3,7 @@ import type { PrismaClient } from "./generated/client.js";
 import { PrismaLoginAttemptRepository } from "./repositories/PrismaLoginAttemptRepository.js";
 import { PrismaRefreshTokenRepository } from "./repositories/PrismaRefreshTokenRepository.js";
 import { PrismaUserRepository } from "./repositories/PrismaUserRepository.js";
+import { PrismaVehicleRepository } from "./repositories/PrismaVehicleRepository.js";
 
 /** Ajaa use casen työn yhdessä tietokantatransaktiossa (arkkitehtuuri.md, Kilpailutilanteet). */
 export class PrismaUnitOfWork implements UnitOfWork {
@@ -14,6 +15,7 @@ export class PrismaUnitOfWork implements UnitOfWork {
         users: new PrismaUserRepository(tx),
         loginAttempts: new PrismaLoginAttemptRepository(tx),
         refreshTokens: new PrismaRefreshTokenRepository(tx),
+        vehicles: new PrismaVehicleRepository(tx),
       }),
     );
   }

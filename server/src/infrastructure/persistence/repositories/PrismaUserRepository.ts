@@ -4,9 +4,8 @@ import { Email } from "../../../domain/shared/Email.js";
 import { fail, ok, type Result } from "../../../domain/shared/Result.js";
 import { emailTaken } from "../../../domain/users/emailTaken.js";
 import { User } from "../../../domain/users/User.js";
-import { Prisma, type User as UserRow } from "../generated/client.js";
-
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+import type { Prisma, User as UserRow } from "../generated/client.js";
+import { isUniqueViolation, isUuid } from "./postgres.js";
 
 /** Käyttäjät PostgreSQL:ssä. */
 export class PrismaUserRepository implements UserRepository {
@@ -17,14 +16,14 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async findById(id: string): Promise<User | null> {
-    if (!UUID.test(id)) return null; // muu kuin UUID ei voi olla kenenkään tunniste
+    if (!isUuid(id)) return null; // muu kuin UUID ei voi olla kenenkään tunniste
     const row = await this.db.user.findUnique({ where: { id } });
     return row ? toUser(row) : null;
   }
 
   /** NO KEY UPDATE ei estä samanaikaista kirjautumista, joka vain viittaa riviin (refresh_tokens). */
   async findByIdForUpdate(id: string): Promise<User | null> {
-    if (!UUID.test(id)) return null;
+    if (!isUuid(id)) return null;
     await this.db.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR NO KEY UPDATE`;
     return this.findById(id);
   }
@@ -55,9 +54,7 @@ async function uniqueEmail(write: Promise<unknown>): Promise<Result<void>> {
     await write;
     return ok(undefined);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return fail(emailTaken());
-    }
+    if (isUniqueViolation(error, "email")) return fail(emailTaken());
     throw error;
   }
 }

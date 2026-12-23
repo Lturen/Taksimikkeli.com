@@ -8,4 +8,8 @@ export interface Settings {
   readonly refreshTokenDays: number;
   readonly userNameMaxLength: number;
   readonly emailMaxLength: number;
+  readonly vehicleNameMaxLength: number;
+  readonly registrationNumberMaxLength: number;
+  readonly taxiNumberMaxLength: number;
+  readonly maxSeats: number;
 }

@@ -1,4 +1,4 @@
-import { Router, type Response } from "express";
+import { Router } from "express";
 import type { GetCurrentUser } from "../../application/auth/GetCurrentUser.js";
 import type { ChangeOwnEmail } from "../../application/users/ChangeOwnEmail.js";
 import type { ChangeOwnPassword } from "../../application/users/ChangeOwnPassword.js";
@@ -7,7 +7,6 @@ import type { DeleteEmployee } from "../../application/users/DeleteEmployee.js";
 import type { ListUsers } from "../../application/users/ListUsers.js";
 import type { SetEmployeePassword } from "../../application/users/SetEmployeePassword.js";
 import type { UpdateEmployee } from "../../application/users/UpdateEmployee.js";
-import type { RuleViolation } from "../../domain/shared/RuleViolation.js";
 import { toMeResponse } from "../contracts/authContracts.js";
 import {
   changeEmailRequestSchema,
@@ -17,7 +16,7 @@ import {
   toUserResponse,
   updateUserRequestSchema,
 } from "../contracts/userContracts.js";
-import { ruleViolationToHttp } from "../errors/ruleViolationToHttp.js";
+import { sendViolation } from "../errors/sendViolation.js";
 import { authenticate, currentUserOf } from "../middleware/authenticate.js";
 import { sendInvalidRequest } from "../middleware/errorHandler.js";
 import { sendSession, type CookieOptions } from "./sessionResponse.js";
@@ -131,9 +130,4 @@ export function userRoutes(deps: {
   });
 
   return router;
-}
-
-function sendViolation(res: Response, error: RuleViolation): Response {
-  const { status, body } = ruleViolationToHttp(error);
-  return res.status(status).json(body);
 }
