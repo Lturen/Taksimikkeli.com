@@ -9,6 +9,7 @@ import { adminLoader } from "../../auth/adminLoader";
 import { useIsSuperAdmin } from "../../auth/SessionContext";
 import { Button } from "../../components/Button";
 import { DataView, Loading } from "../../components/DataView";
+import { DayTimeline, shiftAnchor } from "../../components/DayTimeline";
 import { DeleteButton } from "../../components/DeleteButton";
 import { Editor } from "../../components/Editor";
 import { SelectField, TextField } from "../../components/fields";
@@ -146,17 +147,21 @@ interface DayProps {
 function Day({ date, calendar, onDuty, onEdit }: DayProps) {
   const { t } = useTranslation();
   const shifts = calendar.shifts.filter((s) => coversDay(s.startsAt, s.endsAt, date));
+  const isActive = (shift: Shift) =>
+    onDuty?.onDuty.some((item) => item.shiftId === shift.id) ?? false;
   const notes = calendar.dayNotes.find((day) => day.date === date)?.notes ?? [];
   return (
     <section className={`${styles.day} ${date === today() ? styles.today : ""}`}>
       <h2>
         <Time value={date} style="day" />
       </h2>
+      <DayTimeline date={date} shifts={shifts} isActive={isActive} />
       {shifts.map((shift) => (
         <ShiftCard
           key={shift.id}
+          id={shiftAnchor(date, shift.id)}
           shift={shift}
-          active={onDuty?.onDuty.some((item) => item.shiftId === shift.id) ?? false}
+          active={isActive(shift)}
           onEdit={() => onEdit(shift)}
         />
       ))}
@@ -170,10 +175,12 @@ function Day({ date, calendar, onDuty, onEdit }: DayProps) {
 
 /** Vuoro. Painikkeet tulevat API:n lipuista, ei selaimen kellosta (kielto 9). */
 function ShiftCard({
+  id,
   shift,
   active,
   onEdit,
 }: {
+  id: string;
   shift: Shift;
   active: boolean;
   onEdit: () => void;
@@ -182,7 +189,7 @@ function ShiftCard({
   const start = toInputs(shift.startsAt).date;
   const sameDay = start === toInputs(shift.endsAt).date;
   return (
-    <article className={`${styles.shift} ${active ? styles.active : ""}`}>
+    <article id={id} className={`${styles.shift} ${active ? styles.active : ""}`}>
       <h3>{shift.driver.name}</h3>
       <p>
         <Time value={shift.startsAt} style={sameDay ? "time" : "short"} /> –{" "}

@@ -308,6 +308,8 @@
     "shift": "Link to a shift"
   },
   "calendar": {
+    "hour": "{{hour}}:00",
+    "timeline": "Shifts by time of day",
     "add": "Add shift",
     "new": "New shift",
     "edit": "Edit shift",

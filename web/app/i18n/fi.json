@@ -311,6 +311,8 @@
     "add": "Lisää vuoro",
     "new": "Uusi vuoro",
     "edit": "Vuoron muokkaus",
+    "hour": "{{hour}}.00",
+    "timeline": "Vuorot kellonajan mukaan",
     "previous": "Edellinen",
     "next": "Seuraava",
     "today": "Tänään",

@@ -138,6 +138,8 @@ Jokaisella sivulla käsitellään nämä tilat ([arkkitehtuuri.md](arkkitehtuuri
 ### Kalenteri (005, 011)
 
 - Näkymä (A102): tietokoneella viikko maanantaista sunnuntaihin, puhelimella yksi päivä kerrallaan. Siirtyminen edelliseen ja seuraavaan sekä Tänään-painike.
+- Jokaisessa päivässä on aikajana 00:00–24:00 (A120). Vuorot ovat siinä palkkeina kellonaikojensa kohdalla, ja samanaikaiset vuorot ovat vierekkäin. Palkissa ovat ajat, kuljettaja ja auto, ja siitä pääsee vuoron tietoihin aikajanan alle. Lyhyen vuoron palkissa tiedot ovat yhdellä rivillä, ja loppu voi jäädä pois.
+- Yön yli jatkuvan vuoron palkki ulottuu ensimmäisenä päivänä aikajanan loppuun ja alkaa seuraavana päivänä sen alusta. Kummassakin palkissa lukevat vuoron oikeat ajat.
 - Vuorossa näkyvät kuljettaja, auto, ajat ja lisätieto. Keskiyön yli jatkuva vuoro näkyy molempina päivinä (005 O4). Kesken oleva vuoro on korostettu.
 - Jos vuoron auto on Huollossa (`vehicleInService`), vuorossa on varoitus (C4).
 - SuperAdminilla on painike Lisää vuoro. Muokkauslomakkeessa ovat käytössä vain ne kentät, jotka liput sallivat: `canEditEndOnly` jättää vain päättymisajan, `canDelete` näyttää poistopainikkeen (V9). Kellonaikaa ei verrata selaimen kelloon (frontendin kielto 9).
@@ -218,3 +220,4 @@ Numerointi jatkuu (edellinen A96). Kirjoita vastaus Vastaus-sarakkeeseen; tyhjä
 | A103 | Mikä on favicon (selaimen välilehden ja hakutuloksen pieni kuva)? Asiakas haluaa logoksi VO-LA Vernerin kuvan, ja nykyisen sivuston faviconina oleva Mercedeksen tähti on Mercedes-Benzin tavaramerkki. | VOLA-logon sininen tiesymboli neliöksi rajattuna tummalla pohjalla. Ohjelmoija tekee, asiakas hyväksyy. | Oletus. Isommat kuvat kysytään asiakkaalta myöhemmin (A99). |
 | A116 | Mitkä ovat painikkeiden ja kenttien tarkat nimet? Testit etsivät ne nimellä, mutta dokumentti nimesi vain osan. | Osion [Painikkeiden ja kenttien nimet](#painikkeiden-ja-kenttien-nimet-a116) taulukko. | Edetään oletuksella (2026-12-24) |
 | A118 | Mitä kiinteissä teksteissä lukee, kun asiakas ei ole antanut tekstiä? | Ohjelmoija kirjoittaa luonnoksen, ja asiakas tarkistaa sen ennen julkaisua: tietosuojaseloste (010 O7: asiakas kirjoittaa), kuljettajan esittely ja Usein kysyttyä. Korttimaksusta sanotaan vain, että maksutavan voi kysyä tilatessa, koska asiakas ei ole kertonut maksutapoja. | Edetään oletuksella (2026-12-24) |
+| A120 | Miten vuorokauden vuorot näkyvät kalenterissa selkeästi? Asiakas pyysi 2026-12-24 päiviin kellonajat. | Joka päivässä on aikajana 00:00–24:00, jossa vuorot ovat palkkeina kellonaikojensa kohdalla. Vuorojen tiedot ja painikkeet säilyvät aikajanan alla. | Edetään oletuksella (2026-12-24) |

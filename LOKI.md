@@ -15,6 +15,13 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ---
 
+## 2026-12-24 — Speksi 005: kalenterin aikajana
+
+- Asiakas pyysi kalenterin päiviin kellonajat. Joka päivässä on nyt aikajana 0–24, jossa vuorot ovat palkkeina ja samanaikaiset vuorot vierekkäin. Vuorojen tiedot ja painikkeet ovat aikajanan alla.
+- Muutos on vain frontendissä: `DayTimeline.tsx` ja `dayLanes.ts`. Rajapinta ja säännöt eivät muuttuneet.
+- Edetty oletuksella: A120 (ui.md).
+- Kokeiltu Firefoxilla testikantaa vasten leveydellä 1600 ja 390 px.
+
 ## 2026-12-24 — Speksi 004: auton kuva
 
 - Asiakas pyysi, että autolle voi lisätä kuvan. Uusi sääntö C8 ja muutos sääntöihin C7 ja B11. Speksiin 004 lisätty A11–A15 ja H13–H15.
