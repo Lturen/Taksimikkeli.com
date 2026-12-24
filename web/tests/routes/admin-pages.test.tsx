@@ -307,6 +307,60 @@ describe("blogin kirjoittaminen", () => {
   });
 });
 
+describe("auton kuva", () => {
+  const withImage = {
+    ...VEHICLE,
+    image: {
+      url: "/kuvat/autot/mercedes-benz-e.webp",
+      width: 1600,
+      height: 1200,
+      alt: { fi: "Musta Mersu", en: null },
+    },
+  };
+
+  async function openForm() {
+    api.on("PUT /api/vehicles/auto-mercedes", { body: withImage });
+    await openApp("/hallinta/autot");
+    fireEvent.click(await screen.findByRole("button", { name: "Muokkaa" }));
+    return screen.findByLabelText<HTMLInputElement>("Kuva");
+  }
+  async function save() {
+    fireEvent.click(screen.getByRole("button", { name: "Tallenna" }));
+    await waitFor(() => expect(api.sent("PUT /api/vehicles/auto-mercedes")).toHaveLength(1));
+    const form = api.sent("PUT /api/vehicles/auto-mercedes")[0]?.body as FormData;
+    return { data: JSON.parse(String(form.get("data"))), images: form.getAll("image") };
+  }
+
+  it("lähtee auton tietojen mukana", async () => {
+    const field = await openForm();
+    const file = new File(["kuva"], "IMG_2041.jpg", { type: "image/jpeg" });
+    fireEvent.change(field, { target: { files: [file] } });
+
+    const { data, images } = await save(); // spec 004 A11
+
+    expect(data).toEqual({
+      name: "Mercedes-Benz E",
+      registrationNumber: "ABC-123",
+      taxiNumber: "12944",
+      seats: 4,
+    });
+    expect(images).toHaveLength(1);
+  });
+
+  it("näkyy listalla, ja sen voi poistaa lomakkeella", async () => {
+    api.on("GET /api/vehicles", { body: [withImage] });
+    await openForm();
+    expect(screen.getByAltText("Musta Mersu").getAttribute("src")).toBe(withImage.image.url);
+    fireEvent.click(screen.getByLabelText("Poista nykyinen kuva"));
+
+    const { data, images } = await save(); // spec 004 A12
+
+    expect(data).toMatchObject({ removeImage: true });
+    expect(data.imageAlt).toBeUndefined();
+    expect(images).toEqual([]);
+  });
+});
+
 describe("poisto", () => {
   it("kysyy vahvistuksen ennen pyyntöä", async () => {
     api.on("DELETE /api/notes/note-1", { status: 204 });

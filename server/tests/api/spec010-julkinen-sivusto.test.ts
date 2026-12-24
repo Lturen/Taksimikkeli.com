@@ -33,7 +33,7 @@ beforeEach(async () => {
       visible,
     });
   }
-  await api.ok(MIKKO, "post", "/api/vehicles", {
+  await api.okForm(MIKKO, "post", "/api/vehicles", {
     name: "Mercedes-Benz E",
     registrationNumber: "ABC-123",
     taxiNumber: "12944",
@@ -65,7 +65,9 @@ describe("spec 010 – backendin osuus", () => {
       "perus-taksipalvelu",
       "kela-kyydit",
     ]);
-    expect(home.fleet).toEqual([{ name: "Mercedes-Benz E", seats: 4, taxiNumber: "12944" }]);
+    expect(home.fleet).toEqual([
+      { name: "Mercedes-Benz E", seats: 4, taxiNumber: "12944", image: null },
+    ]);
   });
 
   it("A6: puuttuva englanninkielinen teksti merkitään suomeksi", async () => {

@@ -17,6 +17,11 @@ export interface VehicleRepository {
   /** Onko yhtään autoa, poistetut mukaan lukien (004 O1). */
   existsAny(): Promise<boolean>;
   /**
+   * Onko kuvan tiedostonimi jo jollakin autolla (B11). Varaa nimien valinnan transaktion loppuun,
+   * joten samanaikainen pyyntö ei voi valita samaa nimeä.
+   */
+  isImageFileNameTaken(fileName: string): Promise<boolean>;
+  /**
    * Lisää auton. Hylkää koodilla `REGISTRATION_NUMBER_TAKEN` tai `TAXI_NUMBER_TAKEN`, jos
    * rinnakkainen pyyntö ehti ensin (004 H7). Sen jälkeen transaktiossa ei saa tehdä muuta.
    */

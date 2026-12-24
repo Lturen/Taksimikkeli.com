@@ -19,8 +19,8 @@ Lähteet: [Tilaus.md](Tilaus.md), [Havainnot.md](Havainnot.md) (A1–A13) ja tä
 | **Muistiinpano** | `Note` | Kirjautuneen käyttäjän kirjoittama sisäinen teksti, joka voi liittyä autoon, vuoroon, päivään tai mihin tahansa muuhun aiheeseen. |
 | **Aikaväli** | `TimeRange` | Alkamis- ja päättymisaika, jossa alku on ennen loppua. |
 | **Blogipostaus** | `BlogPost` | Kirjautuneen käyttäjän julkaisema teksti, jossa voi olla yksi kuva ja jolla on oma osoite. |
-| **Osoitetunnus** | `Slug` | Sivun osoitteen loppuosa, joka muodostetaan otsikosta (esim. `kela-kyydit`). Palvelulla ja blogipostauksella on oma, ja kuvan tiedostonimi muodostetaan siitä (P7, B11, B12). |
-| **Kuva** | `Image` | Blogipostaukseen tai palveluun liitetty kuvatiedosto. Vastaanotetaan JPEG-, PNG- tai WebP-muodossa (enintään 15 MB, A104), tallennetaan WebP:nä ja nimetään sivun osoitetunnuksen mukaan (B8, B11). |
+| **Osoitetunnus** | `Slug` | Sivun osoitteen loppuosa, joka muodostetaan otsikosta (esim. `kela-kyydit`). Palvelulla ja blogipostauksella on oma, ja kuvan tiedostonimi muodostetaan siitä (P7, B11, B12). Autolla ei ole omaa sivua, joten sen kuvan nimi muodostetaan auton nimestä samalla tavalla. |
+| **Kuva** | `Image` | Blogipostaukseen, palveluun tai autoon liitetty kuvatiedosto. Vastaanotetaan JPEG-, PNG- tai WebP-muodossa (enintään 15 MB, A104), tallennetaan WebP:nä ja nimetään sivun osoitetunnuksen tai auton nimen mukaan (B8, B11). |
 | **Kyytitilaus** | `RideOrder` | Asiakkaan julkisella lomakkeella lähettämä pyyntö taksikyydistä. |
 | **Palvelu** | `ServiceOffering` | SuperAdminin julkiselle sivulle lisäämä kuvaus yrityksen palvelusta (esim. lentokenttäkyydit). |
 | **Ilmoitus** | `Announcement` | SuperAdminin etusivulle julkaisema ajankohtainen tiedote, jolla voi olla voimassaoloaika. |
@@ -55,6 +55,7 @@ Seed luo alkutilanteen (Mercedes-Benz E-sarja ja VW Caddy Maxi); sen jälkeen Su
 - Autonumero (uniikki; A57, A63)
 - Paikkamäärä (matkustajat)
 - Tila (Käytössä | Huollossa)
+- Kuva (valinnainen; A119: tiedostonimi palvelimella (B11), leveys ja korkeus) ja sen kuvausteksti (Käännetty teksti, valinnainen)
 - Poistettu (aika, tyhjä jos ei poistettu; menneet vuorot säilyvät)
 
 ### Vuoro
@@ -213,7 +214,8 @@ Paikka-sarake kertoo, missä kerroksessa sääntö valvotaan:
 | C4 | Huoltoon siirtäminen ei poista auton tulevia vuoroja, mutta kalenteri näyttää niissä varoituksen, ja SuperAdmin siirtää ne toiselle autolle. Huollossa olevalle autolle ei voi lisätä uusia vuoroja (V4). | Service | A16. Vuoroja ei poisteta automaattisesti, jottei kuljettajien työ katoa huomaamatta. |
 | C5 | Autoa ei voi poistaa, jos sillä on tulevia vuoroja tai vuoro kesken. Poisto on pehmeä; päättyneet vuorot säilyvät. | Service | A46. Tarvitsee vuorot repositorystä. |
 | C6 | Kyytitilauslomakkeella voi toivoa vain autoa, joka on Käytössä eikä poistettu. | Service | Asiakas ei voi toivoa autoa, jota ei ole tarjolla. |
-| C7 | Sivuston kaluston kortissa näkyvät auton nimi, paikkamäärä ja autonumero, ei rekisterinumeroa eikä tilaa. Huollossa oleva auto näkyy normaalisti, poistettu ei näy. | Service (johdettu) + UI | A57, A64. Autonumerolla asiakas tilaa tietyn auton; huoltotieto on sisäinen. |
+| C7 | Sivuston kaluston kortissa näkyvät auton nimi, paikkamäärä, autonumero ja kuva, jos autolla on kuva, ei rekisterinumeroa eikä tilaa. Huollossa oleva auto näkyy normaalisti, poistettu ei näy. | Service (johdettu) + UI | A57, A64, A119. Autonumerolla asiakas tilaa tietyn auton; huoltotieto on sisäinen. |
+| C8 | Auton kuva on valinnainen, ja sille pätevät samat säännöt kuin blogin kuvalle (B2, B7–B9, B11). Auton poisto poistaa myös kuvan. | Domain + Service + Infrastructure | A119. Poistettu auto näkyy enää vanhoissa vuoroissa nimellä, joten kuvaa ei tarvita. |
 
 ### Blogipostaus
 | # | Sääntö | Paikka | Syy |
@@ -228,7 +230,7 @@ Paikka-sarake kertoo, missä kerroksessa sääntö valvotaan:
 | B8 | Kuvasta poistetaan sijaintitieto ja muut piilotiedot ennen tallennusta. Kuva säilyy oikein päin. Kuva tallennetaan aina WebP-muodossa ja pienennetään enimmäisleveyteen (asetus, oletus 1600 px); pienempää kuvaa ei suurenneta. Alkuperäistä tiedostoa ei säilytetä. | Infrastructure | A50, A90. Puhelimen kuvassa voi olla tarkka kuvauspaikka, esim. asiakkaan kotipiha. Kevyt kuva nopeuttaa sivua, mikä vaikuttaa hakusijoitukseen. |
 | B9 | Kuvalle voi antaa kuvaustekstin ruudunlukijoita varten, enintään 150 merkkiä. Ilman kuvaa sitä ei voi antaa. | Domain | A51. Saavutettavuus. |
 | B10 | Postauksessa näkyy yrityksen nimi, ellei kirjoittaja valitse oman nimensä näyttämistä. Valintaa voi muuttaa muokkaamalla. Jos nimi on piilotettu, sitä ei palauteta julkisessa rajapinnassa. Kirjautuneet näkevät kirjoittajan aina. | Domain + Service | Asiakkaan lisäys 2026-12-18. SuperAdminin on tiedettävä, kuka postauksen teki. |
-| B11 | Kuvan tiedostonimi muodostetaan sen sivun osoitetunnuksesta, jolle kuva kuuluu: palvelun kuva `palvelut/<osoitetunnus>.webp`, blogin kuva `blogi/<osoitetunnus>.webp`. Kun kuva vaihdetaan, nimeen lisätään seuraava vapaa numero (`kela-kyydit-2.webp`). Kerran käytettyä nimeä ei käytetä samalla sivulla uudelleen, vaikka kuva olisi välillä poistettu (A112). Lähetetyn tiedoston nimeä ei käytetä. Nimi ei muutu, vaikka otsikkoa muokataan. | Domain (nimen muodostus) + Service (vapaa numero) + Infrastructure (tallennus) | A79, A88. Kuvan nimi kertoo hakukoneelle, mitä kuvassa on. Uusi nimi vaihdettaessa estää selainta ja hakukonetta näyttämästä vanhaa kuvaa välimuistista. |
+| B11 | Kuvan tiedostonimi muodostetaan sen sivun osoitetunnuksesta, jolle kuva kuuluu: palvelun kuva `palvelut/<osoitetunnus>.webp`, blogin kuva `blogi/<osoitetunnus>.webp`. Autolla ei ole sivua, joten tunnus muodostetaan auton nimestä samoin (P7): `autot/<tunnus>.webp`. Kun kuva vaihdetaan, nimeen lisätään seuraava vapaa numero (`kela-kyydit-2.webp`). Kerran käytettyä nimeä ei käytetä samalla sivulla tai autolla uudelleen, vaikka kuva olisi välillä poistettu (A112). Lähetetyn tiedoston nimeä ei käytetä. Tallennetun kuvan nimi ei muutu, vaikka otsikkoa tai auton nimeä muokataan. | Domain (nimen muodostus) + Service (vapaa numero) + Infrastructure (tallennus) | A79, A88, A119. Kuvan nimi kertoo hakukoneelle, mitä kuvassa on. Uusi nimi vaihdettaessa estää selainta ja hakukonetta näyttämästä vanhaa kuvaa välimuistista. |
 | B12 | Postauksen osoitetunnus muodostetaan otsikosta samoin kuin palvelun (P7): pienet kirjaimet, ä ja å → a, ö → o, muut merkit väliviivoiksi, ja varatun tunnuksen perään lisätään numero. Tunnus ei muutu, vaikka otsikkoa muokataan. Osoite on `/blogi/<osoitetunnus>`. | Domain + Service + DB | A89. Hakukoneiden ja jaettujen linkkien osoite ei katkea. |
 | B13 | Kirjoittaja valitsee postauksen kielen (suomi tai englanti, oletus suomi). Postaus näkyy kummankin kielen polulla samalla tekstillä, ja sivun `canonical`-linkki osoittaa kirjoituskielen polkuun. | Domain + UI | A21, A89. Hakukone ei tulkitse samaa tekstiä kahdessa osoitteessa kaksoissisällöksi. |
 
@@ -305,7 +307,7 @@ Tulevat vuorot, joiden auto on Huollossa (C4). Näytetään SuperAdminille varoi
 Syöte: nykyhetki. Ilmoitukset, joilla Näkyy alkaen ≤ nyt ja (Näkyy asti tyhjä tai > nyt), uusin ensin, enintään 5 (I4).
 
 ### Kalusto sivustolla
-Autot, joita ei ole poistettu, nimen mukaan. Jokaisesta nimi, paikkamäärä ja autonumero (C7).
+Autot, joita ei ole poistettu, nimen mukaan. Jokaisesta nimi, paikkamäärä, autonumero ja kuva, jos autolla on kuva (C7).
 
 ### Julkiset palvelut
 Näkyvissä olevat palvelut järjestysnumeron mukaan (P3). Samasta listasta muodostuvat navigaation Palvelut-valikon linkit (P6).
@@ -347,6 +349,6 @@ Numerointi jatkuu Havainnot.md:n kysymyksistä (A1–A13). Kirjoita vastaus Vast
 | A55 | Miten kuljettaja saa tiedon hyväksytystä kyydistä, kun hän ei näe tilauksia eikä saa niistä sähköpostia? | SuperAdmin kertoo kyydistä kuljettajalle itse (esim. puhelimella). Järjestelmä ei välitä tietoa. | SuperAdmin kertoo itse |
 | A105 | Mikä on "kelvollinen" sähköpostin muoto (K2)? Sääntö ei kerro sitä, ja testi tarvitsee rajan. | Alusta ja lopusta poistetaan välilyönnit, ja kirjaimet muutetaan pieniksi (K1). Sen jälkeen: enintään 254 merkkiä, tasan yksi `@`, molemmilla puolilla vähintään yksi merkki, ei välilyöntejä, ja `@`:n jälkeisessä osassa on piste, joka ei ole osan alussa eikä lopussa (esim. `matti@taksimikkeli.com`). Ei tarkisteta, onko osoite oikeasti olemassa. || Enintään 100 merkkiä; muuten oletus: `@` pakollinen ja sen jälkeen piste (2026-12-24) |
 | A111 | Mikä on osoitetunnus, kun otsikossa ei ole yhtään kelpaavaa merkkiä (esim. "!!!" tai pelkkä emoji; P7, B12)? | `sivu`, ja seuraava samanlainen saa numeron (`sivu-2`). | Edetään oletuksella (2026-12-24) |
-| A112 | Voiko kuvan nimeä käyttää uudelleen, kun kuva on vaihdettu tai poistettu (B11)? Selain säilyttää kuvan välimuistissa, joten samalla nimellä näkyisi vanha kuva. | Ei. Postaus ja palvelu muistavat seuraavan numeron (`nextImageNumber`). Jäljelle jää yksi tapaus: jos postaus poistetaan ja samannimiseen uuteen lisätään kuva, aiemmin sivulla käynyt voi nähdä vanhan kuvan. | Edetään oletuksella (2026-12-24) |
+| A112 | Voiko kuvan nimeä käyttää uudelleen, kun kuva on vaihdettu tai poistettu (B11)? Selain säilyttää kuvan välimuistissa, joten samalla nimellä näkyisi vanha kuva. | Ei. Postaus ja palvelu muistavat seuraavan numeron (`nextImageNumber`). Auto toimii samoin (A119). Jäljelle jää yksi tapaus: jos postaus poistetaan ja samannimiseen uuteen lisätään kuva, aiemmin sivulla käynyt voi nähdä vanhan kuvan. | Edetään oletuksella (2026-12-24) |
 
 **Muutos 2026-12-18:** asiakas päätti, että kyytitilauksen ilmoitus menee vain SuperAdmineille ja vain he näkevät, hyväksyvät ja hylkäävät tilaukset. Päätös korvaa vastaukset A38 ja A39 sekä vastauksen A41 siltä osin, että kuljettaja hyväksyy kyydin. Voimassa ovat säännöt R7, R8 ja R11–R14.

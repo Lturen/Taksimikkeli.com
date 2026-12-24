@@ -98,6 +98,17 @@ describe("jokainen julkinen sivu", () => {
 });
 
 describe("etusivu", () => {
+  it("kaluston kortissa on kuva vain, jos autolla on kuva", async () => {
+    const p = await app.get("/"); // spec 004 A11, C7
+
+    const cards = [...p.document.querySelectorAll("#kalusto li")];
+    expect(cards.map((card) => card.querySelector("img")?.getAttribute("src"))).toEqual([
+      "/kuvat/autot/mercedes-benz-e.webp",
+      undefined,
+    ]);
+    expect(cards[0]?.querySelector("img")?.getAttribute("alt")).toBe("Mercedes-Benz E"); // ilman kuvatekstiä
+  });
+
   it("osiot ovat järjestyksessä", async () => {
     const p = await app.get("/"); // spec 010 A3, O3
     const main = p.document.querySelector("main")?.textContent ?? "";

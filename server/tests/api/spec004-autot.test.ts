@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sha256 } from "../application/fakes/sha256.js";
 import { ApiClient } from "./apiClient.js";
+import { gif, jpeg, jpegOfSize, MB, brokenJpeg, png } from "./images.js";
 import { createTestApp, type TestApp } from "./testApp.js";
 
 /**
@@ -36,9 +37,12 @@ async function login(email: string): Promise<string> {
   return res.body.accessToken;
 }
 
+/** Auton lisäys ja muokkaus ovat kuvallisia lomakkeita, muut pyynnöt JSON:ia (rajapinta.md). */
 function call(token: string | null, method: Method, path: string, body?: object) {
   const req = request(t.app)[method](path);
   if (token !== null) req.set("Authorization", `Bearer ${token}`);
+  if (body && /^\/api\/vehicles(\/[^/]+)?$/.test(path))
+    return req.field("data", JSON.stringify(body));
   return body ? req.send(body) : req;
 }
 
@@ -58,6 +62,7 @@ beforeAll(() => {
 
 beforeEach(async () => {
   await t.resetDatabase();
+  await t.resetUploads();
   t.clock.set(NOW);
   await t.seedUser({
     email: "mikko@taksimikkeli.com",
@@ -352,8 +357,8 @@ describe("spec 004 – vuorot ja sivusto (vaativat speksit 005 ja 010)", () => {
     const home = await api.ok(null, "get", "/api/site/home?lang=fi"); // spec 004 A10, C7
 
     expect(home.fleet).toEqual([
-      { name: "Caddy", seats: 4, taxiNumber: "2" },
-      { name: "Toyota Proace", seats: 8, taxiNumber: "13001" },
+      { name: "Caddy", seats: 4, taxiNumber: "2", image: null },
+      { name: "Toyota Proace", seats: 8, taxiNumber: "13001", image: null },
     ]);
   });
 
@@ -379,5 +384,119 @@ describe("spec 004 – vuorot ja sivusto (vaativat speksit 005 ja 010)", () => {
     expect(res.status).toBe(409);
     expect(res.body.code).toBe("VEHICLE_HAS_ACTIVE_SHIFT");
     expect(await list()).toHaveLength(1);
+  });
+});
+
+describe("spec 004 – auton kuva (C8)", () => {
+  const MIKKO = "mikko@taksimikkeli.com";
+  const FIRST = "autot/toyota-proace.webp";
+  let api: ApiClient;
+
+  beforeEach(() => {
+    api = new ApiClient(t);
+  });
+
+  const send = (
+    method: "post" | "put",
+    path: string,
+    overrides: object = {},
+    ...images: Buffer[]
+  ) =>
+    api.form(
+      MIKKO,
+      method,
+      path,
+      proace(overrides),
+      images.map((bytes) => ({ bytes })),
+    );
+  const add = async (overrides: object = {}, ...images: Buffer[]): Promise<string> => {
+    const res = await send("post", "/api/vehicles", overrides, ...images);
+    expect(res.status).toBe(201);
+    return res.body.id;
+  };
+
+  it("A11: kuva näkyy autolistalla ja kaluston kortissa sivun kielellä", async () => {
+    await add({ imageAlt: { fi: "Musta tila-auto", en: "Black van" } }, await jpeg(400, 300)); // spec 004 A11
+
+    const image = { url: `/kuvat/${FIRST}`, width: 400, height: 300 };
+    expect(await list()).toMatchObject([
+      { image: { ...image, alt: { fi: "Musta tila-auto", en: "Black van" } } },
+    ]);
+    const home = await api.ok(null, "get", "/api/site/home?lang=en");
+    expect(home.fleet[0].image).toEqual({ ...image, alt: { text: "Black van", lang: "en" } });
+    const file = await request(t.app).get(`/kuvat/${FIRST}`);
+    expect(file.headers["content-type"]).toBe("image/webp");
+  });
+
+  it("A12: vaihto ja poisto poistavat vanhan tiedoston, ja numero kasvaa", async () => {
+    const id = await add({}, await jpeg());
+    const path = `/api/vehicles/${id}`;
+
+    await send("put", path, {}, await png()); // spec 004 A12
+    expect(await t.uploadedFiles()).toEqual(["autot/toyota-proace-2.webp"]);
+    expect((await send("put", path, { removeImage: true })).body.image).toBeNull();
+    expect(await t.uploadedFiles()).toEqual([]);
+    await send("put", path, {}, await jpeg());
+    expect(await t.uploadedFiles()).toEqual(["autot/toyota-proace-3.webp"]);
+  });
+
+  it("A13 ja A14: kuva säilyy muokkauksessa ja huollossa, mutta poistuu auton mukana", async () => {
+    const id = await add({}, await jpeg());
+
+    await send("put", `/api/vehicles/${id}`, { name: "Proace Verso" }); // spec 004 A13
+    await api.ok(MIKKO, "put", `/api/vehicles/${id}/status`, { status: "InService" });
+    expect(await list()).toMatchObject([{ image: { url: `/kuvat/${FIRST}` } }]);
+
+    await api.ok(MIKKO, "delete", `/api/vehicles/${id}`); // spec 004 A14
+    expect(await t.uploadedFiles()).toEqual([]);
+  });
+
+  it("A15: samannimiset autot saavat eri tiedostot myös samaan aikaan lisättyinä", async () => {
+    const image = await jpeg();
+
+    await Promise.all(
+      ["1", "2"].map((n) => add({ registrationNumber: `A-${n}`, taxiNumber: n }, image)),
+    ); // spec 004 A15
+
+    expect(await t.uploadedFiles()).toEqual(["autot/toyota-proace-2.webp", FIRST]);
+  });
+
+  it("H13: väärä tyyppi, liian suuri ja kaksi kuvaa hylätään", async () => {
+    const cases: [Buffer[], number, string][] = [
+      [[await gif()], 422, "IMAGE_TYPE_NOT_ALLOWED"],
+      [[await jpegOfSize(15 * MB + 1)], 422, "IMAGE_TOO_LARGE"],
+      [[await jpeg(), await jpeg()], 422, "TOO_MANY_IMAGES"],
+    ];
+    for (const [images, status, code] of cases) {
+      const res = await send("post", "/api/vehicles", {}, ...images); // spec 004 H13
+      expect({ status: res.status, code: res.body.code }).toEqual({ status, code });
+    }
+    expect(await list()).toEqual([]);
+  });
+
+  it("H14: kuvateksti ilman kuvaa tai liian pitkä teksti hylätään", async () => {
+    for (const res of [
+      await send("post", "/api/vehicles", { imageAlt: { fi: "Auto" } }), // spec 004 H14
+      await send("post", "/api/vehicles", { imageAlt: { fi: "a".repeat(151) } }, await jpeg()),
+    ]) {
+      expect(res.status).toBe(422);
+      expect(res.body).toMatchObject({ code: "FIELD_INVALID", details: { field: "imageAlt" } });
+    }
+    expect(await t.uploadedFiles()).toEqual([]);
+  });
+
+  it("H15: hylätty muutos säilyttää auton ja vanhan kuvan", async () => {
+    const id = await add({}, await jpeg());
+    await add({ registrationNumber: "XYZ-1", taxiNumber: "1" });
+    const before = await list();
+    const path = `/api/vehicles/${id}`;
+
+    const broken = await send("put", path, { name: "Uusi" }, await brokenJpeg()); // spec 004 H15
+    const taken = await send("put", path, { registrationNumber: "XYZ-1" }, await jpeg());
+
+    expect(broken.body.code).toBe("IMAGE_UNREADABLE");
+    expect(taken.body.code).toBe("REGISTRATION_NUMBER_TAKEN");
+    expect(await list()).toEqual(before);
+    expect(await t.uploadedFiles()).toEqual([FIRST]);
   });
 });

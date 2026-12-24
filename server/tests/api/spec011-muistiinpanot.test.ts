@@ -65,7 +65,7 @@ beforeEach(async () => {
   await api.seedStaff();
   const vehicle = async (name: string, registrationNumber: string, taxiNumber: string) =>
     (
-      await api.ok(MIKKO, "post", "/api/vehicles", {
+      await api.okForm(MIKKO, "post", "/api/vehicles", {
         name,
         registrationNumber,
         taxiNumber,

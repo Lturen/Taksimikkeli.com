@@ -33,7 +33,7 @@ Tekniikka: React + TypeScript (Vite), Node + Express, Prisma, PostgreSQL ja JWT 
 
 | Asia | Ratkaisee |
 |------|-----------|
-| Asiakkaan vastaus | Havainnot.md (A1–A13), Domain.md (A14–A21, A31–A44, A55, A105, A111–A112), speksit (A22–A30, A45–A54, A66–A78), Nykyinen-sivusto.md (A56–A65), arkkitehtuuri.md (A79–A91, A106–A110, A113–A114), rajapinta.md (A92–A94, A115, A117), asetukset.md (A95–A96, A104) ja ui.md (A97–A103, A116, A118) |
+| Asiakkaan vastaus | Havainnot.md (A1–A13), Domain.md (A14–A21, A31–A44, A55, A105, A111–A112), speksit (A22–A30, A45–A54, A66–A78, A119), Nykyinen-sivusto.md (A56–A65), arkkitehtuuri.md (A79–A91, A106–A110, A113–A114), rajapinta.md (A92–A94, A115, A117), asetukset.md (A95–A96, A104) ja ui.md (A97–A103, A116, A118) |
 | Sääntö ja sen paikka (kerros) | Domain.md |
 | Käyttäytyminen, kriteerit, rajaukset | specs/ |
 | Kansiot, kerrokset, kiellot | arkkitehtuuri.md |
@@ -45,7 +45,7 @@ Jos kaksi dokumenttia sanoo eri asian samasta, pysähdy ja kysy.
 ## Työtapa
 
 - **Yksi tiedosto kerrallaan.** Käyttäjä opettelee samalla spec-pohjaista työtapaa, joten jokainen tiedosto käydään läpi ennen seuraavaa.
-- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A119).
+- **Kysymykset taulukkoon.** Avoimet kysymykset kirjataan taulukkoon, jossa on sarakkeet `# | Kysymys | Oletus | Vastaus`. Käyttäjä täyttää Vastaus-sarakkeen, ja tyhjä vastaus tarkoittaa, että edetään oletuksella. Numerointi jatkuu juoksevasti (seuraava vapaa numero on A120).
 - **Vastaukset viedään dokumentteihin.** Kun vastaus muuttaa domainia, päivitetään Domain.md:n luokat ja säännöt, ja sääntöön merkitään vastauksen tunnus (esim. "A16").
 - **Speksin rakenne** noudattaa Pelihuonetta ([../Pelihuone/docs/specs/007-uutiset.md](../Pelihuone/docs/specs/007-uutiset.md)): tavoite, oletukset (O), käyttäjätarinat, A-kriteerit, H-taulukko, ei-tavoitteet ja jäljitettävyys.
 - **Kirjaa lokiin.** Jokaisen työrupeaman lopuksi lisätään merkintä [LOKI.md](LOKI.md):hen: mitä tehtiin, mitä päätettiin ja mikä on seuraava askel.

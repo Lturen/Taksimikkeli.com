@@ -1,7 +1,6 @@
-import { nextImageNumber, type StoredImage } from "../blog/Image.js";
+import { nextImageNumber, validateImageAlt, type StoredImage } from "../blog/Image.js";
 import { LocalizedText, type LocalizedTextInput } from "../shared/LocalizedText.js";
-import { fail, ok, type Result } from "../shared/Result.js";
-import { ruleViolation } from "../shared/RuleViolation.js";
+import { ok, type Result } from "../shared/Result.js";
 
 /** SuperAdminin syöttämät tiedot. */
 export interface ServiceOfferingInput {
@@ -143,7 +142,7 @@ function validateContent(
     maxLength: limits.descriptionMaxLength,
   });
   if (!description.ok) return description;
-  const imageAlt = validateImageAlt(input, limits.imageAltMaxLength);
+  const imageAlt = validateImageAlt(input.image, input.imageAlt, limits.imageAltMaxLength);
   if (!imageAlt.ok) return imageAlt;
   return ok({
     title: title.value,
@@ -152,20 +151,4 @@ function validateContent(
     image: input.image,
     imageAlt: imageAlt.value,
   });
-}
-
-function validateImageAlt(
-  { image, imageAlt }: ServiceOfferingInput,
-  maxLength: number,
-): Result<LocalizedText | null> {
-  if (imageAlt === null || `${imageAlt.fi}${imageAlt.en ?? ""}`.trim() === "") return ok(null);
-  if (image === null) {
-    return fail(
-      ruleViolation("FIELD_INVALID", "Kuvaustekstin voi antaa vain kuvalle.", {
-        field: "imageAlt",
-        reason: "format",
-      }),
-    );
-  }
-  return LocalizedText.create(imageAlt, { field: "imageAlt", maxLength });
 }

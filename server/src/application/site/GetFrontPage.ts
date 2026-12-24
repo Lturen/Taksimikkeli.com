@@ -41,7 +41,7 @@ export class GetFrontPage {
           .slice(0, settings.announcementsOnHomePage)
           .map((a) => toPublicAnnouncementView(a, lang)),
         services: services.filter((s) => s.visible).map((s) => toPublicServiceView(s, lang)),
-        fleet: toFleetCards(vehicles),
+        fleet: toFleetCards(vehicles, lang),
       });
     });
   }

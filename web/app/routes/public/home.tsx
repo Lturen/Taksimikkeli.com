@@ -156,6 +156,15 @@ function Fleet({ items }: { items: FleetCard[] }) {
       <ul className={styles.cards}>
         {items.map((car) => (
           <li key={car.taxiNumber} className={styles.card}>
+            {car.image && (
+              <ResponsiveImage
+                src={car.image.url}
+                width={car.image.width}
+                height={car.image.height}
+                alt={car.image.alt?.text ?? car.name}
+                lang={car.image.alt?.lang}
+              />
+            )}
             <h3>{car.name}</h3>
             <p>{t("home.seats", { count: car.seats })}</p>
             <p>{t("home.taxiNumber", { number: car.taxiNumber })}</p>

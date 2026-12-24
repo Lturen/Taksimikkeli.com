@@ -211,7 +211,7 @@ Testeissä use caset saavat muistissa pidetyt repositoriot ja kiinteän kellon. 
 | R6 | Tilaajan IP-osoite varataan transaktion ajaksi (`pg_advisory_xact_lock`), joten samanaikaiset tilaukset eivät ohita tuntirajaa |
 | R11 | Kyytitilauksen rivi varataan päätöksen ajaksi (`FOR UPDATE`), joten toinen samanaikainen päätös näkee ensimmäisen |
 | P4, P7 | Uniikki indeksi `lower(title_fi)`:hen ja `slug`iin |
-| B11, B12 | Uniikit indeksit blogipostauksen `slug`iin ja kuvan tiedostonimeen. Lisäksi nimen valinta varataan transaktion ajaksi (`pg_advisory_xact_lock`), joten samanaikaiset samat otsikot saavat eri tunnukset |
+| B11, B12 | Uniikit indeksit blogipostauksen `slug`iin ja kuvan tiedostonimeen. Lisäksi nimen valinta varataan transaktion ajaksi (`pg_advisory_xact_lock`), joten samanaikaiset samat otsikot saavat eri tunnukset. Auton kuvan nimi varataan samoin (C8) |
 | M7 | Muistiinpanon vuoroviite `ON DELETE SET NULL` |
 
 `'[)'` tarkoittaa, että vuoro, joka alkaa täsmälleen toisen päättyessä, ei ole päällekkäinen (V8).

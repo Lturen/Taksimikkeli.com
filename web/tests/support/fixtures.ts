@@ -63,7 +63,12 @@ export const ANNOUNCEMENT = {
 };
 
 export const FLEET = [
-  { name: "Mercedes-Benz E", seats: 4, taxiNumber: "12944" },
+  {
+    name: "Mercedes-Benz E",
+    seats: 4,
+    taxiNumber: "12944",
+    image: { url: "/kuvat/autot/mercedes-benz-e.webp", width: 1600, height: 1200, alt: null },
+  },
   { name: "VW Caddy Maxi", seats: 7, taxiNumber: "13001" },
 ];
 

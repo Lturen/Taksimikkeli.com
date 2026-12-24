@@ -135,6 +135,13 @@
 .item p {
   margin-bottom: 0.25rem;
 }
+.thumbnail {
+  display: block;
+  width: 12rem;
+  height: auto;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius);
+}
 .tag {
   display: inline-block;
   padding: 0.125rem 0.625rem;

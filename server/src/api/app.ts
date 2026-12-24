@@ -148,7 +148,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/auth", authRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/me", meRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/users", userRoutes({ ...useCases, timeZone }));
-  app.use("/api/vehicles", vehicleRoutes({ ...useCases, timeZone }));
+  app.use("/api/vehicles", vehicleRoutes({ ...useCases, imageMaxBytes, timeZone }));
   app.use("/api/shifts", shiftRoutes({ ...useCases, timeZone }));
   app.use("/api/calendar", calendarRoutes({ ...useCases, timeZone }));
   app.use("/api/blog-posts", blogRoutes({ ...useCases, imageMaxBytes, timeZone }));

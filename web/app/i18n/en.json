@@ -285,7 +285,8 @@
     "info": "{{registration}} · taxi number {{number}} · seats {{seats}}",
     "toService": "Mark as in service",
     "toUse": "Take back into use",
-    "deleteQuestion": "Delete vehicle {{name}}?"
+    "deleteQuestion": "Delete vehicle {{name}}?",
+    "imagePublic": "The image is visible to everyone on the website. Crop out the registration plate."
   },
   "notes": {
     "new": "New note",

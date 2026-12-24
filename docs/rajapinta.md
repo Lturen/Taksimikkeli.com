@@ -54,15 +54,15 @@ Blogipostaus ja palvelu luodaan ja muokataan yhdellä `multipart/form-data`-pyyn
 | Osa | Sisältö |
 |---|---|
 | `data` | JSON-merkkijono, jonka muoto kerrotaan reitin kohdalla. |
-| `image` | Valinnainen kuvatiedosto: postaus ja palvelu voivat olla myös kuvattomia (vastaus A92) (JPEG, PNG tai WebP, enintään 15 MB; B2, A104). Useampi `image`-osa hylätään (`TOO_MANY_IMAGES`). |
+| `image` | Valinnainen kuvatiedosto: postaus, palvelu ja auto voivat olla myös kuvattomia (vastaukset A92 ja A119) (JPEG, PNG tai WebP, enintään 15 MB; B2, A104). Useampi `image`-osa hylätään (`TOO_MANY_IMAGES`). |
 
-Kuva käsitellään ennen tallennusta: piilotiedot pois, oikein päin, WebP-muotoon ja enintään asetuksen mukaiseen leveyteen (B8). Tiedostonimi muodostetaan sivun osoitetunnuksesta (B11), eikä lähetetyn tiedoston nimeä käytetä. Jos kuvaa ei voi käsitellä tai tallentaa, mitään ei tallenneta (006 H12, H15; 007 H8).
+Kuva käsitellään ennen tallennusta: piilotiedot pois, oikein päin, WebP-muotoon ja enintään asetuksen mukaiseen leveyteen (B8). Tiedostonimi muodostetaan sivun osoitetunnuksesta tai auton nimestä (B11), eikä lähetetyn tiedoston nimeä käytetä. Jos kuvaa ei voi käsitellä tai tallentaa, mitään ei tallenneta (006 H12, H15; 007 H8; 004 H15).
 
 Muokatessa: uusi `image` vaihtaa kuvan, `"removeImage": true` datassa poistaa sen, ja ilman kumpaakaan kuva säilyy. Vanha tiedosto poistetaan levyltä (B7).
 
 ### Kuvien osoitteet
 
-Kuvat tarjoillaan osoitteesta `/kuvat/<kansio>/<nimi>.webp`, esim. `/kuvat/palvelut/kela-kyydit.webp` ja `/kuvat/blogi/uusi-mersu-kalustoon.webp` (B11). Osoite ei vaadi kirjautumista. Koska vaihdettu kuva saa aina uuden nimen, tiedostoa saa säilyttää välimuistissa pitkään (`Cache-Control: public, max-age=31536000, immutable`).
+Kuvat tarjoillaan osoitteesta `/kuvat/<kansio>/<nimi>.webp`, esim. `/kuvat/palvelut/kela-kyydit.webp`, `/kuvat/blogi/uusi-mersu-kalustoon.webp` ja `/kuvat/autot/toyota-proace.webp` (B11). Osoite ei vaadi kirjautumista. Koska vaihdettu kuva saa aina uuden nimen, tiedostoa saa säilyttää välimuistissa pitkään (`Cache-Control: public, max-age=31536000, immutable`).
 
 ## Reitit
 
@@ -118,7 +118,7 @@ Kuvat tarjoillaan osoitteesta `/kuvat/<kansio>/<nimi>.webp`, esim. `/kuvat/palve
 | Sivukartan tiedot | `GET /api/site/sitemap` | arkkitehtuuri.md |
 | Kyytitilauslomakkeen valinnat | `GET /api/ride-orders/options` | 009 |
 | Lähetä kyytitilaus | `POST /api/ride-orders` | 009 |
-| Kuvatiedosto | `GET /kuvat/{kansio}/{nimi}.webp` | 006, 007 |
+| Kuvatiedosto | `GET /kuvat/{kansio}/{nimi}.webp` | 004, 006, 007 |
 
 ## Tyypit
 
@@ -146,10 +146,10 @@ Kentät, joiden perässä on `?`, ovat valinnaisia tai voivat olla `null`.
 - **User** (käyttäjälista): `id`, `name`, `email`, `role`, `createdAt` (datetime), `canEdit` (boolean: vain Admin), `canDelete` (boolean: vain Admin).
 
 ### Vehicle
-`id`, `name`, `registrationNumber` (isoilla kirjaimilla), `taxiNumber` (string, vain numeroita), `seats` (number), `status` (vehicleStatus), `notes` (taulukko Note, uusin ensin; autoon liitetyt muistiinpanot, 011 O4).
+`id`, `name`, `registrationNumber` (isoilla kirjaimilla), `taxiNumber` (string, vain numeroita), `seats` (number), `status` (vehicleStatus), `image?` (Image, `alt` on LocalizedText), `notes` (taulukko Note, uusin ensin; autoon liitetyt muistiinpanot, 011 O4).
 
 ### FleetCard (sivusto)
-`name`, `seats`, `taxiNumber`. Ei rekisterinumeroa, tilaa eikä tunnistetta (C7).
+`name`, `seats`, `taxiNumber`, `image?` (Image, `alt` on LocalizedValue). Ei rekisterinumeroa, tilaa eikä tunnistetta (C7).
 
 ### Shift
 `id`, `driver` (`{ id, name }`), `vehicle` (`{ id, name, taxiNumber, status, isDeleted }`), `startsAt` (datetime), `endsAt` (datetime), `info?` (string), `createdByName` (string), `notes` (taulukko Note), `vehicleInService` (boolean: tuleva vuoro, jonka auto on Huollossa, C4), `canEdit` (boolean: tuleva vuoro ja SuperAdmin), `canEditEndOnly` (boolean: kesken oleva vuoro ja SuperAdmin), `canDelete` (boolean: tuleva vuoro ja SuperAdmin).
@@ -247,17 +247,17 @@ Pituus- ja määrärajat, joita frontend käyttää lomakkeissa ja ohjeteksteiss
 - **Vastaus (200):** taulukko Vehicle nimen mukaan, ilman poistettuja (004 O4).
 
 **Lisää auto — `POST /api/vehicles`**
-- **Pyyntö:** `{ "name": string, "registrationNumber": string, "taxiNumber": string, "seats": number }`. Uusi auto on aina `InUse` (004 O2).
+- **Pyyntö:** kuvallinen lomake. **data:** `{ "name": string, "registrationNumber": string, "taxiNumber": string, "seats": number, "imageAlt"?: LocalizedText }`. `imageAlt` ilman kuvaa → 422 `FIELD_INVALID` (B9, 004 H14). Uusi auto on aina `InUse` (004 O2).
 - **Vastaus (201):** Vehicle.
 
 **Muokkaa autoa — `PUT /api/vehicles/{id}`**
-- **Pyyntö:** sama kuin lisäyksessä. **Vastaus (200):** Vehicle. Auton oma rekisterinumero tai autonumero ei aiheuta virhettä (004 A3).
+- **Pyyntö:** sama kuin lisäyksessä, lisäksi `removeImage`. **Vastaus (200):** Vehicle. Auton oma rekisterinumero tai autonumero ei aiheuta virhettä (004 A3).
 
 **Vaihda tila — `PUT /api/vehicles/{id}/status`**
 - **Pyyntö:** `{ "status": vehicleStatus }`. **Vastaus (200):** Vehicle. Vuoroja ei poisteta (C4).
 
 **Poista auto — `DELETE /api/vehicles/{id}`**
-- **Vastaus (204).** Tuleva vuoro → 409 `VEHICLE_HAS_UPCOMING_SHIFTS`, vuoro kesken → 409 `VEHICLE_HAS_ACTIVE_SHIFT` (C5).
+- **Vastaus (204).** Tuleva vuoro → 409 `VEHICLE_HAS_UPCOMING_SHIFTS`, vuoro kesken → 409 `VEHICLE_HAS_ACTIVE_SHIFT` (C5). Kuvatiedosto poistetaan (C8).
 
 ### Vuorot ja kalenteri (005)
 

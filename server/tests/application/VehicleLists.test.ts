@@ -37,7 +37,7 @@ describe("ListVehicles ja GetFleet", () => {
       vehicleId: inService,
       status: "InService",
     });
-    await new DeleteVehicle({ unitOfWork: f.uow, clock: f.clock }).execute({
+    await new DeleteVehicle(f.vehicleDeps).execute({
       currentUser,
       vehicleId: deleted,
     });
@@ -55,11 +55,11 @@ describe("ListVehicles ja GetFleet", () => {
   });
 
   it("kaluston kortissa ei ole rekisterinumeroa, tilaa eikä tunnistetta", async () => {
-    const result = await new GetFleet({ unitOfWork: f.uow }).execute(); // spec 004 A10, C7
+    const result = await new GetFleet({ unitOfWork: f.uow }).execute({ lang: "fi" }); // spec 004 A10, C7
 
     expect(result.ok && result.value).toEqual([
-      { name: "Caddy", seats: 4, taxiNumber: "2" },
-      { name: "Öljyauto", seats: 8, taxiNumber: "1" },
+      { name: "Caddy", seats: 4, taxiNumber: "2", image: null },
+      { name: "Öljyauto", seats: 8, taxiNumber: "1", image: null },
     ]);
   });
 });
@@ -80,7 +80,7 @@ describe("SeedVehicles", () => {
   it("ei luo autoja uudelleen, vaikka ne on korjattu tai poistettu", async () => {
     await seed();
     for (const v of f.uow.vehicles.all()) {
-      await new DeleteVehicle({ unitOfWork: f.uow, clock: f.clock }).execute({
+      await new DeleteVehicle(f.vehicleDeps).execute({
         currentUser: f.actor(mikko),
         vehicleId: v.id,
       });

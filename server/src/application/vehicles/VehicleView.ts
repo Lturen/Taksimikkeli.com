@@ -1,13 +1,16 @@
 import type { Repositories } from "../../domain/ports/UnitOfWork.js";
+import type { LocalizedText } from "../../domain/shared/LocalizedText.js";
 import type { Vehicle, VehicleDetails } from "../../domain/vehicles/Vehicle.js";
 import type { VehicleStatus } from "../../domain/vehicles/VehicleStatus.js";
 import { groupNoteViews, type NoteView } from "../notes/NoteView.js";
 import type { CurrentUser } from "../shared/CurrentUser.js";
+import { toImageView, type ImageView } from "../shared/images.js";
 
 /** Auto hallinnan näkymässä (004 A7; rajapinta.md, Vehicle). */
 export interface VehicleView extends VehicleDetails {
   id: string;
   status: VehicleStatus;
+  image: ImageView<LocalizedText> | null;
   /** Autoon liitetyt muistiinpanot, uusin ensin (011 O4, A94). */
   notes: NoteView[];
 }
@@ -31,6 +34,7 @@ export async function toVehicleViews(
     taxiNumber: vehicle.taxiNumber,
     seats: vehicle.seats,
     status: vehicle.status,
+    image: toImageView(vehicle.image, vehicle.imageAlt),
     notes: notes.get(vehicle.id) ?? [],
   }));
 }

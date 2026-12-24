@@ -33,7 +33,7 @@ Selaimessa piirretyt sivut, `noindex`. Kirjautumaton ohjataan kirjautumiseen, ja
 | Kirjautuminen | `/kirjaudu` | Kirjautumaton | Sähköposti ja salasana | 001 |
 | Kalenteri | `/hallinta` | Kaikki kirjautuneet | Vuorot ja niiden muistiinpanot. SuperAdmin lisää, muokkaa ja poistaa vuoroja (A101, A102). | 005, 011 |
 | Muistiinpanot | `/hallinta/muistiinpanot` | Kaikki kirjautuneet | Lista (20/sivu), rajaus autolla ja aikavälillä, uusi muistiinpano | 011 |
-| Autot | `/hallinta/autot` | Kaikki kirjautuneet; muutokset SuperAdmin | Autolista tiloineen ja autoon liitetyt muistiinpanot | 004, 011 |
+| Autot | `/hallinta/autot` | Kaikki kirjautuneet; muutokset SuperAdmin | Autolista tiloineen ja kuvineen sekä autoon liitetyt muistiinpanot | 004, 011 |
 | Blogi | `/hallinta/blogi` | Kaikki kirjautuneet | Kaikki postaukset, omien muokkaus, uusi postaus | 006 |
 | Kyytitilaukset | `/hallinta/kyytitilaukset` | SuperAdmin | Uudet ensin noutoajan mukaan, sitten käsitellyt (009 O8) | 009 |
 | Kyytitilaus | `/hallinta/kyytitilaukset/<id>` | SuperAdmin | Tilauksen tiedot, hyväksyntä tai hylkäys ja viesti. Sähköpostin "Avaa tilaus" -linkki tulee tänne. | 009 |
@@ -104,7 +104,7 @@ Asiakkaan kuvat ovat kansiossa [Kuvia/](../Kuvia/) alkuperäisinä. Toteutuksess
 
 - Kuvat ovat noin 650–690 px leveitä ja neliön muotoisia. Siksi esittelyssä kuva on tekstin vieressä (puhelimella tekstin yläpuolella), ei koko leveän näytön taustana, jossa se näyttäisi sumealta. Jos asiakas toimittaa myöhemmin isommat alkuperäiset, ne vaihdetaan samoille nimille.
 - Somejaon oletuskuva suurennetaan 1200 px leveäksi, joten sen tarkkuus on heikompi. Isompi alkuperäinen parantaa sitä.
-- Kaluston korteissa ei ole kuvia (C7).
+- Kaluston kortissa on auton kuva, jos SuperAdmin on lisännyt sen (C7, A119). Ilman kuvaa kortissa on vain teksti.
 
 ## Saavutettavuus ja käytettävyys
 
@@ -179,6 +179,7 @@ Frontendin testit etsivät painikkeet ja kentät näillä nimillä, joten kään
 | Kaikki hallintasivut | Tallenna, Poista, Yritä uudelleen. Lataus on `role="status"`, virhe `role="alert"` ja vahvistus `<dialog>`. |
 | Käyttäjät ja oma tili | Lisää työntekijä, Aseta salasana, Nimi, Uusi salasana, Nykyinen salasana, Vaihda salasana, Vaihda sähköposti |
 | Kalenteri ja palvelut | Lisää vuoro, Seuraava (viikko), Siirrä alas |
+| Autot | Lisää auto, Nimi, Rekisterinumero, Autonumero, Matkustajapaikat, Kuva, Kuvan kuvausteksti, Poista nykyinen kuva |
 | Blogi | Uusi postaus, Otsikko, Teksti, Kuva, Kuvan kuvausteksti, Julkaise |
 | Kyytitilauslomake | Nimi, Puhelin, Sähköposti, Nouto-osoite, Määränpää, Päivä, Kellonaika, Henkilömäärä, Toivottu auto, Lähetä tilaus. Englanniksi: Send request. |
 | Kyytitilauksen käsittely | Hyväksy, Hylkää, Viesti, Hyväksytty |
@@ -210,7 +211,7 @@ Numerointi jatkuu (edellinen A96). Kirjoita vastaus Vastaus-sarakkeeseen; tyhjä
 |---|---------|--------|---------|
 | A97 | Mitkä ovat sivuston värit? | Lähes musta ja taksinkeltainen korostus valkoisella pohjalla. Tarkat sävyt valitaan toteutuksessa ja tarkistetaan kontrastimittarilla. | Ei keltaista. Ulkoasun pohja on nykyinen sivusto https://taksimikkeli.com/ (tumma yönsininen ja sininen, fontit Montserrat ja Alata). |
 | A98 | Mikä on logo ja favicon? Mercedeksen tähti on Mercedes-Benzin tavaramerkki, eikä sitä voi käyttää yrityksen omana tunnuksena. | Tekstilogo "Taksi Mikkeli" ja yksinkertainen taksikyltin kuvake, joka on myös favicon. Ohjelmoija tekee ensimmäisen version, ja asiakas hyväksyy sen. | Ylänavigaatiossa on VO-LA Vernerin logo (Kuvia/Vola_Verner.png). Favicon: A103. |
-| A99 | Mitä kuvia sivustolle tarvitaan, ja kuka ne toimittaa? | Asiakas toimittaa kuvan itsestään (kuljettajan esittely) ja kuvan autosta (oletuskuva hakutuloksiin ja somejakoon). Kunnes kuvat saadaan, esittely on ilman kuvaa ja oletuskuvana on logo. Kaluston korteissa ei ole kuvia (C7). | Kansiossa Kuvia/ olevat kuvat: niitä käytetään etusivulla yrityksen esittelyssä (Mercedes satamassa) ja kuljettajan esittelyssä (Mikko Muttilainen). |
+| A99 | Mitä kuvia sivustolle tarvitaan, ja kuka ne toimittaa? | Asiakas toimittaa kuvan itsestään (kuljettajan esittely) ja kuvan autosta (oletuskuva hakutuloksiin ja somejakoon). Kunnes kuvat saadaan, esittely on ilman kuvaa ja oletuskuvana on logo. Kaluston kuvat: A119. | Kansiossa Kuvia/ olevat kuvat: niitä käytetään etusivulla yrityksen esittelyssä (Mercedes satamassa) ja kuljettajan esittelyssä (Mikko Muttilainen). |
 | A100 | Onko hallinta (kirjautuneen puoli) myös englanniksi? | Kyllä, samoilla käännöstiedostoilla. Kieli valitaan hallinnan ylävalikosta ja muistetaan laitteella; osoitteessa ei ole kieltä, koska hakukone ei näe hallintaa. | Oletus |
 | A101 | Mikä sivu aukeaa kirjautumisen jälkeen? | Kalenteri kaikille. Poikkeus: sähköpostin "Avaa tilaus" -linkistä tullut SuperAdmin palaa tilaukseen (009 O10). | Oletus |
 | A102 | Miltä kalenteri näyttää? | Tietokoneella viikkonäkymä maanantaista sunnuntaihin, puhelimella yksi päivä kerrallaan. Kuukausinäkymää ei tehdä. | Oletus |

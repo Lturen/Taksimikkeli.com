@@ -1,5 +1,8 @@
+import { nextImageNumber, validateImageAlt, type StoredImage } from "../blog/Image.js";
+import type { LocalizedText, LocalizedTextInput } from "../shared/LocalizedText.js";
 import { fail, ok, type Result } from "../shared/Result.js";
 import { ruleViolation } from "../shared/RuleViolation.js";
+import { Slug } from "../shared/Slug.js";
 import { requiredText } from "../shared/text.js";
 import type { VehicleStatus } from "./VehicleStatus.js";
 
@@ -15,26 +18,41 @@ export interface VehicleDetails {
 export interface VehicleProps extends VehicleDetails {
   id: string;
   status: VehicleStatus;
+  image: StoredImage | null;
+  imageAlt: LocalizedText | null;
+  /** Seuraavan kuvan numero. Ei pienene, vaikka kuva poistetaan (A112). */
+  nextImageNumber: number;
   deletedAt: Date | null;
 }
 
-/** Tietojen rajat asetuksista (C2, kielto 7). */
+/** Tietojen rajat asetuksista (C2, B9, kielto 7). */
 export interface VehicleLimits {
   nameMaxLength: number;
   registrationNumberMaxLength: number;
   taxiNumberMaxLength: number;
   maxSeats: number;
+  imageAltMaxLength: number;
 }
 
 /** Entiteetti: yrityksen taksi. Poistettu auto säilyy rivinä vanhoja vuoroja varten (C5). */
 export class Vehicle {
   private constructor(private props: VehicleProps) {}
 
-  /** Luo uuden auton tilaan Käytössä (004 O2). Toteuttaa säännön C2. */
+  /** Luo uuden auton ilman kuvaa tilaan Käytössä (004 O2). Toteuttaa säännön C2. */
   static create(input: VehicleDetails & { id: string }, limits: VehicleLimits): Result<Vehicle> {
     const details = validateDetails(input, limits);
     if (!details.ok) return details;
-    return ok(new Vehicle({ id: input.id, ...details.value, status: "InUse", deletedAt: null }));
+    return ok(
+      new Vehicle({
+        id: input.id,
+        ...details.value,
+        status: "InUse",
+        image: null,
+        imageAlt: null,
+        nextImageNumber: 1,
+        deletedAt: null,
+      }),
+    );
   }
 
   /** Palauttaa tallennetun auton tarkistamatta sääntöjä uudelleen. */
@@ -55,15 +73,32 @@ export class Vehicle {
     return ok(undefined);
   }
 
+  /** Asettaa tai poistaa kuvan ja sen kuvaustekstin (C8, B9). */
+  changeImage(
+    input: { image: StoredImage | null; imageAlt: LocalizedTextInput | null },
+    limits: VehicleLimits,
+  ): Result<void> {
+    const { image } = input;
+    const imageAlt = validateImageAlt(image, input.imageAlt, limits.imageAltMaxLength);
+    if (!imageAlt.ok) return imageAlt;
+    this.props = {
+      ...this.props,
+      image,
+      imageAlt: imageAlt.value,
+      nextImageNumber: nextImageNumber(this.nextImageNumber, this.image, image, this.imageSlug),
+    };
+    return ok(undefined);
+  }
+
   /** Siirtää huoltoon tai takaisin käyttöön, myös kesken vuoron (C4, 004 O6). */
   changeStatus(status: VehicleStatus): void {
     this.props = { ...this.props, status };
   }
 
-  /** Merkitsee poistetuksi (C5). Toistettu poisto säilyttää ensimmäisen hetken. */
+  /** Merkitsee poistetuksi ja irrottaa kuvan (C5, C8). Toistettu poisto säilyttää ensimmäisen hetken. */
   markDeleted(now: Date): void {
     if (this.isDeleted) return;
-    this.props = { ...this.props, deletedAt: now };
+    this.props = { ...this.props, image: null, imageAlt: null, deletedAt: now };
   }
 
   get id(): string {
@@ -83,6 +118,19 @@ export class Vehicle {
   }
   get status(): VehicleStatus {
     return this.props.status;
+  }
+  get image(): StoredImage | null {
+    return this.props.image;
+  }
+  get imageAlt(): LocalizedText | null {
+    return this.props.imageAlt;
+  }
+  get nextImageNumber(): number {
+    return this.props.nextImageNumber;
+  }
+  /** Uuden kuvan tiedostonimen pohja nykyisestä nimestä (B11). */
+  get imageSlug(): string {
+    return Slug.fromTitle(this.name).value;
   }
   get deletedAt(): Date | null {
     return this.props.deletedAt;

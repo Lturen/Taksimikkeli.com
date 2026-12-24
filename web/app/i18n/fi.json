@@ -285,7 +285,8 @@
     "info": "{{registration}} · autonumero {{number}} · paikkoja {{seats}}",
     "toService": "Merkitse huoltoon",
     "toUse": "Ota käyttöön",
-    "deleteQuestion": "Poistetaanko auto {{name}}?"
+    "deleteQuestion": "Poistetaanko auto {{name}}?",
+    "imagePublic": "Kuva näkyy sivustolla kaikille. Rajaa rekisterikilpi pois kuvasta."
   },
   "notes": {
     "new": "Uusi muistiinpano",

@@ -15,7 +15,7 @@ beforeEach(async () => {
 });
 
 function remove(actor: User, vehicleId: string) {
-  return new DeleteVehicle({ unitOfWork: f.uow, clock: f.clock }).execute({
+  return new DeleteVehicle(f.vehicleDeps).execute({
     currentUser: f.actor(actor),
     vehicleId,
   });

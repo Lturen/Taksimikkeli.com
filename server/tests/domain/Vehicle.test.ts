@@ -9,6 +9,7 @@ const LIMITS = {
   registrationNumberMaxLength: 10,
   taxiNumberMaxLength: 10,
   maxSeats: 8,
+  imageAltMaxLength: 150,
 };
 const DETAILS: VehicleDetails = {
   name: "Toyota Proace",
@@ -40,6 +41,9 @@ describe("Vehicle.create", () => {
       id: "auto-1",
       ...DETAILS,
       status: "InUse",
+      image: null,
+      imageAlt: null,
+      nextImageNumber: 1,
       deletedAt: null,
     });
   });

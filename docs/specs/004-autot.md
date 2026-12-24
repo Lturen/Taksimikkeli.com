@@ -21,12 +21,14 @@ SuperAdmin pitää yrityksen autot ajan tasalla: lisää, muokkaa ja poistaa aut
 | O5 | Nimen, rekisterinumeron ja autonumeron alusta ja lopusta poistetaan välilyönnit. Rekisterinumeron muotoa ei tarkisteta muuten kuin pituudesta. Autonumerossa saa olla vain numeroita. | Päätetty |
 | O6 | Auton voi siirtää huoltoon, vaikka sillä on vuoro kesken. Vuoro säilyy. | Päätetty |
 | O7 | Paikkamäärä tarkoittaa matkustajia ilman kuljettajaa. | Päätetty |
+| O8 | Autolla voi olla yksi kuva, joka lisätään, vaihdetaan ja poistetaan auton lomakkeella. Kuva näkyy sivuston kaluston kortissa ja hallinnan autolistalla. Kuva on julkinen, joten lomake muistuttaa rajaamaan rekisterikilven pois (C7). Sovellus ei tunnista kilpeä kuvasta. | Oletus (A119) |
 
 ## Käyttäjätarinat
 
 - SuperAdminina haluan lisätä uuden auton, jotta voin merkitä sille vuoroja.
 - SuperAdminina haluan siirtää auton huoltoon, jotta sille ei vahingossa merkitä uusia vuoroja.
 - SuperAdminina haluan poistaa myydyn auton ilman, että vanhat vuorot katoavat.
+- SuperAdminina haluan lisätä autolle kuvan, jotta asiakas näkee, millaisella autolla kyyti ajetaan.
 - Työntekijänä haluan nähdä, mitkä autot ovat käytössä.
 
 ## Hyväksymiskriteerit
@@ -83,6 +85,31 @@ SuperAdmin pitää yrityksen autot ajan tasalla: lisää, muokkaa ja poistaa aut
 - When kävijä avaa sivuston kaluston
 - Then hän näkee kaksi korttia, joissa on auton nimi, paikkamäärä ja autonumero, mutta ei rekisterinumeroa eikä tilaa (C7, vastaukset A57 ja A64)
 
+**A11. Auton kuva**
+- Given käyttäjä on SuperAdmin
+- When hän lisää auton nimellä "Toyota Proace" ja liittää JPEG-kuvan ja kuvaustekstin
+- Then kuva tallennetaan WebP:nä nimellä `autot/toyota-proace.webp` ilman piilotietoja, ja se näkyy autolistalla ja sivuston kaluston kortissa kuvausteksteineen sivun kielellä (C7, C8, B8, B9, B11, O8)
+
+**A12. Kuvan vaihto ja poisto**
+- Given autolla on kuva `autot/toyota-proace.webp`
+- When SuperAdmin vaihtaa kuvan, poistaa sen ja lisää myöhemmin uuden
+- Then uusi kuva saa aina uuden numeron (`toyota-proace-2.webp`, `toyota-proace-3.webp`), ja vanha tiedosto poistuu levyltä joka kerta (B7, B11)
+
+**A13. Kuva säilyy muokkauksessa**
+- Given autolla on kuva
+- When SuperAdmin muuttaa vain auton nimeä tai tilaa
+- Then kuva ja sen tiedostonimi eivät muutu (B11)
+
+**A14. Poistetun auton kuva**
+- Given autolla on kuva
+- When SuperAdmin poistaa auton
+- Then kuvatiedosto poistuu levyltä (C8, B7)
+
+**A15. Kaksi samannimistä autoa**
+- Given autolla "Toyota Proace" on kuva
+- When SuperAdmin lisää toisen auton samalla nimellä ja kuvalla
+- Then toisen auton kuva saa seuraavan vapaan numeron, ja kummankin auton kuva säilyy (B11)
+
 ### Hylkäykset
 
 Hylkäys ei muuta mitään tietoja.
@@ -101,6 +128,9 @@ Hylkäys ei muuta mitään tietoja.
 | H10 | Autoa ei ole tai se on poistettu | muokataan, poistetaan tai vaihdetaan tilaa | hylätään: autoa ei löydy | C1, C5 |
 | H11 | – | autonumero puuttuu, on 11 numeroa tai siinä on muita merkkejä kuin numeroita (esim. `12A44`) | hylätään: autonumero on virheellinen | C2, O5 |
 | H12 | Autonumero `12944` on käytössä | lisätään auto tai muutetaan toisen auton autonumeroksi `12944` | hylätään: autonumero on jo käytössä | C3 |
+| H13 | – | kuva on GIF tai yli 15 MB, tai kuvia on kaksi | hylätään: kuvan tyyppi, koko tai määrä on virheellinen | C8, B2 |
+| H14 | Autolla ei ole kuvaa | annetaan kuvausteksti ilman kuvaa, tai kuvausteksti on 151 merkkiä | hylätään: kuvausteksti on virheellinen | C8, B9 |
+| H15 | Autolla on kuva | uutta kuvaa ei voi käsitellä, tai auton tiedot hylätään (esim. H6) | hylätään: auton tiedot ja vanha kuva säilyvät, eikä levylle jää uutta tiedostoa | C8, B7 |
 
 ## Ei-tavoitteet
 
@@ -109,18 +139,19 @@ Tämä speksi ei kata seuraavia:
 - Vuorojen lisääminen ja siirtäminen toiselle autolle sekä varoituksen ulkoasu kalenterissa ([005](005-vuorokalenteri.md)).
 - Kaluston sivun ulkoasu ja paikka sivustolla ([010](010-julkinen-sivusto-ja-kieli.md), ui.md). Tämä speksi kattaa vain sen, mitä kortissa näkyy (A10). Auton toivominen lomakkeella ([009](009-kyytitilaus.md)).
 - Huoltohistoria, kilometrit, kulut ja katsastuspäivät. Huomiot autosta kirjoitetaan muistiinpanoihin ([011](011-muistiinpanot.md)).
-- Auton kuva ja poistetun auton palautus.
+- Useampi kuva samasta autosta ja poistetun auton palautus.
 - Reitit ja statuskoodit (rajapinta.md) sekä lomakkeiden ulkoasu (ui.md).
 
 ## Kysymykset ja vastaukset
 
-Kaikkiin on vastattu 2026-12-18.
+A45–A47 on vastattu 2026-12-18.
 
 | # | Kysymys | Oletus | Vastaus |
 |---|---------|--------|---------|
 | A45 | Voiko poistetun auton rekisterinumerolla lisätä auton uudelleen (esim. auto poistettiin vahingossa)? | Kyllä. Tarkennetaan sääntöön C3. | Kyllä |
 | A46 | Voiko auton poistaa, kun sillä on vuoro kesken? C5 mainitsee vain tulevat vuorot. | Ei. Tarkennetaan sääntöön C5. | Ei |
 | A47 | Mitkä ovat autojen rekisterinumerot ja montako matkustajaa niihin mahtuu? | Seedissä on keksityt rekisterinumerot ja 4 paikkaa kummassakin, ja SuperAdmin korjaa ne sovelluksessa. | Oletus. Auton voi myös laittaa huoltoon, jolloin sitä ei voi lisätä vuoroille (V4, C4). Täydennys 2026-12-24: Mercedeksen rekisterinumero on LSK-149. |
+| A119 | Miten auton kuva toimii? Asiakas pyysi 2026-12-24, että autolle voi lisätä kuvan. | Yksi valinnainen kuva, jonka SuperAdmin lisää auton lomakkeella. Samat säännöt kuin palvelun kuvalla (C8), valinnainen kuvausteksti kahdella kielellä. Kuva näkyy kaluston kortissa ja autolistalla (C7), ja se poistetaan auton mukana. | Edetään oletuksella (2026-12-24) |
 
 ## Jäljitettävyys
 
@@ -131,5 +162,6 @@ Kaikkiin on vastattu 2026-12-18.
 | C3 | A3, A9, H6, H7, H12 |
 | C4 | A4, A5 |
 | C5 | A6, H8, H9, H10 |
-| C7 | A10 |
+| C7 | A10, A11 |
+| C8 | A11–A15, H13, H14, H15 |
 | O3 (ei vielä domain-sääntöä) | A7, H2 |

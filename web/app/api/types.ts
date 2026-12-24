@@ -63,6 +63,7 @@ export interface Vehicle {
   taxiNumber: string;
   seats: number;
   status: VehicleStatus;
+  image?: Image<LocalizedText> | null;
   notes: Note[];
 }
 export interface Shift {
@@ -158,6 +159,7 @@ export interface FleetCard {
   name: string;
   seats: number;
   taxiNumber: string;
+  image?: Image<LocalizedValue> | null;
 }
 export interface HomeContent {
   announcements: PublicAnnouncement[];

@@ -72,6 +72,12 @@ model Vehicle {
   taxiNumber         String        @map("taxi_number")
   seats              Int
   status             VehicleStatus
+  imageFileName      String?       @unique @map("image_file_name")
+  imageWidth         Int?          @map("image_width")
+  imageHeight        Int?          @map("image_height")
+  imageAltFi         String?       @map("image_alt_fi")
+  imageAltEn         String?       @map("image_alt_en")
+  nextImageNumber    Int           @default(1) @map("next_image_number")
   deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(3)
   shifts             Shift[]
   rideOrders         RideOrder[]

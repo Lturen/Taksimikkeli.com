@@ -42,6 +42,10 @@ export class InMemoryVehicleRepository implements VehicleRepository {
     return this.rows.size > 0;
   }
 
+  async isImageFileNameTaken(fileName: string): Promise<boolean> {
+    return this.all().some((v) => v.image?.fileName === fileName);
+  }
+
   async add(vehicle: Vehicle): Promise<Result<void>> {
     return this.store(vehicle);
   }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLoaderData, type ClientLoaderFunctionArgs } from "react-router";
 import type { Vehicle } from "../../api/types";
@@ -7,6 +8,7 @@ import {
   listVehicles,
   setVehicleStatus,
   updateVehicle,
+  type VehicleInput,
 } from "../../api/vehicles";
 import { adminLoader } from "../../auth/adminLoader";
 import { useIsSuperAdmin } from "../../auth/SessionContext";
@@ -16,6 +18,8 @@ import { DeleteButton } from "../../components/DeleteButton";
 import { Editor } from "../../components/Editor";
 import { TextField } from "../../components/fields";
 import { FieldRow, Form, type Values } from "../../components/Form";
+import { ImageFields, NO_IMAGE_CHANGE } from "../../components/ImageFields";
+import { LocalizedFields, localizedValue } from "../../components/LocalizedFields";
 import { ErrorMessage } from "../../components/Message";
 import { NoteList } from "../../components/NoteList";
 import { useSettings } from "../../components/SettingsContext";
@@ -81,6 +85,16 @@ function VehicleItem({ vehicle, onEdit }: { vehicle: Vehicle; onEdit?: (() => vo
   const inService = vehicle.status === "InService";
   return (
     <li className={styles.item}>
+      {vehicle.image && (
+        <img
+          className={styles.thumbnail}
+          src={vehicle.image.url}
+          width={vehicle.image.width}
+          height={vehicle.image.height}
+          alt={vehicle.image.alt?.fi ?? ""}
+          loading="lazy"
+        />
+      )}
       <h2>{vehicle.name}</h2>
       <p>
         {t("vehicles.info", {
@@ -127,15 +141,21 @@ interface FormProps {
 function VehicleForm({ vehicle, onSaved, onCancel }: FormProps) {
   const { t } = useTranslation();
   const settings = useSettings();
+  const [image, setImage] = useState(NO_IMAGE_CHANGE);
 
   async function submit(values: Values) {
-    const input = {
+    const imageAlt = localizedValue(values, "imageAlt");
+    const input: VehicleInput = {
       name: values.text("name"),
       registrationNumber: values.text("registrationNumber"),
       taxiNumber: values.text("taxiNumber"),
       seats: values.number("seats"),
+      ...(imageAlt.fi.trim() || imageAlt.en ? { imageAlt } : {}),
+      ...(image.remove ? { removeImage: true } : {}),
     };
-    await (vehicle ? updateVehicle(vehicle.id, input) : createVehicle(input));
+    await (vehicle
+      ? updateVehicle(vehicle.id, input, image.file)
+      : createVehicle(input, image.file));
     await onSaved();
   }
 
@@ -174,6 +194,21 @@ function VehicleForm({ vehicle, onSaved, onCancel }: FormProps) {
             required
           />
         </FieldRow>
+        <ImageFields
+          currentUrl={vehicle?.image?.url}
+          choice={image}
+          onChange={setImage}
+          altFields={(disabled) => (
+            <LocalizedFields
+              name="imageAlt"
+              value={vehicle?.image?.alt}
+              maxLength={settings.imageAltMaxLength}
+              disabled={disabled}
+              required={false}
+            />
+          )}
+        />
+        <p className="muted">{t("vehicles.imagePublic")}</p>
       </Form>
     </Editor>
   );

@@ -663,7 +663,7 @@ describe("spec 003 – vuorot ja blogi (vaativat speksit 005 ja 006)", () => {
   beforeEach(async () => {
     api = new ApiClient(t);
     mattiId = await idOf(MATTI);
-    const vehicle = await api.ok(MIKKO, "post", "/api/vehicles", {
+    const vehicle = await api.okForm(MIKKO, "post", "/api/vehicles", {
       name: "Mercedes-Benz E",
       registrationNumber: "ABC-123",
       taxiNumber: "12944",

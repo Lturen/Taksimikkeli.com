@@ -11,8 +11,18 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 3. SuperAdmin tarkistaa seedin palveluluonnokset ja asettaa ne näkyviin. Siihen asti etusivulla lukee "Palvelut päivitetään pian".
 4. Kokeillaan oikeaa SMTP-palvelinta ja Google Analyticsin tunnusta.
 5. Käyttöönotto: [README.md](README.md), Käyttöönotto tuotannossa.
+6. SuperAdmin lisää autoille kuvat. Rekisterikilpi rajataan pois. Asiakas päättää samalla, saako kilpi näkyä etusivun nykyisessä Mercedes-kuvassa.
 
 ---
+
+## 2026-12-24 — Speksi 004: auton kuva
+
+- Asiakas pyysi, että autolle voi lisätä kuvan. Uusi sääntö C8 ja muutos sääntöihin C7 ja B11. Speksiin 004 lisätty A11–A15 ja H13–H15.
+- Backend: auton lisäys ja muokkaus ovat nyt kuvallisia lomakkeita (rajapinta.md), ja kuvat tallennetaan kansioon `autot/`. Migraatio `auton_kuva`, ajettu testi- ja kehityskantaan.
+- Frontend: kuvan lisäys, vaihto ja poisto auton lomakkeella. Kuva näkyy autolistalla ja sivuston kaluston kortissa.
+- Edetty oletuksella: A119 (004).
+- Testien muutokset: autoja lisäävät API-testit lähettävät lomakkeen JSON:n sijaan. Korjattu ilmoitusten testin tyyppivirhe, jonka `npm run typecheck` löysi.
+- Etusivu kokeiltu Firefoxilla testikantaa vasten leveydellä 1280 ja 390 px. Hallinnan lomake on testattu vain automaattisilla testeillä.
 
 ## 2026-12-24 — Frontend: speksit 001–011
 

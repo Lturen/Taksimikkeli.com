@@ -32,7 +32,10 @@ const update = (announcementId: string, overrides: object = {}, actor = mikko) =
   new UpdateAnnouncement(f.deps).execute({
     currentUser: f.actor(actor),
     announcementId,
-    ...input("Uusi", { visibleFrom: at("12:00"), visibleUntil: null, ...overrides }),
+    ...input("Uusi"),
+    visibleFrom: at("12:00"),
+    visibleUntil: null,
+    ...overrides,
   });
 const remove = (announcementId: string, actor = mikko) =>
   new DeleteAnnouncement(f.deps).execute({ currentUser: f.actor(actor), announcementId });
