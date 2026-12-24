@@ -4,14 +4,14 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 010–011 ja frontendistä.** Aloita speksistä 010 (julkinen sivusto).
+**Testit ovat valmiina kaikille spekseille, koodi puuttuu speksistä 011 ja frontendistä.** Aloita speksistä 011 (muistiinpanot).
 
-Järjestys: 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
+Järjestys: 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
 
 1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
 2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
 3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
-4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec010`.
+4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec011`.
 
 Huomioitavaa:
 
@@ -20,9 +20,15 @@ Huomioitavaa:
 | 011 | 005 A10 ja A11 valmistuvat tässä. Muistiinpanon vuoroviite on `ON DELETE SET NULL` (M7). Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
 | `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
 
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 010–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksin 011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Speksi 010: julkinen sivusto (backend)
+
+- Application: `GetPublicSettings` (vain asetukset.md:n julkiset arvot) ja `GetSitemap`. Etusivun tiedot valmistuivat jo speksissä 008.
+- API: `GET /api/settings` ja `GET /api/site/sitemap`.
+- Speksin 010 backend-testit läpi. Navigaatio, kieli ja evästeruutu tehdään kansiossa `web/`.
 
 ## 2026-12-24 — Speksi 009: kyytitilaus
 

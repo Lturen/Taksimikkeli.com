@@ -32,6 +32,8 @@ import { GetRideOrderOptions } from "./application/rideOrders/GetRideOrderOption
 import { ListRideOrders } from "./application/rideOrders/ListRideOrders.js";
 import { RejectRideOrder } from "./application/rideOrders/RejectRideOrder.js";
 import { SubmitRideOrder } from "./application/rideOrders/SubmitRideOrder.js";
+import { GetPublicSettings } from "./application/site/GetPublicSettings.js";
+import { GetSitemap } from "./application/site/GetSitemap.js";
 import { ChangeOwnEmail } from "./application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "./application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "./application/users/CreateEmployee.js";
@@ -160,6 +162,8 @@ async function main(): Promise<void> {
         emailSender,
         logger,
       }),
+      getPublicSettings: new GetPublicSettings({ settings }),
+      getSitemap: new GetSitemap({ unitOfWork }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },

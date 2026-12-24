@@ -45,6 +45,8 @@ import type { GetRideOrderOptions } from "../application/rideOrders/GetRideOrder
 import type { ListRideOrders } from "../application/rideOrders/ListRideOrders.js";
 import type { RejectRideOrder } from "../application/rideOrders/RejectRideOrder.js";
 import type { SubmitRideOrder } from "../application/rideOrders/SubmitRideOrder.js";
+import type { GetPublicSettings } from "../application/site/GetPublicSettings.js";
+import type { GetSitemap } from "../application/site/GetSitemap.js";
 import type { Logger } from "../domain/ports/Logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRoutes } from "./routes/authRoutes.js";
@@ -53,7 +55,7 @@ import { imageRoutes } from "./routes/imageRoutes.js";
 import { rideOrderRoutes } from "./routes/rideOrderRoutes.js";
 import { serviceRoutes } from "./routes/serviceRoutes.js";
 import { announcementRoutes } from "./routes/announcementRoutes.js";
-import { siteRoutes } from "./routes/siteRoutes.js";
+import { settingsRoutes, siteRoutes } from "./routes/siteRoutes.js";
 import { calendarRoutes, shiftRoutes } from "./routes/shiftRoutes.js";
 import type { CookieOptions } from "./routes/sessionResponse.js";
 import { meRoutes, userRoutes } from "./routes/userRoutes.js";
@@ -106,6 +108,8 @@ export interface UseCases {
   listRideOrders: ListRideOrders;
   rejectRideOrder: RejectRideOrder;
   submitRideOrder: SubmitRideOrder;
+  getPublicSettings: GetPublicSettings;
+  getSitemap: GetSitemap;
 }
 
 /** Sovelluksen kokoamisen riippuvuudet. `main.ts` ja testit antavat ne. */
@@ -142,6 +146,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/services", serviceRoutes({ ...useCases, imageMaxBytes, timeZone }));
   app.use("/api/announcements", announcementRoutes({ ...useCases, timeZone }));
   app.use("/api/ride-orders", rideOrderRoutes({ ...useCases, timeZone }));
+  app.use("/api/settings", settingsRoutes(useCases));
   app.use("/api/site", siteRoutes({ ...useCases, timeZone }));
   app.use("/kuvat", imageRoutes(deps.uploadsDir));
 

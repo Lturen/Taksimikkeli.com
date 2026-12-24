@@ -1,9 +1,7 @@
 import { z } from "zod";
 import type { AnnouncementView } from "../../application/announcements/AnnouncementView.js";
-import type { FrontPageView } from "../../application/site/GetFrontPage.js";
 import { formatDateTime, instantSchema } from "./dateTime.js";
 import { localizedTextSchema, toLocalizedText } from "./localizedContracts.js";
-import { toPublicServiceResponse } from "./serviceContracts.js";
 
 const visibleUntil = instantSchema.nullish().transform((value) => value ?? null);
 
@@ -33,9 +31,4 @@ export function toAnnouncementResponse(view: AnnouncementView, timeZone: string)
     createdAt: formatDateTime(view.createdAt, timeZone),
     editedAt: view.editedAt && formatDateTime(view.editedAt, timeZone),
   };
-}
-
-/** GET /api/site/home */
-export function toFrontPageResponse(page: FrontPageView, timeZone: string) {
-  return { ...page, services: page.services.map((s) => toPublicServiceResponse(s, timeZone)) };
 }

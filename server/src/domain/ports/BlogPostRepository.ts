@@ -8,6 +8,7 @@ export interface BlogPostRepository {
   /** Hakee postauksen muutettavaksi ja varaa rivin transaktion loppuun asti. */
   findByIdForUpdate(id: string): Promise<BlogPost | null>;
   findBySlug(slug: string): Promise<BlogPost | null>;
+  listAll(): Promise<BlogPost[]>;
   /** Yksi sivu ja kaikkien postausten määrä (006 O2). Ensimmäinen sivu on 1. */
   listPage(page: { page: number; pageSize: number }): Promise<{ items: BlogPost[]; total: number }>;
   /**

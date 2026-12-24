@@ -40,6 +40,8 @@ import { ListRideOrders } from "../../src/application/rideOrders/ListRideOrders.
 import { PurgeOldRideOrders } from "../../src/application/rideOrders/PurgeOldRideOrders.js";
 import { RejectRideOrder } from "../../src/application/rideOrders/RejectRideOrder.js";
 import { SubmitRideOrder } from "../../src/application/rideOrders/SubmitRideOrder.js";
+import { GetPublicSettings } from "../../src/application/site/GetPublicSettings.js";
+import { GetSitemap } from "../../src/application/site/GetSitemap.js";
 import { ChangeOwnEmail } from "../../src/application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "../../src/application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "../../src/application/users/CreateEmployee.js";
@@ -264,6 +266,8 @@ export function createTestApp(
         emailSender: emails,
         logger,
       }),
+      getPublicSettings: new GetPublicSettings({ settings }),
+      getSitemap: new GetSitemap({ unitOfWork }),
     },
     logger,
     cookie: { secure: false },

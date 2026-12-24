@@ -4,7 +4,7 @@ Mikkeliläisen taksiyrityksen VO-LA Verner Oy:n verkkosivusto ja sovellus. Julki
 
 ## Tila
 
-**Rakenteilla.** Backendissä ovat valmiina kirjautuminen, tokenit, käyttäjien hallinta, autot, vuorokalenteri, blogi, palvelut, ilmoitukset ja kyytitilaukset (speksit 001–009). Muista spekseistä ja frontendistä on testit, mutta ei vielä koodia, joten `npm test` on punainen molemmissa kansioissa ja `web/` ei vielä käynnisty. Työn kulku: [LOKI.md](LOKI.md).
+**Rakenteilla.** Backendissä ovat valmiina kirjautuminen, tokenit, käyttäjien hallinta, autot, vuorokalenteri, blogi, palvelut, ilmoitukset, kyytitilaukset ja julkisen sivuston tiedot (speksit 001–010). Muista spekseistä ja frontendistä on testit, mutta ei vielä koodia, joten `npm test` on punainen molemmissa kansioissa ja `web/` ei vielä käynnisty. Työn kulku: [LOKI.md](LOKI.md).
 
 ## Tekniikka
 

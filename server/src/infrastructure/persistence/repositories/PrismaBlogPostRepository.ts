@@ -5,6 +5,8 @@ import { ok, type Result } from "../../../domain/shared/Result.js";
 import type { BlogPost as BlogPostRow, Prisma } from "../generated/client.js";
 import { fromImageColumns, isUuid, toImageColumns } from "./postgres.js";
 
+const NEWEST_FIRST = { orderBy: [{ publishedAt: "desc" as const }, { id: "desc" as const }] };
+
 /** Blogipostaukset PostgreSQL:ssä. */
 export class PrismaBlogPostRepository implements BlogPostRepository {
   constructor(private readonly db: Prisma.TransactionClient) {}
@@ -25,9 +27,13 @@ export class PrismaBlogPostRepository implements BlogPostRepository {
     return row ? toBlogPost(row) : null;
   }
 
+  async listAll(): Promise<BlogPost[]> {
+    return (await this.db.blogPost.findMany(NEWEST_FIRST)).map(toBlogPost);
+  }
+
   async listPage({ page, pageSize }: { page: number; pageSize: number }) {
     const rows = await this.db.blogPost.findMany({
-      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+      ...NEWEST_FIRST,
       skip: (page - 1) * pageSize,
       take: pageSize,
     });
