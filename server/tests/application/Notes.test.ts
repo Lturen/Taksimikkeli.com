@@ -143,7 +143,9 @@ describe("ListVehicles", () => {
   it("sisältää autoon liitetyt muistiinpanot", async () => {
     await createId({ vehicleId: f.caddy }); // spec 011 A2, A94
 
-    const vehicles = valueOf(await new ListVehicles(f.deps).execute());
+    const vehicles = valueOf(
+      await new ListVehicles(f.deps).execute({ currentUser: f.actor(f.matti) }),
+    );
 
     expect(vehicles.map((v) => [v.name, v.notes.length])).toEqual([
       ["Caddy", 1],

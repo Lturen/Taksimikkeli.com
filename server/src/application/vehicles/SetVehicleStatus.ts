@@ -26,13 +26,14 @@ export class SetVehicleStatus {
     const allowed = requireSuperAdmin(command.currentUser);
     if (!allowed.ok) return allowed;
 
-    return this.deps.unitOfWork.run(async ({ vehicles }) => {
+    return this.deps.unitOfWork.run(async (repos) => {
+      const { vehicles } = repos;
       const found = await findVehicleForUpdate(vehicles, command.vehicleId);
       if (!found.ok) return found;
 
       found.value.changeStatus(command.status);
       const saved = await vehicles.save(found.value);
-      return saved.ok ? ok(toVehicleView(found.value)) : saved;
+      return saved.ok ? ok(await toVehicleView(repos, found.value, command.currentUser)) : saved;
     });
   }
 }

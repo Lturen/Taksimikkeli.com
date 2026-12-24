@@ -1,6 +1,7 @@
 import type { Repositories } from "../../domain/ports/UnitOfWork.js";
 import type { Shift } from "../../domain/shifts/Shift.js";
 import type { VehicleStatus } from "../../domain/vehicles/VehicleStatus.js";
+import { groupNoteViews, type NoteView } from "../notes/NoteView.js";
 import type { CurrentUser } from "../shared/CurrentUser.js";
 
 /** Vuoro kalenterissa: nimet, varoitus huollosta ja kutsujan oikeudet valmiiksi laskettuina. */
@@ -18,6 +19,8 @@ export interface ShiftView {
   endsAt: Date;
   info: string | null;
   createdByName: string;
+  /** Vuoroon liitetyt muistiinpanot, uusin ensin (011 O4). */
+  notes: NoteView[];
   /** Tuleva vuoro, jonka auto on Huollossa (C4). */
   vehicleInService: boolean;
   canEdit: boolean;
@@ -36,6 +39,12 @@ export async function toShiftViews(
     await repos.users.listByIds(unique(shifts.flatMap((s) => [s.driverId, s.createdById]))),
   );
   const vehicles = byId(await repos.vehicles.listByIds(unique(shifts.map((s) => s.vehicleId))));
+  const notes = await groupNoteViews(
+    repos,
+    await repos.notes.listForShifts(shifts.map((s) => s.id)),
+    currentUser,
+    (note) => note.shiftId,
+  );
   const isSuperAdmin = currentUser.role === "SuperAdmin";
 
   return shifts.map((shift) => {
@@ -57,6 +66,7 @@ export async function toShiftViews(
       endsAt: shift.range.endsAt,
       info: shift.info,
       createdByName: users(shift.createdById).name,
+      notes: notes.get(shift.id) ?? [],
       vehicleInService: phase === "Upcoming" && vehicle.status === "InService",
       canEdit: editable,
       canEditEndOnly: isSuperAdmin && phase === "Ongoing",

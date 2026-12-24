@@ -28,7 +28,8 @@ export class CreateVehicle {
     const allowed = requireSuperAdmin(command.currentUser);
     if (!allowed.ok) return allowed;
 
-    return unitOfWork.run(async ({ vehicles }) => {
+    return unitOfWork.run(async (repos) => {
+      const { vehicles } = repos;
       const vehicle = Vehicle.create(
         {
           id: vehicles.nextId(),
@@ -44,7 +45,7 @@ export class CreateVehicle {
       const free = await checkNumbersFree(vehicles, vehicle.value);
       if (!free.ok) return free;
       const added = await vehicles.add(vehicle.value); // H7: rinnakkainen lisäys
-      return added.ok ? ok(toVehicleView(vehicle.value)) : added;
+      return added.ok ? ok(await toVehicleView(repos, vehicle.value, command.currentUser)) : added;
     });
   }
 }

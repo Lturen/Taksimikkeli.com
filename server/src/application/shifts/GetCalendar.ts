@@ -5,6 +5,7 @@ import type { Clock } from "../../domain/shared/Clock.js";
 import { fail, ok, type Result } from "../../domain/shared/Result.js";
 import { ruleViolation } from "../../domain/shared/RuleViolation.js";
 import { TimeRange } from "../../domain/shared/TimeRange.js";
+import { groupNoteViews, type NoteView } from "../notes/NoteView.js";
 import type { CurrentUser } from "../shared/CurrentUser.js";
 import { toShiftViews, type ShiftView } from "./ShiftView.js";
 
@@ -23,11 +24,12 @@ export interface GetCalendarDeps {
   localTime: LocalTime;
 }
 
-/** Kalenterin vuorot alkamisajan mukaan. Muistiinpanot lisätään speksissä 011. */
+/** Vuorot alkamisajan mukaan sekä päiviin liitetyt muistiinpanot päivän mukaan (011 O4). */
 export interface CalendarView {
   from: string;
   to: string;
   shifts: ShiftView[];
+  dayNotes: { date: string; notes: NoteView[] }[];
 }
 
 /** Use case: kaikki kirjautuneet näkevät kaikkien vuorot (V6). Päivät ovat Suomen ajassa (005 O1). */
@@ -54,7 +56,18 @@ export class GetCalendar {
 
     return unitOfWork.run(async (repos) => {
       const shifts = await repos.shifts.listOverlapping(range.value);
-      return ok({ from, to, shifts: await toShiftViews(repos, shifts, currentUser, now) });
+      const notes = await groupNoteViews(
+        repos,
+        await repos.notes.listForDates(from, to),
+        currentUser,
+        (note) => note.date,
+      );
+      return ok({
+        from,
+        to,
+        shifts: await toShiftViews(repos, shifts, currentUser, now),
+        dayNotes: [...notes.keys()].sort().map((date) => ({ date, notes: notes.get(date) ?? [] })),
+      });
     });
   }
 }

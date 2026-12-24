@@ -285,7 +285,7 @@ Pituus- ja määrärajat, joita frontend käyttää lomakkeissa ja ohjeteksteiss
 ### Muistiinpanot (011)
 
 **Muistiinpanot — `GET /api/notes?page=&vehicleId=&from=&to=`**
-- **Vastaus (200):** sivutettu Note, uusin ensin (011 O9). `vehicleId` rajaa autoon. `from` ja `to` (päiviä) rajaavat muistiinpanot, joiden luontipäivä tai liitetty päivä on välillä.
+- **Vastaus (200):** sivutettu Note, uusin ensin (011 O9). `vehicleId` rajaa autoon. `from` ja `to` (päiviä) rajaavat muistiinpanot, joiden luontipäivä tai liitetty päivä on välillä. Päivät annetaan yhdessä: vain toinen → 400 `INVALID_REQUEST` (A117).
 
 **Kirjoita muistiinpano — `POST /api/notes`**
 - **Pyyntö:** `{ "content": string, "vehicleId"?: string, "shiftId"?: string, "date"?: string }`. Liitokset ovat toisistaan riippumattomia (011 O10).
@@ -519,3 +519,4 @@ Numerointi jatkuu (edellinen A91). Kirjoita vastaus Vastaus-sarakkeeseen; tyhjä
 | A93 | Speksi 009 O11 sanoo, että yli kuukauden vanhat kyytitilaukset poistetaan kerran **tunnissa**, mutta arkkitehtuurin oletus A81 sanoi kerran **vuorokaudessa**. Kumpi? | Kerran tunnissa, kuten speksi. Korjataan arkkitehtuuri.md (kielto 12 ja Valmis). Cron-ajo on kevyt, ja tilaus on järjestelmässä enintään tunnin yli kuukauden. | Kerran vuorokaudessa parempi (asiakas 2026-12-23). Speksin 009 O11 korjattu. |
 | A94 | Palautetaanko autolistalla (`GET /api/vehicles`) autoon liitetyt muistiinpanot suoraan, vai haetaanko ne erikseen? | Suoraan autolistan mukana (`notes`). Autoja on vähän, joten yksi pyyntö riittää (011 O4). | Oletus |
 | A115 | Miten rajapinta toimii tapauksissa, joita dokumentti ei kerro? | Suomenkielisen tekstin puuttuva `fi`-avain → 422 `FINNISH_TEXT_REQUIRED`; muu puuttuva kenttä → 400 ja tyhjä teksti → 422. `lang` on pakollinen `/api/site`-reiteillä. Tuntematon blogin kieli → 400. Henkilömäärä 2,5 → 422 `PASSENGERS_OUT_OF_RANGE`. Muistiinpanon vanha liitos poistettuun autoon säilyy, kun muistiinpanoa muokataan. Sähköposti lähtee jokaiselle SuperAdminille erikseen. | Edetään oletuksella (2026-12-24) |
+| A117 | Mitä muistiinpanojen haku tekee, jos annetaan vain `from` tai vain `to`? | Pyyntö hylätään (400 `INVALID_REQUEST`). Frontend lähettää aina molemmat. | Edetään oletuksella (2026-12-24) |

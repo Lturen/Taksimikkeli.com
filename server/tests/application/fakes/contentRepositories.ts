@@ -3,7 +3,7 @@ import type { BlogPost } from "../../../src/domain/blog/BlogPost.js";
 import type { Note } from "../../../src/domain/notes/Note.js";
 import type { AnnouncementRepository } from "../../../src/domain/ports/AnnouncementRepository.js";
 import type { BlogPostRepository } from "../../../src/domain/ports/BlogPostRepository.js";
-import type { NoteRepository } from "../../../src/domain/ports/NoteRepository.js";
+import type { NoteFilter, NoteRepository } from "../../../src/domain/ports/NoteRepository.js";
 import type { RideOrderRepository } from "../../../src/domain/ports/RideOrderRepository.js";
 import type { ServiceOfferingRepository } from "../../../src/domain/ports/ServiceOfferingRepository.js";
 import type { ShiftRepository } from "../../../src/domain/ports/ShiftRepository.js";
@@ -15,10 +15,7 @@ import type { TimeRange } from "../../../src/domain/shared/TimeRange.js";
 import type { Shift } from "../../../src/domain/shifts/Shift.js";
 
 /**
- * Speksien 005–011 repositoriot muistissa. Metodit ovat ehdotus porttien sisällöksi: portti kirjoitetaan
- * speksin mukana, ja tarpeeton metodi poistetaan molemmista.
- *
- * Entiteetit importataan vain tyyppeinä, jotta speksien 001–004 testit toimivat ennen kuin niitä on.
+ * Speksien 005–011 repositoriot muistissa. Toteuttavat samat portit kuin Prisma-repositoriot.
  */
 
 interface Entity {
@@ -99,6 +96,10 @@ export class InMemoryShiftRepository extends Store<Shift> implements ShiftReposi
     return this.sorted().filter((s) => s.range.overlaps(range));
   }
 
+  async listByIds(ids: readonly string[]): Promise<Shift[]> {
+    return this.sorted().filter((s) => ids.includes(s.id));
+  }
+
   /** Vuorot, jotka ovat nyt kesken (005 A15). */
   async listOngoing(now: Date): Promise<Shift[]> {
     return this.sorted().filter((s) => s.range.startsAt <= now && now < s.range.endsAt);
@@ -119,13 +120,6 @@ export class InMemoryShiftRepository extends Store<Shift> implements ShiftReposi
   private sorted(): Shift[] {
     return this.all().sort((a, b) => byTime(a.range.startsAt, b.range.startsAt));
   }
-}
-
-/** Muistiinpanojen rajaus (011 O9). Päivät on muutettu hetkiksi portilla `LocalTime`. */
-export interface NoteFilter {
-  vehicleId?: string;
-  /** Luontihetki välillä `[createdFrom, createdBefore)` tai liitetty päivä välillä `[from, to]`. */
-  period?: { createdFrom: Date; createdBefore: Date; from: string; to: string };
 }
 
 /** Muistiinpanot muistissa. Listat uusin ensin. */

@@ -44,7 +44,9 @@ describe("ListVehicles ja GetFleet", () => {
   });
 
   it("hallinnan lista on nimen mukaan ilman poistettuja", async () => {
-    const result = await new ListVehicles({ unitOfWork: f.uow }).execute(); // spec 004 A7, O4
+    const result = await new ListVehicles({ unitOfWork: f.uow }).execute({
+      currentUser: f.actor(mikko),
+    }); // spec 004 A7, O4
 
     expect(result.ok && result.value.map((v) => [v.name, v.status])).toEqual([
       ["Caddy", "InService"],

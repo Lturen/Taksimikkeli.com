@@ -31,9 +31,9 @@ export function vehicleRoutes(deps: {
   router.use(authenticate(deps.getCurrentUser));
 
   router.get("/", async (_req, res) => {
-    const result = await deps.listVehicles.execute();
+    const result = await deps.listVehicles.execute({ currentUser: currentUserOf(res) });
     if (!result.ok) return sendViolation(res, result.error);
-    return res.status(200).json(result.value.map(toVehicleResponse));
+    return res.status(200).json(result.value.map((v) => toVehicleResponse(v, deps.timeZone)));
   });
 
   router.get("/on-duty", async (_req, res) => {
@@ -51,7 +51,7 @@ export function vehicleRoutes(deps: {
       ...parsed.data,
     });
     if (!result.ok) return sendViolation(res, result.error);
-    return res.status(201).json(toVehicleResponse(result.value));
+    return res.status(201).json(toVehicleResponse(result.value, deps.timeZone));
   });
 
   router.put("/:id", async (req, res) => {
@@ -64,7 +64,7 @@ export function vehicleRoutes(deps: {
       ...parsed.data,
     });
     if (!result.ok) return sendViolation(res, result.error);
-    return res.status(200).json(toVehicleResponse(result.value));
+    return res.status(200).json(toVehicleResponse(result.value, deps.timeZone));
   });
 
   router.put("/:id/status", async (req, res) => {
@@ -77,7 +77,7 @@ export function vehicleRoutes(deps: {
       status: parsed.data.status,
     });
     if (!result.ok) return sendViolation(res, result.error);
-    return res.status(200).json(toVehicleResponse(result.value));
+    return res.status(200).json(toVehicleResponse(result.value, deps.timeZone));
   });
 
   router.delete("/:id", async (req, res) => {

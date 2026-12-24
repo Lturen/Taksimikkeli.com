@@ -8,6 +8,8 @@ export interface ShiftRepository {
   nextId(): string;
   /** Hakee vuoron muutettavaksi ja varaa rivin transaktion loppuun asti. */
   findByIdForUpdate(id: string): Promise<Shift | null>;
+  /** Vuorot tunnisteilla, esim. muistiinpanojen liitokset (011). */
+  listByIds(ids: readonly string[]): Promise<Shift[]>;
   /** Auton vuorot, jotka leikkaavat aikaväliä (V2, V8). `exceptId` on muokattava vuoro itse. */
   findOverlappingForVehicle(
     vehicleId: string,

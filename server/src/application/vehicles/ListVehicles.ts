@@ -1,7 +1,8 @@
 import type { UnitOfWork } from "../../domain/ports/UnitOfWork.js";
 import { ok, type Result } from "../../domain/shared/Result.js";
 import { byName } from "../shared/byName.js";
-import { toVehicleView, type VehicleView } from "./VehicleView.js";
+import type { CurrentUser } from "../shared/CurrentUser.js";
+import { toVehicleViews, type VehicleView } from "./VehicleView.js";
 
 /** Riippuvuudet konstruktorissa. */
 export interface ListVehiclesDeps {
@@ -12,8 +13,10 @@ export interface ListVehiclesDeps {
 export class ListVehicles {
   constructor(private readonly deps: ListVehiclesDeps) {}
 
-  async execute(): Promise<Result<VehicleView[]>> {
-    const vehicles = await this.deps.unitOfWork.run((repos) => repos.vehicles.listActive());
-    return ok(vehicles.sort(byName).map(toVehicleView));
+  async execute(command: { currentUser: CurrentUser }): Promise<Result<VehicleView[]>> {
+    return this.deps.unitOfWork.run(async (repos) => {
+      const vehicles = (await repos.vehicles.listActive()).sort(byName);
+      return ok(await toVehicleViews(repos, vehicles, command.currentUser));
+    });
   }
 }

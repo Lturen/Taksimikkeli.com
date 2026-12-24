@@ -42,6 +42,10 @@ import { RejectRideOrder } from "../../src/application/rideOrders/RejectRideOrde
 import { SubmitRideOrder } from "../../src/application/rideOrders/SubmitRideOrder.js";
 import { GetPublicSettings } from "../../src/application/site/GetPublicSettings.js";
 import { GetSitemap } from "../../src/application/site/GetSitemap.js";
+import { CreateNote } from "../../src/application/notes/CreateNote.js";
+import { DeleteNote } from "../../src/application/notes/DeleteNote.js";
+import { ListNotes } from "../../src/application/notes/ListNotes.js";
+import { UpdateNote } from "../../src/application/notes/UpdateNote.js";
 import { ChangeOwnEmail } from "../../src/application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "../../src/application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "../../src/application/users/CreateEmployee.js";
@@ -184,11 +188,6 @@ export function createTestApp(
     logger,
   );
 
-  /*
-   * Speksien 010–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
-   * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `imageStore`.
-   * Siihen asti reitit puuttuvat, ja niiden testit ovat punaisia statuksella 404.
-   */
   const app = createApp({
     useCases: {
       login,
@@ -268,6 +267,10 @@ export function createTestApp(
       }),
       getPublicSettings: new GetPublicSettings({ settings }),
       getSitemap: new GetSitemap({ unitOfWork }),
+      createNote: new CreateNote({ unitOfWork, clock, settings }),
+      deleteNote: new DeleteNote({ unitOfWork }),
+      listNotes: new ListNotes({ unitOfWork, settings, localTime }),
+      updateNote: new UpdateNote({ unitOfWork, clock, settings }),
     },
     logger,
     cookie: { secure: false },

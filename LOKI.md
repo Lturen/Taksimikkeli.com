@@ -4,25 +4,21 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Testit ovat valmiina kaikille spekseille, koodi puuttuu speksistä 011 ja frontendistä.** Aloita speksistä 011 (muistiinpanot).
+**Backend on valmis (speksit 001–011). Frontendille on testit, mutta ei koodia.** Aloita kansiosta `web/`: tiedostot `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116.
 
-Järjestys: 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
-
-1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
-2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
-3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
-4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec011`.
-
-Huomioitavaa:
-
-| Speksi | Mitä lisäksi |
-|---|---|
-| 011 | 005 A10 ja A11 valmistuvat tässä. Muistiinpanon vuoroviite on `ON DELETE SET NULL` (M7). Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
-| `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
-
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksin 011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Speksi 011: muistiinpanot
+
+- Domain: `Note` ja portti `NoteRepository`.
+- Application: `CreateNote`, `UpdateNote`, `DeleteNote` ja `ListNotes`. Muistiinpanot näkyvät nyt myös kalenterissa (005) ja autolistalla (004). Vuoron poisto irrottaa muistiinpanon (M7).
+- Tietokanta: migraatio `muistiinpanot`.
+- API: `/api/notes`.
+- Muutettu: `ListVehicles` tarvitsee kutsujan, koska muistiinpanossa on tieto, saako kutsuja muokata sitä. Kahta testiä muutettiin tämän takia.
+- Edetty oletuksella: A117 (rajapinta.md).
+- Kaikki backendin testit läpi. Backend on valmis.
 
 ## 2026-12-24 — Speksi 010: julkinen sivusto (backend)
 

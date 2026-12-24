@@ -47,11 +47,16 @@ import type { RejectRideOrder } from "../application/rideOrders/RejectRideOrder.
 import type { SubmitRideOrder } from "../application/rideOrders/SubmitRideOrder.js";
 import type { GetPublicSettings } from "../application/site/GetPublicSettings.js";
 import type { GetSitemap } from "../application/site/GetSitemap.js";
+import type { CreateNote } from "../application/notes/CreateNote.js";
+import type { DeleteNote } from "../application/notes/DeleteNote.js";
+import type { ListNotes } from "../application/notes/ListNotes.js";
+import type { UpdateNote } from "../application/notes/UpdateNote.js";
 import type { Logger } from "../domain/ports/Logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRoutes } from "./routes/authRoutes.js";
 import { blogRoutes } from "./routes/blogRoutes.js";
 import { imageRoutes } from "./routes/imageRoutes.js";
+import { noteRoutes } from "./routes/noteRoutes.js";
 import { rideOrderRoutes } from "./routes/rideOrderRoutes.js";
 import { serviceRoutes } from "./routes/serviceRoutes.js";
 import { announcementRoutes } from "./routes/announcementRoutes.js";
@@ -61,7 +66,7 @@ import type { CookieOptions } from "./routes/sessionResponse.js";
 import { meRoutes, userRoutes } from "./routes/userRoutes.js";
 import { vehicleRoutes } from "./routes/vehicleRoutes.js";
 
-/** Use caset, joita reitit kutsuvat. Täydentyy speksi kerrallaan. */
+/** Use caset, joita reitit kutsuvat. */
 export interface UseCases {
   login: Login;
   refreshSession: RefreshSession;
@@ -110,6 +115,10 @@ export interface UseCases {
   submitRideOrder: SubmitRideOrder;
   getPublicSettings: GetPublicSettings;
   getSitemap: GetSitemap;
+  createNote: CreateNote;
+  deleteNote: DeleteNote;
+  listNotes: ListNotes;
+  updateNote: UpdateNote;
 }
 
 /** Sovelluksen kokoamisen riippuvuudet. `main.ts` ja testit antavat ne. */
@@ -145,6 +154,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/blog-posts", blogRoutes({ ...useCases, imageMaxBytes, timeZone }));
   app.use("/api/services", serviceRoutes({ ...useCases, imageMaxBytes, timeZone }));
   app.use("/api/announcements", announcementRoutes({ ...useCases, timeZone }));
+  app.use("/api/notes", noteRoutes({ ...useCases, timeZone }));
   app.use("/api/ride-orders", rideOrderRoutes({ ...useCases, timeZone }));
   app.use("/api/settings", settingsRoutes(useCases));
   app.use("/api/site", siteRoutes({ ...useCases, timeZone }));

@@ -4,6 +4,7 @@ import { PrismaBlogPostRepository } from "./repositories/PrismaBlogPostRepositor
 import { PrismaServiceOfferingRepository } from "./repositories/PrismaServiceOfferingRepository.js";
 import { PrismaAnnouncementRepository } from "./repositories/PrismaAnnouncementRepository.js";
 import { PrismaRideOrderRepository } from "./repositories/PrismaRideOrderRepository.js";
+import { PrismaNoteRepository } from "./repositories/PrismaNoteRepository.js";
 import { PrismaLoginAttemptRepository } from "./repositories/PrismaLoginAttemptRepository.js";
 import { PrismaRefreshTokenRepository } from "./repositories/PrismaRefreshTokenRepository.js";
 import { PrismaShiftRepository } from "./repositories/PrismaShiftRepository.js";
@@ -26,6 +27,7 @@ export class PrismaUnitOfWork implements UnitOfWork {
           refreshTokens: new PrismaRefreshTokenRepository(tx),
           vehicles: new PrismaVehicleRepository(tx),
           shifts: new PrismaShiftRepository(tx),
+          notes: new PrismaNoteRepository(tx),
           rideOrders: new PrismaRideOrderRepository(tx),
           announcements: new PrismaAnnouncementRepository(tx),
           services: new PrismaServiceOfferingRepository(tx),

@@ -34,6 +34,10 @@ import { RejectRideOrder } from "./application/rideOrders/RejectRideOrder.js";
 import { SubmitRideOrder } from "./application/rideOrders/SubmitRideOrder.js";
 import { GetPublicSettings } from "./application/site/GetPublicSettings.js";
 import { GetSitemap } from "./application/site/GetSitemap.js";
+import { CreateNote } from "./application/notes/CreateNote.js";
+import { DeleteNote } from "./application/notes/DeleteNote.js";
+import { ListNotes } from "./application/notes/ListNotes.js";
+import { UpdateNote } from "./application/notes/UpdateNote.js";
 import { ChangeOwnEmail } from "./application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "./application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "./application/users/CreateEmployee.js";
@@ -164,6 +168,10 @@ async function main(): Promise<void> {
       }),
       getPublicSettings: new GetPublicSettings({ settings }),
       getSitemap: new GetSitemap({ unitOfWork }),
+      createNote: new CreateNote({ unitOfWork, clock, settings }),
+      deleteNote: new DeleteNote({ unitOfWork }),
+      listNotes: new ListNotes({ unitOfWork, settings, localTime }),
+      updateNote: new UpdateNote({ unitOfWork, clock, settings }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },

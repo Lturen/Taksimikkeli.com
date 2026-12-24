@@ -17,7 +17,7 @@ export interface DeleteShiftDeps {
   clock: Clock;
 }
 
-/** Use case: SuperAdmin poistaa tulevan vuoron (V5, V9). */
+/** Use case: SuperAdmin poistaa tulevan vuoron (V5, V9). Muistiinpanot säilyvät ilman vuoroa (M7). */
 export class DeleteShift {
   constructor(private readonly deps: DeleteShiftDeps) {}
 
@@ -27,11 +27,12 @@ export class DeleteShift {
     const allowed = requireSuperAdmin(command.currentUser);
     if (!allowed.ok) return allowed;
 
-    return unitOfWork.run(async ({ shifts }) => {
+    return unitOfWork.run(async ({ shifts, notes }) => {
       const shift = await shifts.findByIdForUpdate(command.shiftId);
       if (shift === null) return shiftNotFound();
       const deletable = shift.ensureDeletable(now);
       if (!deletable.ok) return deletable;
+      await notes.detachShift(shift.id);
       await shifts.delete(shift.id);
       return ok(undefined);
     });

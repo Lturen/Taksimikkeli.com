@@ -30,7 +30,8 @@ export class UpdateVehicle {
     const allowed = requireSuperAdmin(command.currentUser);
     if (!allowed.ok) return allowed;
 
-    return unitOfWork.run(async ({ vehicles }) => {
+    return unitOfWork.run(async (repos) => {
+      const { vehicles } = repos;
       const found = await findVehicleForUpdate(vehicles, command.vehicleId);
       if (!found.ok) return found;
       const vehicle = found.value;
@@ -41,7 +42,7 @@ export class UpdateVehicle {
       if (!free.ok) return free;
 
       const saved = await vehicles.save(vehicle);
-      return saved.ok ? ok(toVehicleView(vehicle)) : saved;
+      return saved.ok ? ok(await toVehicleView(repos, vehicle, command.currentUser)) : saved;
     });
   }
 }

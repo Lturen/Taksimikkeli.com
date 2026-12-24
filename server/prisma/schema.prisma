@@ -29,6 +29,7 @@ model User {
   blogPosts     BlogPost[]
   announcements Announcement[]
   decidedOrders RideOrder[]
+  notes         Note[]
 
   @@map("users")
 }
@@ -74,6 +75,7 @@ model Vehicle {
   deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(3)
   shifts             Shift[]
   rideOrders         RideOrder[]
+  notes              Note[]
 
   @@map("vehicles")
 }
@@ -91,6 +93,7 @@ model Shift {
   driver      User     @relation("ShiftDriver", fields: [driverId], references: [id])
   vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
   createdBy   User     @relation("ShiftCreator", fields: [createdById], references: [id])
+  notes       Note[]
 
   @@index([startsAt])
   @@map("shifts")
@@ -198,4 +201,25 @@ model RideOrder {
   @@index([ipAddress, createdAt])
   @@index([createdAt])
   @@map("ride_orders")
+}
+
+/// Muistiinpano. Vuoron poisto irrottaa liitoksen, autoa ei poisteta riviltä (M7).
+model Note {
+  id        String    @id @db.Uuid
+  authorId  String    @map("author_id") @db.Uuid
+  content   String
+  vehicleId String?   @map("vehicle_id") @db.Uuid
+  shiftId   String?   @map("shift_id") @db.Uuid
+  date      DateTime? @db.Date
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+  editedAt  DateTime? @map("edited_at") @db.Timestamptz(3)
+  author    User      @relation(fields: [authorId], references: [id])
+  vehicle   Vehicle?  @relation(fields: [vehicleId], references: [id])
+  shift     Shift?    @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([vehicleId])
+  @@index([shiftId])
+  @@index([date])
+  @@map("notes")
 }

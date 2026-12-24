@@ -39,6 +39,10 @@ export class PrismaShiftRepository implements ShiftRepository {
     return this.list(overlapping(range));
   }
 
+  async listByIds(ids: readonly string[]): Promise<Shift[]> {
+    return this.list({ id: { in: [...ids] } });
+  }
+
   async listOngoing(now: Date): Promise<Shift[]> {
     return this.list({ startsAt: { lte: now }, endsAt: { gt: now } });
   }
