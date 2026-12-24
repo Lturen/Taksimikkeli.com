@@ -242,6 +242,14 @@ describe("kyytitilauslomake", () => {
     }
   });
 
+  it("lomaketta ei voi lähettää ennen kuin JavaScript on valmis", async () => {
+    const form = (await app.get("/tilaa-kyyti")).document.querySelector("form");
+
+    // Muuten selain lähettäisi henkilötiedot osoitteessa frontendin palvelimelle (kielto 5).
+    expect(form?.querySelector("button[type=submit]")?.hasAttribute("disabled")).toBe(true);
+    expect(form?.method).toBe("post");
+  });
+
   it("ilman autoja lomakkeen tilalla on soittokehotus", async () => {
     api.on("GET /api/ride-orders/options", {
       body: { canOrder: false, maxPassengers: 0, vehicles: [] },

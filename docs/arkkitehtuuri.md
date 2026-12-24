@@ -317,23 +317,25 @@ web/
     root.tsx      (HTML-runko, kieli, evästeruutu)
     routes.ts     (reittilista, ui.md:n sivut)
     routes/
-      public/     home.tsx  service.tsx  blog.tsx  blog-post.tsx  ride-order.tsx  privacy.tsx  not-found.tsx
+      public/     layout.tsx  home.tsx  service.tsx  blog.tsx  blog-post.tsx  ride-order.tsx  privacy.tsx  not-found.tsx
                   sitemap.xml.ts  robots.txt.ts
-      admin/      login.tsx  calendar.tsx  notes.tsx  blog-admin.tsx  users.tsx  vehicles.tsx
+      admin/      layout.tsx  login.tsx  calendar.tsx  notes.tsx  blog-admin.tsx  users.tsx  vehicles.tsx
                   services-admin.tsx  announcements-admin.tsx  ride-orders.tsx  ride-order.tsx  account.tsx
     api/          client.ts  types.ts  auth.ts  users.ts  vehicles.ts  shifts.ts  notes.ts
                   blog.ts  rideOrders.ts  services.ts  announcements.ts  site.ts
-    auth/         SessionContext.tsx  RequireLogin.tsx  RequireSuperAdmin.tsx  hashPassword.ts
-    i18n/         index.ts  fi.json  en.json
-    seo/          pageMeta.ts  structuredData.ts  (otsikko, kuvaus, hreflang, og:image, JSON-LD; A91)
-    consent/      ConsentBanner.tsx  analytics.ts
+    auth/         session.ts  SessionContext.tsx  adminLoader.ts  RequireLogin.tsx  returnPath.ts  hashPassword.ts
+    i18n/         index.ts  language.ts  LanguageProvider.tsx  dates.ts  fi.json  en.json
+    seo/          pageMeta.ts  structuredData.ts  config.ts  (otsikko, kuvaus, hreflang, og:image, JSON-LD; A91)
+    consent/      ConsentBanner.tsx  consentStore.ts  analytics.ts
     theme/        theme.css
-    components/   (jaetut osat: Button, FormField, ErrorMessage, CallButton, ResponsiveImage, ...)
+    components/   (jaetut osat: Button, Form, fields, Message, DataView, ConfirmDialog, CallButton, ResponsiveImage, ...)
   tests/          (peilaa app-rakennetta; support/ = fake-API, testidata ja sivun avaaminen)
 ```
 
 ### Suunta
 
+- Hallintasivun `clientLoader` kutsuu `auth/adminLoader`ia: se tarkistaa kirjautumisen ja roolin ennen hakua ja palauttaa tiedot lupauksena, jotta sivu näyttää latauksen (`components/DataView`).
+- Lomakkeet tehdään `components/Form`illa. Lähetyspainike on estetty, kunnes JavaScript on valmis, koska muuten selain lähettäisi henkilötiedot osoitteessa (kiellot 2 ja 5).
 - `routes/` saa käyttää `components/`, `api/`, `auth/`, `i18n/`, `seo/` ja `consent/`. Muut eivät käytä `routes/`.
 - Vain `api/` kutsuu `fetch`iä.
 - `api/types.ts` peilaa [rajapinta.md](rajapinta.md):n kenttiä ja on ainoa paikka, jossa API:n muoto tunnetaan. Backendin tyyppejä ei importata, jotta frontend ja backend pysyvät erillisinä.

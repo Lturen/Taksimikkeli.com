@@ -4,11 +4,29 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Backend on valmis (speksit 001–011). Frontendille on testit, mutta ei koodia.** Aloita kansiosta `web/`: tiedostot `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116.
+**Speksit 001–011 on toteutettu backendissä ja frontendissä.** Ennen julkaisua:
 
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+1. Asiakas tarkistaa tekstit (A118): tietosuojaseloste, kuljettajan esittely ja Usein kysyttyä, molemmilla kielillä (`web/app/i18n/`).
+2. SuperAdmin täydentää Caddyn rekisteri- ja autonumeron ja paikkamäärän. Sivustolla näkyy nyt paikkamerkki "Autonumero 0".
+3. SuperAdmin tarkistaa seedin palveluluonnokset ja asettaa ne näkyviin. Siihen asti etusivulla lukee "Palvelut päivitetään pian".
+4. Kokeillaan oikeaa SMTP-palvelinta ja Google Analyticsin tunnusta.
+5. Käyttöönotto: [README.md](README.md), Käyttöönotto tuotannossa.
 
 ---
+
+## 2026-12-24 — Frontend: speksit 001–011
+
+- Tehty kansio `web/app/`: julkiset sivut kahdella kielellä palvelimella piirrettyinä, hallinnan sivut, istunto ja tokenin uusiminen, evästeruutu, hakukonetiedot, sivukartta ja `robots.txt`.
+- Tehty `web/public/`: fontit lisensseineen, kuvat WebP:nä, oletuskuva someen ja favicon (A103, asiakas hyväksyy).
+- Kokeiltu tuotantokäännöstä Firefoxilla oikeaa API:a ja testikantaa vasten: kirjautuminen, auto, vuoro, muistiinpano, palvelu kuvalla, postaus, kyytitilaus, hyväksyntä, järjestys, poisto ja uloskirjautuminen. Kokeillut sivut mahtuvat 360 px leveyteen.
+- Selainkoe löysi vian, jota testit eivät nähneet: ennen JavaScriptin latautumista lähetetty lomake vei henkilötiedot osoitteeseen. Korjattu, ja siitä on testi.
+- Testien muutokset: `@date-fns/tz` ladataan ennen kellon korvaamista, aikaraja on 30 s, uloskirjautumisen testi tarkistaa etusivun, ja uusi testi lomakkeen lähetyksestä.
+- Päätetty: linkit julkiselta sivulta hallintaan lataavat koko sivun, jottei Google Analytics seuraa hallinnan käyttöä.
+- Päätetty: tiedosto `RequireSuperAdmin.tsx` jäi pois, koska `adminLoader` tarkistaa roolin ennen hakua.
+- Edetty oletuksella: A118 (ui.md).
+- Ei tehty: keskeneräinen lomake ei säily, jos istunto päättyy kesken kirjoittamisen (ui.md: "jos mahdollista").
+- Värien kontrastit laskettu: tekstit vähintään 4,8:1 ja sinisen painikkeen iso lihavoitu teksti 3,4:1 (WCAG AA täyttyy).
+- Frontendin 155 testiä, tyypit, lint ja käännös läpi.
 
 ## 2026-12-24 — Speksi 011: muistiinpanot
 

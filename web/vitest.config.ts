@@ -7,6 +7,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
   test: {
+    // Ensimmäinen testi kääntää koko sovelluksen, mikä kestää hitaalla koneella yli oletuksen 5 s.
+    testTimeout: 30_000,
     env: {
       API_INTERNAL_URL: "http://api.test",
       PUBLIC_SITE_URL: "https://taksimikkeli.com",

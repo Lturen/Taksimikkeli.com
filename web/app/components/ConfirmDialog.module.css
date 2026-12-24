@@ -1,0 +1,19 @@
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 1rem 3rem rgb(7 25 35 / 40%);
+}
+.dialog::backdrop {
+  background: rgb(7 25 35 / 60%);
+}
+.dialog h2 {
+  margin-top: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}

@@ -1,0 +1,459 @@
+{
+  "site": {
+    "name": "Taksi Mikkeli",
+    "logoAlt": "VO-LA Verner Oy – Taksi Mikkeli",
+    "titleSuffix": "Taxi in Mikkeli"
+  },
+  "nav": {
+    "label": "Main menu",
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "home": "Home",
+    "services": "Services",
+    "fleet": "Our cars",
+    "blog": "Blog",
+    "rideOrder": "Book a ride",
+    "contact": "Contact",
+    "admin": "Staff area",
+    "otherLanguage": "FI – suomeksi"
+  },
+  "call": {
+    "label": "Call {{phone}}"
+  },
+  "footer": {
+    "privacy": "Data protection",
+    "cookies": "Cookie settings",
+    "staff": "Staff"
+  },
+  "consent": {
+    "title": "Cookies",
+    "text": "We use cookies that the site needs to work. With your permission we also collect visitor statistics with Google Analytics, which means data is sent to Google. You can change your choice at the bottom of the page.",
+    "accept": "Accept statistics",
+    "necessary": "Necessary only"
+  },
+  "home": {
+    "metaTitle": "Taxi in Mikkeli – a reliable ride, fast",
+    "metaDescription": "Local taxi in Mikkeli, Finland: Kela rides, advance bookings and long trips in a clean car. Call 040 511 8663 or book a ride online.",
+    "title": "Taksi Mikkeli – a reliable ride, fast",
+    "intro": "Your local taxi takes you there safely and on time. We drive everyday rides in Mikkeli, Kela rides and long trips elsewhere in Finland. Give us a call to arrange your ride.",
+    "carAlt": "A white Mercedes-Benz taxi at Mikkeli harbour at sunset",
+    "announcements": "News",
+    "services": "Taxi services in Mikkeli",
+    "noServices": "Our services will be updated soon. Call us to hear more.",
+    "driver": "Your driver",
+    "driverAlt": "Taxi driver Mikko Muttilainen opening the car door",
+    "driverText": "I run my own taxi business in Mikkeli and drive my customers myself. I know the town and its surroundings, so I will find the way even when the address is tricky.",
+    "driverValues": "You get friendly service, a calm ride and a clean car. I am happy to help with your luggage and with getting into the car.",
+    "fleet": "Our cars",
+    "noFleet": "Car details will be updated soon.",
+    "seats_one": "{{count}} passenger seat",
+    "seats_other": "{{count}} passenger seats",
+    "taxiNumber": "Taxi number {{number}}"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "order": {
+      "question": "How do I order a taxi?",
+      "answer": "Calling is the fastest way. If you are not in a hurry, you can also send a request with the online form. The ride is agreed once we have confirmed it."
+    },
+    "price": {
+      "question": "How much does a ride cost?",
+      "answer": "The price depends on the distance, the time and any extra services. Call and tell us where you are going, and we will give you an estimate in advance."
+    },
+    "kela": {
+      "question": "Do you drive Kela rides?",
+      "answer": "Yes. A ride reimbursed by Kela is always ordered from the Kela order number 0800 415 700, not directly from us. If you have questions, feel free to call us."
+    },
+    "advance": {
+      "question": "Can I book in advance?",
+      "answer": "Yes. Book an early departure, a ride to a celebration or a long trip well ahead by phone or with the online form."
+    },
+    "card": {
+      "question": "Can I pay by card?",
+      "answer": "Ask about payment methods when you book, and we will make sure there is one that suits you."
+    },
+    "outside": {
+      "question": "Do you drive outside Mikkeli?",
+      "answer": "We do. Long trips go to places such as Savonlinna, Kuopio and Helsinki."
+    },
+    "childSeat": {
+      "question": "Is a child seat available?",
+      "answer": "Yes, when you book in advance. Please tell us the age or size of the child."
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "company": "Company",
+    "phone": "Phone",
+    "email": "Email",
+    "kela": "Ordering Kela rides",
+    "kelaFree": "(free of charge)"
+  },
+  "blog": {
+    "metaTitle": "Blog in English and Finnish",
+    "metaTitlePage": "Blog in English and Finnish, page {{page}}",
+    "metaDescription": "News and tips from the everyday life of a taxi in Mikkeli: cars, rides and current topics.",
+    "title": "Blog",
+    "empty": "No posts yet.",
+    "edited": "edited",
+    "back": "All posts"
+  },
+  "rideOrder": {
+    "metaTitle": "Book a ride",
+    "metaDescription": "Book a taxi in Mikkeli online. We confirm your ride by email. If you need a ride right away, call 040 511 8663.",
+    "title": "Book a ride",
+    "kela": "Kela rides and other publicly funded rides cannot be booked here. Order them from the order centre, tel.",
+    "confirmation": "Your ride is agreed only after we have confirmed it by email. Please book at least {{hours}} hours and at most {{months}} months ahead.",
+    "urgent": "In a hurry? Calling is the fastest way to get a ride.",
+    "noVehicles": "Online booking is not available right now. Call us and we will find a solution.",
+    "date": "Date",
+    "time": "Time",
+    "timeHint": "Finnish time",
+    "emailHint": "We send the confirmation to this address",
+    "passengersHint": "At most {{max}}",
+    "anyVehicle": "No preference",
+    "vehicle": "{{name}}, {{seats}} seats, taxi number {{number}}",
+    "consent": "I agree that my personal data is used to arrange the ride.",
+    "consentLink": "Read the privacy notice",
+    "send": "Send request",
+    "sending": "Sending…",
+    "sentTitle": "Thank you!",
+    "sentText": "We have received your request. The ride is agreed only when you get a confirmation by email. If you do not hear from us or the matter is urgent, please call us."
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "metaDescription": "What personal data the Taksi Mikkeli website collects, what it is used for and how long it is kept.",
+    "controller": {
+      "title": "Data controller",
+      "text": "VO-LA Verner Oy, Mikkeli, Finland\nPhone 040 511 8663\nEmail mikko@taksimikkeli.com"
+    },
+    "data": {
+      "title": "What we collect",
+      "text": "When you send a ride request, we store what you enter in the form: name, phone number, email address, pickup address, destination, pickup time, number of passengers, preferred car and additional details.\n\nWe also store the time of sending, the time of your consent, your IP address, and information about the browser and device used to send the form."
+    },
+    "purpose": {
+      "title": "How we use the data",
+      "text": "We use the data to arrange your ride, to contact you and to prevent misuse of the form. The processing is based on your consent. We do not use the data for marketing."
+    },
+    "retention": {
+      "title": "How long we keep the data",
+      "text": "A ride request is deleted from our system automatically one month after it was sent. Emails about the request may remain in a mailbox for longer."
+    },
+    "recipients": {
+      "title": "Who sees the data",
+      "text": "Only the administrators of the company can see ride requests. The driver of your ride gets the details needed for it. We do not sell data."
+    },
+    "cookies": {
+      "title": "Cookies and visitor statistics",
+      "text": "The site remembers your cookie choice in your browser. Staff sign-in uses a necessary cookie.\n\nIf you accept statistics, we use Google Analytics. Information about your visit, such as the pages you open and your type of device, is then sent to Google. Without your consent no statistics are collected. You can change your choice at any time in the cookie settings at the bottom of the page."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You can ask to see your data, ask us to correct or delete it, and withdraw your consent. Contact us by phone or email.\n\nIf you think your data has been handled incorrectly, you can complain to the Finnish Data Protection Ombudsman (tietosuoja.fi)."
+    }
+  },
+  "notFound": {
+    "metaTitle": "Page not found",
+    "title": "Page not found",
+    "text": "The page may have been removed, or there is a typo in the address.",
+    "home": "Go to the home page"
+  },
+  "failure": {
+    "title": "We could not open the page",
+    "text": "Please try again in a moment. You can order a ride by phone."
+  },
+  "states": {
+    "loading": "Loading…",
+    "forbidden": "No access",
+    "forbiddenHelp": "This page is for administrators only.",
+    "deleted": "deleted"
+  },
+  "actions": {
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "retry": "Try again"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "position": "Page {{page}}/{{pages}}"
+  },
+  "form": {
+    "counter": "{{length}}/{{max}} characters",
+    "passwordHint": "At least {{min}} and at most {{max}} characters",
+    "choose": "Choose",
+    "inFinnish": "{{label}} in Finnish",
+    "inEnglish": "{{label}} in English",
+    "noEnglish": "No English text: the English page shows the Finnish text."
+  },
+  "languages": {
+    "fi": "Finnish",
+    "en": "English"
+  },
+  "image": {
+    "label": "Image",
+    "hint": "JPEG, PNG or WebP, at most {{max}} MB",
+    "remove": "Remove the current image",
+    "altHint": "Describe briefly what the image shows. Screen readers read this aloud."
+  },
+  "fields": {
+    "name": "Name",
+    "email": "Email",
+    "newEmail": "New email",
+    "phone": "Phone",
+    "password": "Password",
+    "newPassword": "New password",
+    "currentPassword": "Current password",
+    "pickupAddress": "Pickup address",
+    "destination": "Destination",
+    "pickupTime": "Pickup time",
+    "passengers": "Number of passengers",
+    "vehicleId": "Preferred car",
+    "details": "Additional details",
+    "message": "Message",
+    "title": "Title",
+    "content": "Text",
+    "description": "Description",
+    "imageAlt": "Image description",
+    "registrationNumber": "Registration number",
+    "taxiNumber": "Taxi number",
+    "seats": "Passenger seats",
+    "driverId": "Driver",
+    "info": "Additional information"
+  },
+  "fieldErrors": {
+    "required": "Please fill in this field",
+    "tooShort": "the text is too short, at least {{min}} characters",
+    "tooLong": "at most {{max}} characters",
+    "format": "check that this is written correctly",
+    "range": "the value must be between {{min}} and {{max}}",
+    "passwordLength": "The password must have {{min}}–{{max}} characters"
+  },
+  "login": {
+    "title": "Staff sign-in",
+    "submit": "Sign in"
+  },
+  "admin": {
+    "menuLabel": "Staff menu",
+    "toSite": "To the website",
+    "logout": "Sign out",
+    "pages": {
+      "calendar": "Calendar",
+      "notes": "Notes",
+      "vehicles": "Vehicles",
+      "blog": "Blog",
+      "rideOrders": "Ride requests",
+      "services": "Services",
+      "announcements": "Announcements",
+      "users": "Users",
+      "account": "My account"
+    }
+  },
+  "roles": {
+    "SuperAdmin": "Administrator",
+    "Admin": "Employee"
+  },
+  "users": {
+    "add": "Add employee",
+    "new": "New employee",
+    "empty": "No employees.",
+    "setPassword": "Set password",
+    "passwordTitle": "New password: {{name}}",
+    "passwordSet": "Password changed: {{name}}. Tell the employee the new password.",
+    "deleteQuestion": "Delete {{name}}? Upcoming shifts are deleted too. Past shifts and blog posts are kept."
+  },
+  "account": {
+    "password": "Change your password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed. Your other devices were signed out.",
+    "email": "Change your email",
+    "currentEmail": "Current address: {{email}}",
+    "changeEmail": "Change email",
+    "emailChanged": "Email changed. Use the new address the next time you sign in."
+  },
+  "vehicleStatus": {
+    "InUse": "In use",
+    "InService": "In service"
+  },
+  "vehicles": {
+    "add": "Add vehicle",
+    "new": "New vehicle",
+    "empty": "No vehicles.",
+    "info": "{{registration}} · taxi number {{number}} · seats {{seats}}",
+    "toService": "Mark as in service",
+    "toUse": "Take back into use",
+    "deleteQuestion": "Delete vehicle {{name}}?"
+  },
+  "notes": {
+    "new": "New note",
+    "edit": "Edit note",
+    "write": "Write a note",
+    "empty": "No notes.",
+    "linked": "Linked to: {{target}}",
+    "deleteQuestion": "Delete this note?",
+    "filter": "Filter notes",
+    "applyFilter": "Filter",
+    "filterVehicle": "Filter by vehicle",
+    "allVehicles": "All vehicles",
+    "from": "From",
+    "to": "To",
+    "bothDates": "Give both the first and the last date",
+    "noLink": "Not linked",
+    "vehicle": "Link to a vehicle",
+    "date": "Link to a date",
+    "shift": "Link to a shift"
+  },
+  "calendar": {
+    "add": "Add shift",
+    "new": "New shift",
+    "edit": "Edit shift",
+    "previous": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "empty": "No shifts this week.",
+    "onDuty": "On duty now: {{vehicle}}, {{driver}}, shift ends",
+    "inService": "In service: {{vehicles}}",
+    "active": "In progress",
+    "vehicleInService": "The vehicle is in service",
+    "createdBy": "Added by {{name}}",
+    "shiftNote": "Note for this shift",
+    "deleteQuestion": "Delete the shift ({{name}})? Notes linked to it are kept.",
+    "vehicle": "Vehicle",
+    "startDate": "Starts on",
+    "startTime": "Start time",
+    "endDate": "Ends on",
+    "endTime": "End time",
+    "maxHours": "A shift is at most {{hours}} hours",
+    "endOnly": "The shift is in progress, so only its end can be changed."
+  },
+  "blogAdmin": {
+    "new": "New post",
+    "formTitle": "Write a post",
+    "publish": "Publish",
+    "saved": "Saved. Address of the post:",
+    "author": "Written by {{name}}",
+    "shownAs": "Shown on the website: {{name}}",
+    "language": "Language",
+    "showName": "Show my name (otherwise the company name is shown)",
+    "deleteQuestion": "Delete the post \"{{title}}\"?"
+  },
+  "servicesAdmin": {
+    "add": "Add service",
+    "new": "New service",
+    "empty": "No services.",
+    "visible": "Shown on the website",
+    "hidden": "Hidden",
+    "showOnSite": "Show on the website",
+    "up": "Move up",
+    "down": "Move down",
+    "deleteQuestion": "Delete the service \"{{title}}\"? Its page is removed from the website. You can also hide the service."
+  },
+  "announcementStatus": {
+    "Upcoming": "Upcoming",
+    "Active": "Active",
+    "Expired": "Expired"
+  },
+  "announcements": {
+    "add": "Add announcement",
+    "new": "New announcement",
+    "empty": "No announcements.",
+    "untilDeleted": "until deleted",
+    "fromDate": "Visible from",
+    "fromTime": "From (time)",
+    "untilDate": "Visible until",
+    "untilTime": "Until (time)",
+    "untilHint": "Leave empty to show the announcement until you delete it",
+    "bothUntil": "Give both the date and the time",
+    "deleteQuestion": "Delete the announcement \"{{title}}\"?"
+  },
+  "rideOrderStatus": {
+    "New": "New",
+    "Accepted": "Accepted",
+    "Rejected": "Rejected"
+  },
+  "rideOrders": {
+    "one": "Ride request",
+    "back": "Back to the list",
+    "empty": "No new ride requests.",
+    "handled": "Handled",
+    "passengers_one": "{{count}} person",
+    "passengers_other": "{{count}} people",
+    "passed": "Time passed",
+    "passedHelp": "The pickup time has passed, so the request can no longer be accepted.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "acceptQuestion": "Confirm the ride to the customer?",
+    "rejectQuestion": "Tell the customer that the ride is not possible?",
+    "messageHint": "Optional. The customer gets this text in the email as it is.",
+    "emailSent": "The customer was notified by email.",
+    "emailFailed": "The decision was saved, but the email to the customer was not sent. Call the customer:",
+    "language": "Customer's language",
+    "created": "Sent",
+    "consentAt": "Consent given",
+    "device": "Device",
+    "ip": "IP address",
+    "decided": "Decided by",
+    "sentMessage": "Message to the customer",
+    "emailStatus": "Email to the customer",
+    "emailNotSent": "Not sent"
+  },
+  "errors": {
+    "NETWORK": "No connection. Check your network and try again.",
+    "INVALID_REQUEST": "The request is not valid. Check the details and try again.",
+    "AUTH_REQUIRED": "Sign in to continue.",
+    "TOKEN_EXPIRED": "Your session has expired. Sign in again.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "FIELD_INVALID": "Check the details in the form.",
+    "REFERENCE_NOT_FOUND": "The selected item no longer exists. Choose another one.",
+    "INTERNAL_ERROR": "Something went wrong. Please try again in a moment.",
+    "USER_NOT_FOUND": "The employee was not found. They may have been deleted.",
+    "VEHICLE_NOT_FOUND": "The vehicle was not found. It may have been deleted.",
+    "SHIFT_NOT_FOUND": "The shift was not found. It may have been deleted.",
+    "NOTE_NOT_FOUND": "The note was not found. It may have been deleted.",
+    "BLOG_POST_NOT_FOUND": "The post was not found. It may have been deleted.",
+    "SERVICE_NOT_FOUND": "The service was not found. It may have been deleted.",
+    "ANNOUNCEMENT_NOT_FOUND": "The announcement was not found. It may have been deleted.",
+    "RIDE_ORDER_NOT_FOUND": "The ride request was not found. Requests are deleted after a month.",
+    "LOGIN_FAILED": "Wrong email or password.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Try again in {{minutes}} minutes.",
+    "WRONG_CURRENT_PASSWORD": "The current password is wrong.",
+    "INVALID_EMAIL": "Check the email address, for example name@example.com.",
+    "EMAIL_TAKEN": "This email is already used by another user.",
+    "SUPERADMIN_PROTECTED": "An administrator cannot be changed or deleted here.",
+    "OWN_PASSWORD_REQUIRES_CURRENT": "Change your own password on the My account page.",
+    "REGISTRATION_NUMBER_TAKEN": "Another vehicle already has this registration number.",
+    "TAXI_NUMBER_TAKEN": "Another vehicle already has this taxi number.",
+    "VEHICLE_HAS_UPCOMING_SHIFTS": "The vehicle has upcoming shifts. Delete or change them first.",
+    "VEHICLE_HAS_ACTIVE_SHIFT": "The vehicle is on duty now. Delete it after the shift has ended.",
+    "VEHICLE_ON_SHIFT": "The vehicle already has another shift at that time.",
+    "DRIVER_ON_SHIFT": "The driver already has another shift at that time.",
+    "VEHICLE_IN_SERVICE": "The vehicle is in service. Choose another one or take it back into use.",
+    "INVALID_TIME_RANGE": "The end must be after the start.",
+    "SHIFT_TOO_LONG": "A shift can last at most {{shiftMaxHours}} hours.",
+    "SHIFT_START_IN_PAST": "A shift cannot start in the past.",
+    "SHIFT_END_IN_PAST": "A shift cannot end in the past.",
+    "SHIFT_ONLY_END_EDITABLE": "The shift has started, so only its end can be changed.",
+    "SHIFT_ALREADY_STARTED": "The shift has started, so it cannot be deleted.",
+    "SHIFT_ENDED": "The shift has ended, so it cannot be changed.",
+    "CALENDAR_RANGE_TOO_LONG": "Choose a period of at most {{calendarMaxRangeDays}} days.",
+    "IMAGE_TOO_LARGE": "The image is too large, at most {{imageMaxMegabytes}} MB.",
+    "IMAGE_TYPE_NOT_ALLOWED": "Choose a JPEG, PNG or WebP image.",
+    "TOO_MANY_IMAGES": "Choose only one image.",
+    "IMAGE_UNREADABLE": "The image could not be opened. Try another one.",
+    "IMAGE_SAVE_FAILED": "Saving the image failed and nothing was saved. Try again.",
+    "FINNISH_TEXT_REQUIRED": "The Finnish text is missing.",
+    "SERVICE_TITLE_TAKEN": "There is already a service with the same title.",
+    "CONSENT_REQUIRED": "We need your consent to use your data before you can send the request.",
+    "PICKUP_TIME_OUT_OF_RANGE": "Choose a pickup time that is at least {{pickupMinHoursAhead}} hours and at most {{pickupMaxMonthsAhead}} months from now. For an urgent ride, please call us.",
+    "PASSENGERS_OUT_OF_RANGE": "There can be 1–{{max}} passengers. For a larger group, please call us.",
+    "PASSENGERS_EXCEED_VEHICLE": "The preferred car takes at most {{max}} passengers. Choose another car or No preference.",
+    "VEHICLE_NOT_AVAILABLE": "The preferred car is not available. Choose another car or No preference.",
+    "NO_VEHICLES_AVAILABLE": "Online booking is not available right now. Please call us.",
+    "TOO_MANY_RIDE_ORDERS": "You have sent many requests in a short time. Try again later or call us.",
+    "RIDE_ORDER_ALREADY_DECIDED": "The request has already been handled.",
+    "PICKUP_TIME_PASSED": "The pickup time has passed, so the request can no longer be accepted."
+  }
+}

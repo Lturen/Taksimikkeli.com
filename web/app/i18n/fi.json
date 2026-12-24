@@ -1,0 +1,459 @@
+{
+  "site": {
+    "name": "Taksi Mikkeli",
+    "logoAlt": "VO-LA Verner Oy – Taksi Mikkeli",
+    "titleSuffix": "Taksi Mikkeli"
+  },
+  "nav": {
+    "label": "Päävalikko",
+    "skip": "Siirry sisältöön",
+    "menu": "Valikko",
+    "home": "Etusivu",
+    "services": "Palvelut",
+    "fleet": "Kalusto",
+    "blog": "Blogi",
+    "rideOrder": "Tilaa kyyti",
+    "contact": "Yhteystiedot",
+    "admin": "Hallinta",
+    "otherLanguage": "EN – in English"
+  },
+  "call": {
+    "label": "Soita {{phone}}"
+  },
+  "footer": {
+    "privacy": "Tietosuojaseloste",
+    "cookies": "Evästeasetukset",
+    "staff": "Henkilökunta"
+  },
+  "consent": {
+    "title": "Evästeet",
+    "text": "Käytämme sivuston toiminnan kannalta välttämättömiä evästeitä. Luvallasi keräämme lisäksi kävijätilastoja Google Analyticsilla, jolloin tietoja siirtyy Googlelle. Voit muuttaa valintaa sivun alareunasta.",
+    "accept": "Hyväksy tilastot",
+    "necessary": "Vain välttämättömät"
+  },
+  "home": {
+    "metaTitle": "Taksi Mikkelissä – luotettava kyyti nopeasti",
+    "metaDescription": "Paikallinen taksi Mikkelissä: Kela-kyydit, ennakkovaraukset ja pitkät matkat siistillä autolla. Soita 040 511 8663 tai tilaa kyyti lomakkeella.",
+    "title": "Taksi Mikkeli – luotettava kyyti nopeasti",
+    "intro": "Paikallinen taksi vie sinut perille turvallisesti ja ajallaan. Ajamme arjen kyydit Mikkelissä, Kela-kyydit ja pitkät matkat muualle Suomeen. Soita, niin sovitaan kyydistä.",
+    "carAlt": "Valkoinen Mercedes-Benz-taksi Mikkelin satamassa auringonlaskussa",
+    "announcements": "Ajankohtaista",
+    "services": "Taksipalvelut Mikkelissä",
+    "noServices": "Palvelut päivitetään pian. Soita, niin kerromme lisää.",
+    "driver": "Kuljettajasi",
+    "driverAlt": "Taksinkuljettaja Mikko Muttilainen avaa auton oven",
+    "driverText": "Olen mikkeliläinen taksiyrittäjä ja ajan asiakkaitani itse. Tunnen kaupungin ja sen ympäristön, joten löydän perille myös silloin, kun osoite on hankala.",
+    "driverValues": "Saat ystävällistä palvelua, rauhallisen kyydin ja siistin auton. Autan mielelläni matkatavaroiden kanssa ja autoon noustessa.",
+    "fleet": "Kalusto",
+    "noFleet": "Autojen tiedot päivitetään pian.",
+    "seats_one": "{{count}} matkustajapaikka",
+    "seats_other": "{{count}} matkustajapaikkaa",
+    "taxiNumber": "Autonumero {{number}}"
+  },
+  "faq": {
+    "title": "Usein kysyttyä",
+    "order": {
+      "question": "Miten tilaan taksin?",
+      "answer": "Nopeimmin soittamalla. Jos kyydillä ei ole kiire, voit lähettää tilauksen myös lomakkeella. Kyyti on sovittu, kun olemme vahvistaneet sen."
+    },
+    "price": {
+      "question": "Mitä kyyti maksaa?",
+      "answer": "Hinta riippuu matkasta, ajankohdasta ja lisäpalveluista. Soita ja kerro, minne olet menossa, niin saat arvion etukäteen."
+    },
+    "kela": {
+      "question": "Ajatteko Kela-kyytejä?",
+      "answer": "Kyllä. Kelan korvaama kyyti tilataan aina Kelan tilausnumerosta 0800 415 700, ei suoraan meiltä. Lisäkysymyksissä voit soittaa meille."
+    },
+    "advance": {
+      "question": "Voinko varata kyydin etukäteen?",
+      "answer": "Voit. Varaa aikainen lähtö, juhlakyyti tai pitkä matka hyvissä ajoin puhelimella tai lomakkeella."
+    },
+    "card": {
+      "question": "Voinko maksaa kortilla?",
+      "answer": "Kysy maksutavoista, kun tilaat kyydin, niin varmistamme sinulle sopivan tavan."
+    },
+    "outside": {
+      "question": "Ajatteko Mikkelin ulkopuolelle?",
+      "answer": "Ajamme. Pitkiä matkoja ajetaan esimerkiksi Savonlinnaan, Kuopioon ja Helsinkiin."
+    },
+    "childSeat": {
+      "question": "Saako autoon turvaistuimen?",
+      "answer": "Saa, kun varaat kyydin ennakkoon. Kerro samalla lapsen ikä tai koko."
+    }
+  },
+  "contact": {
+    "title": "Yhteystiedot",
+    "company": "Yritys",
+    "phone": "Puhelin",
+    "email": "Sähköposti",
+    "kela": "Kela-kyytien tilaus",
+    "kelaFree": "(maksuton)"
+  },
+  "blog": {
+    "metaTitle": "Blogi",
+    "metaTitlePage": "Blogi, sivu {{page}}",
+    "metaDescription": "Kuulumisia ja vinkkejä mikkeliläisen taksin arjesta: kalusto, kyydit ja ajankohtaiset asiat.",
+    "title": "Blogi",
+    "empty": "Ei postauksia vielä.",
+    "edited": "muokattu",
+    "back": "Kaikki postaukset"
+  },
+  "rideOrder": {
+    "metaTitle": "Tilaa kyyti",
+    "metaDescription": "Tilaa taksi Mikkelissä lomakkeella. Vahvistamme kyydin sähköpostilla. Kiireellisen kyydin saat soittamalla 040 511 8663.",
+    "title": "Tilaa kyyti",
+    "kela": "Kela- ja sote-kyytejä ei tilata tällä lomakkeella. Ne tilataan tilauskeskuksesta, numero",
+    "confirmation": "Kyyti on sovittu vasta, kun olemme vahvistaneet sen sähköpostilla. Tilaa vähintään {{hours}} tuntia ja enintään {{months}} kuukautta etukäteen.",
+    "urgent": "Onko kiire? Soita, niin saat kyydin nopeimmin.",
+    "noVehicles": "Lomakkeella ei voi juuri nyt tilata kyytiä. Soita meille, niin etsitään ratkaisu.",
+    "date": "Päivä",
+    "time": "Kellonaika",
+    "timeHint": "Suomen aikaa",
+    "emailHint": "Vahvistus tulee tähän osoitteeseen",
+    "passengersHint": "Enintään {{max}}",
+    "anyVehicle": "Ei toivetta",
+    "vehicle": "{{name}}, {{seats}} paikkaa, autonumero {{number}}",
+    "consent": "Hyväksyn, että henkilötietojani käsitellään kyydin järjestämiseksi.",
+    "consentLink": "Lue tietosuojaseloste",
+    "send": "Lähetä tilaus",
+    "sending": "Lähetetään…",
+    "sentTitle": "Kiitos!",
+    "sentText": "Pyyntösi on vastaanotettu. Kyyti on sovittu vasta, kun saat vahvistuksen sähköpostiisi. Jos vahvistusta ei kuulu tai asia on kiireellinen, soita meille."
+  },
+  "privacy": {
+    "title": "Tietosuojaseloste",
+    "metaDescription": "Mitä henkilötietoja Taksi Mikkelin sivusto kerää, mihin niitä käytetään ja kuinka kauan ne säilytetään.",
+    "controller": {
+      "title": "Rekisterinpitäjä",
+      "text": "VO-LA Verner Oy, Mikkeli\nPuhelin 040 511 8663\nSähköposti mikko@taksimikkeli.com"
+    },
+    "data": {
+      "title": "Mitä tietoja keräämme",
+      "text": "Kun lähetät kyytitilauksen, tallennamme lomakkeen tiedot: nimen, puhelinnumeron, sähköpostiosoitteen, nouto-osoitteen, määränpään, noutoajan, henkilömäärän, toivotun auton ja lisätiedot.\n\nLisäksi tallennamme lähetyksen ajan, suostumuksesi ajan, IP-osoitteen sekä tiedon selaimesta ja laitteesta, jolla lomake lähetettiin."
+    },
+    "purpose": {
+      "title": "Mihin tietoja käytetään",
+      "text": "Käytämme tietoja kyydin järjestämiseen, sinuun yhteyden ottamiseen ja lomakkeen väärinkäytön estämiseen. Käsittely perustuu suostumukseesi. Emme käytä tietoja markkinointiin."
+    },
+    "retention": {
+      "title": "Kuinka kauan tiedot säilytetään",
+      "text": "Kyytitilaus poistetaan järjestelmästä automaattisesti, kun sen lähettämisestä on kulunut kuukausi. Tilauksesta lähetetyt sähköpostit voivat säilyä postilaatikossa pidempään."
+    },
+    "recipients": {
+      "title": "Kuka tietoja näkee",
+      "text": "Kyytitilauksia näkevät vain yrityksen pääkäyttäjät. Kyydin ajava kuljettaja saa kyytiin tarvittavat tiedot. Emme myy tietoja."
+    },
+    "cookies": {
+      "title": "Evästeet ja kävijätilastot",
+      "text": "Sivusto muistaa evästevalintasi selaimessasi. Henkilökunnan kirjautuminen käyttää välttämätöntä evästettä.\n\nJos hyväksyt tilastot, käytämme Google Analyticsia. Silloin tietoja käynnistäsi, kuten avatut sivut ja laitteen tyyppi, siirtyy Googlelle. Ilman hyväksyntää tilastoja ei kerätä. Voit muuttaa valintaa milloin tahansa sivun alareunan evästeasetuksista."
+    },
+    "rights": {
+      "title": "Oikeutesi",
+      "text": "Voit pyytää nähtäväksi omat tietosi, pyytää niiden korjaamista tai poistamista ja perua suostumuksesi. Ota yhteyttä puhelimella tai sähköpostilla.\n\nJos tietojasi on mielestäsi käsitelty väärin, voit tehdä valituksen tietosuojavaltuutetulle (tietosuoja.fi)."
+    }
+  },
+  "notFound": {
+    "metaTitle": "Sivua ei löydy",
+    "title": "Sivua ei löydy",
+    "text": "Sivu on voitu poistaa, tai osoitteessa on kirjoitusvirhe.",
+    "home": "Siirry etusivulle"
+  },
+  "failure": {
+    "title": "Sivua ei saatu avattua",
+    "text": "Yritä hetken kuluttua uudelleen. Kyydin saat soittamalla."
+  },
+  "states": {
+    "loading": "Ladataan…",
+    "forbidden": "Ei oikeutta",
+    "forbiddenHelp": "Tämä sivu on vain pääkäyttäjille.",
+    "deleted": "poistettu"
+  },
+  "actions": {
+    "save": "Tallenna",
+    "edit": "Muokkaa",
+    "delete": "Poista",
+    "cancel": "Peruuta",
+    "retry": "Yritä uudelleen"
+  },
+  "pagination": {
+    "label": "Sivut",
+    "previous": "Edellinen sivu",
+    "next": "Seuraava sivu",
+    "position": "Sivu {{page}}/{{pages}}"
+  },
+  "form": {
+    "counter": "{{length}}/{{max}} merkkiä",
+    "passwordHint": "Vähintään {{min}} ja enintään {{max}} merkkiä",
+    "choose": "Valitse",
+    "inFinnish": "{{label}} suomeksi",
+    "inEnglish": "{{label}} englanniksi",
+    "noEnglish": "Ei englanninkielistä tekstiä: englanninkielisellä sivulla näkyy suomenkielinen."
+  },
+  "languages": {
+    "fi": "Suomi",
+    "en": "Englanti"
+  },
+  "image": {
+    "label": "Kuva",
+    "hint": "JPEG, PNG tai WebP, enintään {{max}} Mt",
+    "remove": "Poista nykyinen kuva",
+    "altHint": "Kerro lyhyesti, mitä kuvassa on. Ruudunlukija lukee tekstin ääneen."
+  },
+  "fields": {
+    "name": "Nimi",
+    "email": "Sähköposti",
+    "newEmail": "Uusi sähköposti",
+    "phone": "Puhelin",
+    "password": "Salasana",
+    "newPassword": "Uusi salasana",
+    "currentPassword": "Nykyinen salasana",
+    "pickupAddress": "Nouto-osoite",
+    "destination": "Määränpää",
+    "pickupTime": "Noutoaika",
+    "passengers": "Henkilömäärä",
+    "vehicleId": "Toivottu auto",
+    "details": "Lisätiedot",
+    "message": "Viesti",
+    "title": "Otsikko",
+    "content": "Teksti",
+    "description": "Kuvaus",
+    "imageAlt": "Kuvan kuvausteksti",
+    "registrationNumber": "Rekisterinumero",
+    "taxiNumber": "Autonumero",
+    "seats": "Matkustajapaikat",
+    "driverId": "Kuljettaja",
+    "info": "Lisätieto"
+  },
+  "fieldErrors": {
+    "required": "Täytä tämä kohta",
+    "tooShort": "teksti on liian lyhyt, vähintään {{min}} merkkiä",
+    "tooLong": "enintään {{max}} merkkiä",
+    "format": "tarkista, että tieto on kirjoitettu oikein",
+    "range": "arvon on oltava välillä {{min}}–{{max}}",
+    "passwordLength": "Salasanassa on oltava {{min}}–{{max}} merkkiä"
+  },
+  "login": {
+    "title": "Henkilökunnan kirjautuminen",
+    "submit": "Kirjaudu"
+  },
+  "admin": {
+    "menuLabel": "Hallinnan valikko",
+    "toSite": "Sivustolle",
+    "logout": "Kirjaudu ulos",
+    "pages": {
+      "calendar": "Kalenteri",
+      "notes": "Muistiinpanot",
+      "vehicles": "Autot",
+      "blog": "Blogi",
+      "rideOrders": "Kyytitilaukset",
+      "services": "Palvelut",
+      "announcements": "Ilmoitukset",
+      "users": "Käyttäjät",
+      "account": "Oma tili"
+    }
+  },
+  "roles": {
+    "SuperAdmin": "Pääkäyttäjä",
+    "Admin": "Työntekijä"
+  },
+  "users": {
+    "add": "Lisää työntekijä",
+    "new": "Uusi työntekijä",
+    "empty": "Ei työntekijöitä.",
+    "setPassword": "Aseta salasana",
+    "passwordTitle": "Uusi salasana: {{name}}",
+    "passwordSet": "Salasana on vaihdettu: {{name}}. Kerro uusi salasana työntekijälle.",
+    "deleteQuestion": "Poistetaanko {{name}}? Tulevat vuorot poistetaan samalla. Menneet vuorot ja blogipostaukset säilyvät."
+  },
+  "account": {
+    "password": "Salasanan vaihto",
+    "changePassword": "Vaihda salasana",
+    "passwordChanged": "Salasana on vaihdettu. Muut laitteet kirjattiin ulos.",
+    "email": "Sähköpostin vaihto",
+    "currentEmail": "Nykyinen osoite: {{email}}",
+    "changeEmail": "Vaihda sähköposti",
+    "emailChanged": "Sähköposti on vaihdettu. Kirjaudu jatkossa uudella osoitteella."
+  },
+  "vehicleStatus": {
+    "InUse": "Käytössä",
+    "InService": "Huollossa"
+  },
+  "vehicles": {
+    "add": "Lisää auto",
+    "new": "Uusi auto",
+    "empty": "Ei autoja.",
+    "info": "{{registration}} · autonumero {{number}} · paikkoja {{seats}}",
+    "toService": "Merkitse huoltoon",
+    "toUse": "Ota käyttöön",
+    "deleteQuestion": "Poistetaanko auto {{name}}?"
+  },
+  "notes": {
+    "new": "Uusi muistiinpano",
+    "edit": "Muokkaa muistiinpanoa",
+    "write": "Kirjoita muistiinpano",
+    "empty": "Ei muistiinpanoja.",
+    "linked": "Liitetty: {{target}}",
+    "deleteQuestion": "Poistetaanko muistiinpano?",
+    "filter": "Rajaa muistiinpanoja",
+    "applyFilter": "Rajaa",
+    "filterVehicle": "Rajaa autolla",
+    "allVehicles": "Kaikki autot",
+    "from": "Alkupäivä",
+    "to": "Loppupäivä",
+    "bothDates": "Anna sekä alku- että loppupäivä",
+    "noLink": "Ei liitetty",
+    "vehicle": "Liitä autoon",
+    "date": "Liitä päivään",
+    "shift": "Liitä vuoroon"
+  },
+  "calendar": {
+    "add": "Lisää vuoro",
+    "new": "Uusi vuoro",
+    "edit": "Vuoron muokkaus",
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "today": "Tänään",
+    "empty": "Ei vuoroja tällä viikolla.",
+    "onDuty": "Ajossa nyt: {{vehicle}}, {{driver}}, vuoro päättyy",
+    "inService": "Huollossa: {{vehicles}}",
+    "active": "Kesken",
+    "vehicleInService": "Auto on huollossa",
+    "createdBy": "Lisännyt {{name}}",
+    "shiftNote": "Muistiinpano vuoroon",
+    "deleteQuestion": "Poistetaanko vuoro ({{name}})? Vuoron muistiinpanot säilyvät.",
+    "vehicle": "Auto",
+    "startDate": "Alkaa",
+    "startTime": "Alkamisaika",
+    "endDate": "Päättyy",
+    "endTime": "Päättymisaika",
+    "maxHours": "Vuoro on enintään {{hours}} tuntia",
+    "endOnly": "Vuoro on kesken, joten vain päättymisen voi muuttaa."
+  },
+  "blogAdmin": {
+    "new": "Uusi postaus",
+    "formTitle": "Kirjoita postaus",
+    "publish": "Julkaise",
+    "saved": "Tallennettu. Postauksen osoite:",
+    "author": "Kirjoittaja {{name}}",
+    "shownAs": "Sivustolla näkyy: {{name}}",
+    "language": "Kieli",
+    "showName": "Näytä nimeni (muuten näkyy yrityksen nimi)",
+    "deleteQuestion": "Poistetaanko postaus \"{{title}}\"?"
+  },
+  "servicesAdmin": {
+    "add": "Lisää palvelu",
+    "new": "Uusi palvelu",
+    "empty": "Ei palveluita.",
+    "visible": "Näkyy sivustolla",
+    "hidden": "Piilotettu",
+    "showOnSite": "Näytä sivustolla",
+    "up": "Siirrä ylös",
+    "down": "Siirrä alas",
+    "deleteQuestion": "Poistetaanko palvelu \"{{title}}\"? Sen sivu poistuu sivustolta. Voit myös piilottaa palvelun."
+  },
+  "announcementStatus": {
+    "Upcoming": "Tuleva",
+    "Active": "Voimassa",
+    "Expired": "Päättynyt"
+  },
+  "announcements": {
+    "add": "Lisää ilmoitus",
+    "new": "Uusi ilmoitus",
+    "empty": "Ei ilmoituksia.",
+    "untilDeleted": "kunnes poistetaan",
+    "fromDate": "Näkyy alkaen",
+    "fromTime": "Alkaen klo",
+    "untilDate": "Näkyy asti",
+    "untilTime": "Asti klo",
+    "untilHint": "Jätä tyhjäksi, jos ilmoitus näkyy, kunnes poistat sen",
+    "bothUntil": "Anna sekä päivä että kellonaika",
+    "deleteQuestion": "Poistetaanko ilmoitus \"{{title}}\"?"
+  },
+  "rideOrderStatus": {
+    "New": "Uusi",
+    "Accepted": "Hyväksytty",
+    "Rejected": "Hylätty"
+  },
+  "rideOrders": {
+    "one": "Kyytitilaus",
+    "back": "Takaisin listalle",
+    "empty": "Ei uusia kyytitilauksia.",
+    "handled": "Käsitellyt",
+    "passengers_one": "{{count}} henkilö",
+    "passengers_other": "{{count}} henkilöä",
+    "passed": "Aika mennyt",
+    "passedHelp": "Noutoaika on mennyt, joten tilausta ei voi enää hyväksyä.",
+    "accept": "Hyväksy",
+    "reject": "Hylkää",
+    "acceptQuestion": "Vahvistetaanko kyyti tilaajalle?",
+    "rejectQuestion": "Ilmoitetaanko tilaajalle, ettei kyytiä voi ajaa?",
+    "messageHint": "Vapaaehtoinen. Tilaaja saa tekstin sähköpostissa sellaisenaan.",
+    "emailSent": "Tilaaja sai päätöksestä sähköpostin.",
+    "emailFailed": "Päätös tallentui, mutta sähköposti tilaajalle ei lähtenyt. Soita tilaajalle:",
+    "language": "Tilaajan kieli",
+    "created": "Lähetetty",
+    "consentAt": "Suostumus annettu",
+    "device": "Laite",
+    "ip": "IP-osoite",
+    "decided": "Päätöksen teki",
+    "sentMessage": "Viesti tilaajalle",
+    "emailStatus": "Sähköposti tilaajalle",
+    "emailNotSent": "Ei lähtenyt"
+  },
+  "errors": {
+    "NETWORK": "Yhteys ei toimi. Tarkista verkkoyhteys ja yritä uudelleen.",
+    "INVALID_REQUEST": "Pyyntö ei kelpaa. Tarkista tiedot ja yritä uudelleen.",
+    "AUTH_REQUIRED": "Kirjaudu sisään jatkaaksesi.",
+    "TOKEN_EXPIRED": "Istunto on vanhentunut. Kirjaudu uudelleen.",
+    "FORBIDDEN": "Sinulla ei ole oikeutta tähän toimintoon.",
+    "FIELD_INVALID": "Tarkista lomakkeen tiedot.",
+    "REFERENCE_NOT_FOUND": "Valittua kohdetta ei enää ole. Valitse toinen.",
+    "INTERNAL_ERROR": "Jokin meni vikaan. Yritä hetken kuluttua uudelleen.",
+    "USER_NOT_FOUND": "Työntekijää ei löydy. Hänet on voitu jo poistaa.",
+    "VEHICLE_NOT_FOUND": "Autoa ei löydy. Se on voitu jo poistaa.",
+    "SHIFT_NOT_FOUND": "Vuoroa ei löydy. Se on voitu jo poistaa.",
+    "NOTE_NOT_FOUND": "Muistiinpanoa ei löydy. Se on voitu jo poistaa.",
+    "BLOG_POST_NOT_FOUND": "Postausta ei löydy. Se on voitu jo poistaa.",
+    "SERVICE_NOT_FOUND": "Palvelua ei löydy. Se on voitu jo poistaa.",
+    "ANNOUNCEMENT_NOT_FOUND": "Ilmoitusta ei löydy. Se on voitu jo poistaa.",
+    "RIDE_ORDER_NOT_FOUND": "Kyytitilausta ei löydy. Tilaukset poistetaan kuukauden kuluttua.",
+    "LOGIN_FAILED": "Väärä sähköposti tai salasana.",
+    "TOO_MANY_ATTEMPTS": "Liian monta yritystä. Yritä uudelleen {{minutes}} minuutin kuluttua.",
+    "WRONG_CURRENT_PASSWORD": "Nykyinen salasana on väärin.",
+    "INVALID_EMAIL": "Tarkista sähköpostiosoite, esim. nimi@esimerkki.fi.",
+    "EMAIL_TAKEN": "Sähköposti on jo käytössä toisella käyttäjällä.",
+    "SUPERADMIN_PROTECTED": "Pääkäyttäjää ei voi muuttaa tai poistaa täällä.",
+    "OWN_PASSWORD_REQUIRES_CURRENT": "Vaihda oma salasanasi Oma tili -sivulla.",
+    "REGISTRATION_NUMBER_TAKEN": "Rekisterinumero on jo toisella autolla.",
+    "TAXI_NUMBER_TAKEN": "Autonumero on jo toisella autolla.",
+    "VEHICLE_HAS_UPCOMING_SHIFTS": "Autolla on tulevia vuoroja. Poista tai muuta ne ensin.",
+    "VEHICLE_HAS_ACTIVE_SHIFT": "Auto on nyt ajossa. Poista se vasta, kun vuoro on päättynyt.",
+    "VEHICLE_ON_SHIFT": "Auto on jo toisessa vuorossa valittuna aikana.",
+    "DRIVER_ON_SHIFT": "Kuljettajalla on jo toinen vuoro valittuna aikana.",
+    "VEHICLE_IN_SERVICE": "Auto on huollossa. Valitse toinen auto tai ota auto käyttöön.",
+    "INVALID_TIME_RANGE": "Päättymisen on oltava alkamisen jälkeen.",
+    "SHIFT_TOO_LONG": "Vuoro voi kestää enintään {{shiftMaxHours}} tuntia.",
+    "SHIFT_START_IN_PAST": "Vuoro ei voi alkaa menneisyydessä.",
+    "SHIFT_END_IN_PAST": "Vuoro ei voi päättyä menneisyydessä.",
+    "SHIFT_ONLY_END_EDITABLE": "Vuoro on jo alkanut, joten vain päättymisen voi muuttaa.",
+    "SHIFT_ALREADY_STARTED": "Vuoro on jo alkanut, joten sitä ei voi poistaa.",
+    "SHIFT_ENDED": "Vuoro on jo päättynyt, joten sitä ei voi muuttaa.",
+    "CALENDAR_RANGE_TOO_LONG": "Valitse enintään {{calendarMaxRangeDays}} päivän aikaväli.",
+    "IMAGE_TOO_LARGE": "Kuva on liian suuri, enintään {{imageMaxMegabytes}} Mt.",
+    "IMAGE_TYPE_NOT_ALLOWED": "Valitse JPEG-, PNG- tai WebP-kuva.",
+    "TOO_MANY_IMAGES": "Valitse vain yksi kuva.",
+    "IMAGE_UNREADABLE": "Kuvaa ei voitu avata. Kokeile toista kuvaa.",
+    "IMAGE_SAVE_FAILED": "Kuvan tallennus epäonnistui, eikä mitään tallennettu. Yritä uudelleen.",
+    "FINNISH_TEXT_REQUIRED": "Suomenkielinen teksti puuttuu.",
+    "SERVICE_TITLE_TAKEN": "Samanniminen palvelu on jo olemassa.",
+    "CONSENT_REQUIRED": "Tilauksen lähettäminen vaatii suostumuksen tietojen käsittelyyn.",
+    "PICKUP_TIME_OUT_OF_RANGE": "Valitse noutoaika, joka on aikaisintaan {{pickupMinHoursAhead}} tunnin ja viimeistään {{pickupMaxMonthsAhead}} kuukauden kuluttua. Kiireellisen kyydin saat soittamalla.",
+    "PASSENGERS_OUT_OF_RANGE": "Matkustajia voi olla 1–{{max}}. Suuremmalle ryhmälle kyyti sovitaan puhelimella.",
+    "PASSENGERS_EXCEED_VEHICLE": "Toivottuun autoon mahtuu enintään {{max}} matkustajaa. Valitse toinen auto tai Ei toivetta.",
+    "VEHICLE_NOT_AVAILABLE": "Toivottu auto ei ole nyt käytössä. Valitse toinen auto tai Ei toivetta.",
+    "NO_VEHICLES_AVAILABLE": "Lomakkeella ei voi juuri nyt tilata kyytiä. Soita meille.",
+    "TOO_MANY_RIDE_ORDERS": "Olet lähettänyt monta tilausta lyhyessä ajassa. Yritä myöhemmin uudelleen tai soita meille.",
+    "RIDE_ORDER_ALREADY_DECIDED": "Tilaus on jo käsitelty.",
+    "PICKUP_TIME_PASSED": "Noutoaika ehti mennä, joten tilausta ei voi enää hyväksyä."
+  }
+}

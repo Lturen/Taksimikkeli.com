@@ -187,7 +187,7 @@ describe("uloskirjautuminen", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Kirjaudu ulos" })); // J8
 
-    await waitFor(() => expect(location()).not.toMatch(/^\/hallinta/));
+    await waitFor(() => expect(location()).toBe("/"));
     expect(api.sent("POST /api/auth/logout")).toHaveLength(1);
   });
 });

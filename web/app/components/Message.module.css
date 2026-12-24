@@ -1,0 +1,29 @@
+.box {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid;
+  border-radius: var(--radius);
+}
+.box > :first-child {
+  margin-top: 0;
+}
+.box > :last-child {
+  margin-bottom: 0;
+}
+.info {
+  background: var(--color-light);
+  border-color: var(--color-primary);
+}
+.success {
+  background: var(--color-success-light);
+  border-color: var(--color-success);
+}
+.warning {
+  background: var(--color-warning-light);
+  border-color: var(--color-warning);
+}
+.error {
+  background: var(--color-error-light);
+  border-color: var(--color-error);
+  color: var(--color-error);
+}

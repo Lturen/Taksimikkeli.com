@@ -1,3 +1,5 @@
+// Ladataan ennen kuin yksikään testi korvaa kellon: TZDate perii sen Date-luokan, joka on voimassa latauksessa.
+import "@date-fns/tz";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 

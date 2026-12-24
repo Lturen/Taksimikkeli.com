@@ -1,0 +1,182 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.main {
+  flex: 1;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 30;
+  padding: 0.5rem 1rem;
+  background: #fff;
+}
+.skip:focus {
+  top: 1rem;
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-header);
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 0.5rem 1rem;
+}
+.logo img {
+  display: block;
+  width: auto;
+  height: 2rem;
+}
+.toggle {
+  order: 2;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #fff;
+  border-radius: var(--radius);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.call {
+  order: 3;
+}
+.call a {
+  padding-inline: 0.5rem;
+}
+.links {
+  display: none;
+  order: 4;
+  width: 100%;
+}
+.links.open {
+  display: block;
+}
+.links,
+.links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.links a,
+.links button {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.links a:hover,
+.links button:hover {
+  text-decoration: underline;
+}
+.services > button {
+  display: none;
+}
+.services ul {
+  padding-left: 1rem;
+}
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 11;
+  height: 4px;
+  background: var(--color-primary);
+}
+
+@media (width >= 30rem) {
+  .logo img {
+    height: 3rem;
+  }
+}
+@media (width >= 68rem) {
+  .nav {
+    flex-wrap: nowrap;
+  }
+  .toggle {
+    display: none;
+  }
+  .links,
+  .links.open {
+    display: flex;
+    order: 2;
+    justify-content: flex-end;
+    width: auto;
+    margin-left: auto;
+  }
+  .services {
+    position: relative;
+  }
+  .services > button {
+    display: flex;
+  }
+  .services > button::after {
+    content: "▾";
+    margin-left: 0.25rem;
+  }
+  .services ul {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 16rem;
+    padding: 0.5rem;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--color-header);
+  }
+  .services ul.open {
+    display: block;
+  }
+}
+
+.footer {
+  background: var(--color-dark);
+  color: #fff;
+}
+.footerContent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+}
+.footer address {
+  display: grid;
+  gap: 0.25rem;
+  font-style: normal;
+}
+.footer ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer a,
+.footer button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
