@@ -33,6 +33,11 @@ export class PrismaUserRepository implements UserRepository {
     return row ? toUser(row) : null;
   }
 
+  async listByIds(ids: readonly string[]): Promise<User[]> {
+    const rows = await this.db.user.findMany({ where: { id: { in: [...ids] } } });
+    return rows.map(toUser);
+  }
+
   async listActive(): Promise<User[]> {
     const rows = await this.db.user.findMany({ where: { deletedAt: null } });
     return rows.map(toUser);

@@ -530,6 +530,22 @@ describe("spec 005 – hylkäykset", () => {
     expect(responses.find((r) => r.status === 409)?.body.code).toBe("DRIVER_ON_SHIFT");
   });
 
+  it.each([
+    ["auto", () => `/api/vehicles/${mercedes}`],
+    ["kuljettaja", () => `/api/users/${matti}`],
+  ])("%s poistetaan samalla, kun vuoro lisätään → poistetulle ei jää vuoroa", async (_, path) => {
+    const [added, removed] = await Promise.all([
+      post(shift(), MIKKO),
+      api.call(ARTO, "delete", path()),
+    ]); // C5, K8
+
+    const { shifts } = await calendar("2027-01-04", "2027-01-06", LIISA);
+    expect([201, 422]).toContain(added.status);
+    expect([204, 409]).toContain(removed.status);
+    if (removed.status === 204) expect(shifts).toEqual([]);
+    else expect(shifts).toHaveLength(1);
+  });
+
   it("H18: 63 päivän haku → 422 CALENDAR_RANGE_TOO_LONG", async () => {
     await expectRejected(
       await api.call(MATTI, "get", "/api/calendar?from=2027-01-01&to=2027-03-04"),

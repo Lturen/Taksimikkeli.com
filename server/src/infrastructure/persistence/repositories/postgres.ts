@@ -15,3 +15,8 @@ export function isUniqueViolation(error: unknown, column: string): boolean {
     JSON.stringify(error.meta ?? {}).includes(column)
   );
 }
+
+/** Onko virhe annetun exclusion constraintin hylkäys. Prismalla ei ole sille omaa virhekoodia. */
+export function isExclusionViolation(error: unknown, constraint: string): boolean {
+  return error instanceof Error && error.message.includes(constraint);
+}

@@ -4,6 +4,11 @@ import type { GetCurrentUser } from "../application/auth/GetCurrentUser.js";
 import type { Login } from "../application/auth/Login.js";
 import type { Logout } from "../application/auth/Logout.js";
 import type { RefreshSession } from "../application/auth/RefreshSession.js";
+import type { CreateShift } from "../application/shifts/CreateShift.js";
+import type { DeleteShift } from "../application/shifts/DeleteShift.js";
+import type { GetCalendar } from "../application/shifts/GetCalendar.js";
+import type { GetVehiclesOnDuty } from "../application/shifts/GetVehiclesOnDuty.js";
+import type { UpdateShift } from "../application/shifts/UpdateShift.js";
 import type { ChangeOwnEmail } from "../application/users/ChangeOwnEmail.js";
 import type { ChangeOwnPassword } from "../application/users/ChangeOwnPassword.js";
 import type { CreateEmployee } from "../application/users/CreateEmployee.js";
@@ -19,6 +24,7 @@ import type { UpdateVehicle } from "../application/vehicles/UpdateVehicle.js";
 import type { Logger } from "../domain/ports/Logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRoutes } from "./routes/authRoutes.js";
+import { calendarRoutes, shiftRoutes } from "./routes/shiftRoutes.js";
 import type { CookieOptions } from "./routes/sessionResponse.js";
 import { meRoutes, userRoutes } from "./routes/userRoutes.js";
 import { vehicleRoutes } from "./routes/vehicleRoutes.js";
@@ -41,6 +47,11 @@ export interface UseCases {
   listVehicles: ListVehicles;
   setVehicleStatus: SetVehicleStatus;
   updateVehicle: UpdateVehicle;
+  createShift: CreateShift;
+  deleteShift: DeleteShift;
+  getCalendar: GetCalendar;
+  getVehiclesOnDuty: GetVehiclesOnDuty;
+  updateShift: UpdateShift;
 }
 
 /** Sovelluksen kokoamisen riippuvuudet. `main.ts` ja testit antavat ne. */
@@ -66,7 +77,9 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/auth", authRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/me", meRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/users", userRoutes({ ...useCases, timeZone }));
-  app.use("/api/vehicles", vehicleRoutes(useCases));
+  app.use("/api/vehicles", vehicleRoutes({ ...useCases, timeZone }));
+  app.use("/api/shifts", shiftRoutes({ ...useCases, timeZone }));
+  app.use("/api/calendar", calendarRoutes({ ...useCases, timeZone }));
 
   app.use(errorHandler(deps.logger));
   return app;

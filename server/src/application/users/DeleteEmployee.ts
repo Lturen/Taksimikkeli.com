@@ -18,8 +18,8 @@ export interface DeleteEmployeeDeps {
 }
 
 /**
- * Use case: SuperAdmin poistaa työntekijän (K5, K8, K9). Poisto on pehmeä, ja tokenit
- * mitätöidään samassa transaktiossa. Tulevien vuorojen poisto lisätään tähän speksissä 005.
+ * Use case: SuperAdmin poistaa työntekijän (K5, K8, K9). Poisto on pehmeä. Tokenit
+ * mitätöidään ja tulevat vuorot poistetaan samassa transaktiossa; kesken oleva vuoro säilyy.
  */
 export class DeleteEmployee {
   constructor(private readonly deps: DeleteEmployeeDeps) {}
@@ -39,6 +39,7 @@ export class DeleteEmployee {
       const saved = await repos.users.save(employee.value);
       if (!saved.ok) return saved;
       await repos.refreshTokens.revokeAllForUser(employee.value.id, now);
+      await repos.shifts.deleteUpcomingForDriver(employee.value.id, now);
       return ok(undefined);
     });
   }

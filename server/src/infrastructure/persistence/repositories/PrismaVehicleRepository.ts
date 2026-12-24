@@ -34,6 +34,11 @@ export class PrismaVehicleRepository implements VehicleRepository {
     return row ? Vehicle.restore(row) : null;
   }
 
+  async listByIds(ids: readonly string[]): Promise<Vehicle[]> {
+    const rows = await this.db.vehicle.findMany({ where: { id: { in: [...ids] } } });
+    return rows.map((row) => Vehicle.restore(row));
+  }
+
   async listActive(): Promise<Vehicle[]> {
     const rows = await this.db.vehicle.findMany({ where: { deletedAt: null } });
     return rows.map((row) => Vehicle.restore(row));

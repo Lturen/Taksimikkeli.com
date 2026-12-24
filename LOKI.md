@@ -4,29 +4,40 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 005–011 ja frontendistä.** Aloita speksistä 005 (vuorokalenteri).
+**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 006–011 ja frontendistä.** Aloita speksistä 006 (blogi).
 
-Järjestys: 005 → 006 → 007 → 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
+Järjestys: 006 → 007 → 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
 
 1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
 2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
 3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
-4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec005`.
+4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec006`.
 
 Huomioitavaa:
 
 | Speksi | Mitä lisäksi |
 |---|---|
-| 005 | Taulun nimi `shifts`. V2 ja V3 vaativat käsin kirjoitetun exclusion constraintin ja `btree_gist`-laajennuksen. `LocalTime`-portin toteutus (A110). `DeleteEmployee` poistaa tulevat vuorot (K8), ja `DeleteVehicle` hylkää auton, jolla on vuoroja (C5); vuoron luonti varaa auton rivin. |
 | 006 | Kuvavarasto (`SharpDiskImageStore`), `/kuvat`-tarjoilu sekä asetukset `UPLOADS_DIR`, `IMAGE_MAX_WIDTH_PX` ja `IMAGE_WEBP_QUALITY`. |
 | 007 | Seed luo palvelut. Kytke `seedServices` tiedostossa `testApp.ts`. |
 | 009 | Taulun nimi `ride_orders`. Sähköpostin lähettäjät sekä asetukset `EMAIL_MODE`, `SMTP_*`, `EMAIL_FROM` ja `EMAIL_REPLY_TO`. Komento `purge:ride-orders`; kytke `purgeRideOrders` tiedostossa `testApp.ts`. |
-| 011 | Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
+| 010 | 004 A10 (kaluston kortit) valmistuu reitillä `GET /api/site/home`; use case `GetFleet` on valmis. |
+| 011 | 005 A10 ja A11 valmistuvat tässä. Muistiinpanon vuoroviite on `ON DELETE SET NULL` (M7). Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
 | `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
 
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 005–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 006–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Speksi 005: vuorokalenteri
+
+- Domain: `TimeRange` (V1, V8), `Shift` (V9, V10) ja portti `ShiftRepository`.
+- Application: `CreateShift`, `UpdateShift`, `DeleteShift`, `GetCalendar` ja `GetVehiclesOnDuty`. `DeleteEmployee` poistaa tulevat vuorot (K8), ja `DeleteVehicle` hylkää auton, jolla on tuleva tai kesken oleva vuoro (C5).
+- Tietokanta: migraatio `vuorot`. Exclusion constraintit autolle ja kuljettajalle (V2, V3) on kirjoitettu käsin, ja niillä on oma testi `tests/infrastructure/PrismaShiftRepository.test.ts`.
+- API: `/api/shifts`, `GET /api/calendar` ja `GET /api/vehicles/on-duty`. `notes` ja `dayNotes` ovat tyhjiä speksiin 011 asti.
+- Päätetty: kuljettajan, auton ja vuoron rivit varataan aina tässä järjestyksessä, joten samanaikainen poisto ei jätä vuoroa poistetulle eivätkä lukitukset jää ristiin.
+- Päätetty: kesken vuoron huoltoon siirretty auto näkyy sekä ajossa että huollossa.
+- Korjattu: testien `helsinkiTime` laski päivän alun koneen omalla aikavyöhykkeellä. Testit käyttävät nyt oikeaa toteutusta `ZonedLocalTime`.
+- Speksin 005 testit läpi, paitsi A10 ja toinen A11-testi, jotka tarvitsevat muistiinpanot (011).
 
 ## 2026-12-24 — Mercedeksen rekisterinumero seediin
 

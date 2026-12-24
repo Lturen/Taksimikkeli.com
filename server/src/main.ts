@@ -3,6 +3,11 @@ import { GetCurrentUser } from "./application/auth/GetCurrentUser.js";
 import { Login } from "./application/auth/Login.js";
 import { Logout } from "./application/auth/Logout.js";
 import { RefreshSession } from "./application/auth/RefreshSession.js";
+import { CreateShift } from "./application/shifts/CreateShift.js";
+import { DeleteShift } from "./application/shifts/DeleteShift.js";
+import { GetCalendar } from "./application/shifts/GetCalendar.js";
+import { GetVehiclesOnDuty } from "./application/shifts/GetVehiclesOnDuty.js";
+import { UpdateShift } from "./application/shifts/UpdateShift.js";
 import { ChangeOwnEmail } from "./application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "./application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "./application/users/CreateEmployee.js";
@@ -22,6 +27,7 @@ import { BcryptPasswordHasher } from "./infrastructure/security/BcryptPasswordHa
 import { JwtTokenService } from "./infrastructure/security/JwtTokenService.js";
 import { ConfigError, loadConfig } from "./infrastructure/settings/EnvSettings.js";
 import { SystemClock } from "./infrastructure/time/SystemClock.js";
+import { ZonedLocalTime } from "./infrastructure/time/ZonedLocalTime.js";
 
 /**
  * Composition root: luo Infrastructuren toteutukset kerran, antaa ne use caseille
@@ -47,6 +53,7 @@ async function main(): Promise<void> {
   const passwordHasher = new BcryptPasswordHasher(server.bcryptCost);
   const tokenService = new JwtTokenService(server.jwtSecret);
   const clock = new SystemClock();
+  const localTime = new ZonedLocalTime(server.timeZone);
 
   const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
   const refreshSession = new RefreshSession({ unitOfWork, tokenService, clock, settings });
@@ -77,6 +84,11 @@ async function main(): Promise<void> {
       updateVehicle: new UpdateVehicle({ unitOfWork, settings }),
       setVehicleStatus: new SetVehicleStatus({ unitOfWork }),
       deleteVehicle: new DeleteVehicle({ unitOfWork, clock }),
+      createShift: new CreateShift({ unitOfWork, clock, settings }),
+      updateShift: new UpdateShift({ unitOfWork, clock, settings }),
+      deleteShift: new DeleteShift({ unitOfWork, clock }),
+      getCalendar: new GetCalendar({ unitOfWork, clock, settings, localTime }),
+      getVehiclesOnDuty: new GetVehiclesOnDuty({ unitOfWork, clock }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },

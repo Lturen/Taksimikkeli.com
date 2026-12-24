@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { GetCurrentUser } from "../../application/auth/GetCurrentUser.js";
+import type { GetVehiclesOnDuty } from "../../application/shifts/GetVehiclesOnDuty.js";
 import type { CreateVehicle } from "../../application/vehicles/CreateVehicle.js";
 import type { DeleteVehicle } from "../../application/vehicles/DeleteVehicle.js";
 import type { ListVehicles } from "../../application/vehicles/ListVehicles.js";
@@ -10,6 +11,7 @@ import {
   vehicleRequestSchema,
   vehicleStatusRequestSchema,
 } from "../contracts/vehicleContracts.js";
+import { toVehiclesOnDutyResponse } from "../contracts/shiftContracts.js";
 import { sendViolation } from "../errors/sendViolation.js";
 import { authenticate, currentUserOf } from "../middleware/authenticate.js";
 import { sendInvalidRequest } from "../middleware/errorHandler.js";
@@ -22,6 +24,8 @@ export function vehicleRoutes(deps: {
   updateVehicle: UpdateVehicle;
   setVehicleStatus: SetVehicleStatus;
   deleteVehicle: DeleteVehicle;
+  getVehiclesOnDuty: GetVehiclesOnDuty;
+  timeZone: string;
 }): Router {
   const router = Router();
   router.use(authenticate(deps.getCurrentUser));
@@ -30,6 +34,12 @@ export function vehicleRoutes(deps: {
     const result = await deps.listVehicles.execute();
     if (!result.ok) return sendViolation(res, result.error);
     return res.status(200).json(result.value.map(toVehicleResponse));
+  });
+
+  router.get("/on-duty", async (_req, res) => {
+    const result = await deps.getVehiclesOnDuty.execute({ currentUser: currentUserOf(res) });
+    if (!result.ok) return sendViolation(res, result.error);
+    return res.status(200).json(toVehiclesOnDutyResponse(result.value, deps.timeZone));
   });
 
   router.post("/", async (req, res) => {

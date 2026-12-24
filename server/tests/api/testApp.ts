@@ -8,6 +8,11 @@ import { Login } from "../../src/application/auth/Login.js";
 import { Logout } from "../../src/application/auth/Logout.js";
 import { RefreshSession } from "../../src/application/auth/RefreshSession.js";
 import { CreateSuperAdmin } from "../../src/application/users/CreateSuperAdmin.js";
+import { CreateShift } from "../../src/application/shifts/CreateShift.js";
+import { DeleteShift } from "../../src/application/shifts/DeleteShift.js";
+import { GetCalendar } from "../../src/application/shifts/GetCalendar.js";
+import { GetVehiclesOnDuty } from "../../src/application/shifts/GetVehiclesOnDuty.js";
+import { UpdateShift } from "../../src/application/shifts/UpdateShift.js";
 import { ChangeOwnEmail } from "../../src/application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "../../src/application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "../../src/application/users/CreateEmployee.js";
@@ -31,6 +36,7 @@ import { PrismaUnitOfWork } from "../../src/infrastructure/persistence/PrismaUni
 import { createPrismaClient } from "../../src/infrastructure/persistence/prismaClient.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/BcryptPasswordHasher.js";
 import { JwtTokenService } from "../../src/infrastructure/security/JwtTokenService.js";
+import { ZonedLocalTime } from "../../src/infrastructure/time/ZonedLocalTime.js";
 import { FixedClock } from "../application/fakes/FixedClock.js";
 import { RecordingEmailSender } from "../application/fakes/RecordingEmailSender.js";
 import { RecordingLogger } from "../application/fakes/RecordingLogger.js";
@@ -148,7 +154,7 @@ export function createTestApp(
   }
 
   /*
-   * Speksien 005–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
+   * Speksien 006–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
    * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `uploads()`-kansio.
    * Siihen asti reitit puuttuvat, ja niiden testit ovat punaisia statuksella 404.
    */
@@ -176,6 +182,16 @@ export function createTestApp(
       updateVehicle: new UpdateVehicle({ unitOfWork, settings }),
       setVehicleStatus: new SetVehicleStatus({ unitOfWork }),
       deleteVehicle: new DeleteVehicle({ unitOfWork, clock }),
+      createShift: new CreateShift({ unitOfWork, clock, settings }),
+      updateShift: new UpdateShift({ unitOfWork, clock, settings }),
+      deleteShift: new DeleteShift({ unitOfWork, clock }),
+      getCalendar: new GetCalendar({
+        unitOfWork,
+        clock,
+        settings,
+        localTime: new ZonedLocalTime("Europe/Helsinki"),
+      }),
+      getVehiclesOnDuty: new GetVehiclesOnDuty({ unitOfWork, clock }),
     },
     logger,
     cookie: { secure: false },

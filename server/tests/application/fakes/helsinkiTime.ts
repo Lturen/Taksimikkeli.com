@@ -1,14 +1,4 @@
-import { TZDate } from "@date-fns/tz";
-import { addDays, addMonths, format } from "date-fns";
-import type { LocalTime } from "../../../src/domain/ports/LocalTime.js";
+import { ZonedLocalTime } from "../../../src/infrastructure/time/ZonedLocalTime.js";
 
-const ZONE = "Europe/Helsinki";
-
-/** Suomen aika testeihin. Laskee samoin kuin toteutus, mutta aikavyöhyke on kiinteä. */
-export const helsinkiTime: LocalTime = {
-  startOfDay: (date) => new Date(new TZDate(`${date}T00:00:00`, ZONE).getTime()),
-  dateOf: (instant) => format(new TZDate(instant, ZONE), "yyyy-MM-dd"),
-  addDays: (date, days) =>
-    format(addDays(new TZDate(`${date}T00:00:00`, ZONE), days), "yyyy-MM-dd"),
-  addMonths: (instant, months) => new Date(addMonths(new TZDate(instant, ZONE), months).getTime()),
-};
+/** Suomen aika testeihin. Oikea toteutus kelpaa, koska se on puhdas laskenta ilman koneen kelloa. */
+export const helsinkiTime = new ZonedLocalTime("Europe/Helsinki");

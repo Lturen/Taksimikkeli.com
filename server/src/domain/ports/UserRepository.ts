@@ -14,6 +14,8 @@ export interface UserRepository {
   findByIdForUpdate(id: string): Promise<User | null>;
   /** Löytää myös poistetut käyttäjät, koska sähköposti on uniikki kaikkien kesken (K1, A15). */
   findByEmail(email: Email): Promise<User | null>;
+  /** Käyttäjät tunnisteilla, myös poistetut, joiden nimi näkyy vanhoissa vuoroissa (K8). */
+  listByIds(ids: readonly string[]): Promise<User[]>;
   /** Kaikki käyttäjät ilman poistettuja (003 O4). */
   listActive(): Promise<User[]>;
   /**

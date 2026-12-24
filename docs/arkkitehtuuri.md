@@ -106,7 +106,7 @@ server/
       site/         GetFrontPage.ts  GetFleet.ts  GetPublicSettings.ts  GetSitemap.ts
     infrastructure/
       persistence/  prismaClient.ts  PrismaUnitOfWork.ts  repositories/
-      time/         SystemClock.ts  (ja LocalTime-portin toteutus date-fnsillä, A110)
+      time/         SystemClock.ts  ZonedLocalTime.ts  (A110)
       security/     BcryptPasswordHasher.ts  JwtTokenService.ts
       images/       SharpDiskImageStore.ts
       email/        SmtpEmailSender.ts  ConsoleEmailSender.ts  templates/renderEmail.ts
@@ -124,7 +124,7 @@ server/
   tests/
     domain/         (yksi tiedosto per entiteetti tai arvo)
     application/    fakes/ (InMemory*Repository, FixedClock, RecordingEmailSender, FakeImageStore) + yksi tiedosto per use case
-    infrastructure/ (sähköpostien pohjat, A113)
+    infrastructure/ (sähköpostien pohjat ja tietokannan suojat, A113)
     cli/            (komennot, A107)
     api/            (yksi tiedosto per speksi: spec001-kirjautuminen.test.ts … spec011-muistiinpanot.test.ts)
 web/                (React-frontend palvelinpiirrolla, ks. osio Frontend)

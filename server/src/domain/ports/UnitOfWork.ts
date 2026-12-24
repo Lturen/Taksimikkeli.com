@@ -1,5 +1,6 @@
 import type { LoginAttemptRepository } from "./LoginAttemptRepository.js";
 import type { RefreshTokenRepository } from "./RefreshTokenRepository.js";
+import type { ShiftRepository } from "./ShiftRepository.js";
 import type { UserRepository } from "./UserRepository.js";
 import type { VehicleRepository } from "./VehicleRepository.js";
 
@@ -9,6 +10,7 @@ export interface Repositories {
   loginAttempts: LoginAttemptRepository;
   refreshTokens: RefreshTokenRepository;
   vehicles: VehicleRepository;
+  shifts: ShiftRepository;
 }
 
 /** Portti: yksi tietokantatransaktio (arkkitehtuuri.md, Konventiot). */

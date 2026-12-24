@@ -10,6 +10,8 @@ export interface VehicleRepository {
   /** Haku siistityllä numerolla autoista, joita ei ole poistettu (C3, A45). */
   findActiveByRegistrationNumber(registrationNumber: string): Promise<Vehicle | null>;
   findActiveByTaxiNumber(taxiNumber: string): Promise<Vehicle | null>;
+  /** Autot tunnisteilla, myös poistetut, joiden nimi näkyy vanhoissa vuoroissa (C5). */
+  listByIds(ids: readonly string[]): Promise<Vehicle[]>;
   /** Kaikki autot ilman poistettuja (004 O4). */
   listActive(): Promise<Vehicle[]>;
   /** Onko yhtään autoa, poistetut mukaan lukien (004 O1). */
