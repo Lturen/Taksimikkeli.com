@@ -4,6 +4,12 @@ import type { GetCurrentUser } from "../application/auth/GetCurrentUser.js";
 import type { Login } from "../application/auth/Login.js";
 import type { Logout } from "../application/auth/Logout.js";
 import type { RefreshSession } from "../application/auth/RefreshSession.js";
+import type { DeletePost } from "../application/blog/DeletePost.js";
+import type { EditPost } from "../application/blog/EditPost.js";
+import type { GetPost } from "../application/blog/GetPost.js";
+import type { ListPosts } from "../application/blog/ListPosts.js";
+import type { ListPublicPosts } from "../application/blog/ListPublicPosts.js";
+import type { PublishPost } from "../application/blog/PublishPost.js";
 import type { CreateShift } from "../application/shifts/CreateShift.js";
 import type { DeleteShift } from "../application/shifts/DeleteShift.js";
 import type { GetCalendar } from "../application/shifts/GetCalendar.js";
@@ -24,6 +30,9 @@ import type { UpdateVehicle } from "../application/vehicles/UpdateVehicle.js";
 import type { Logger } from "../domain/ports/Logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRoutes } from "./routes/authRoutes.js";
+import { blogRoutes } from "./routes/blogRoutes.js";
+import { imageRoutes } from "./routes/imageRoutes.js";
+import { siteRoutes } from "./routes/siteRoutes.js";
 import { calendarRoutes, shiftRoutes } from "./routes/shiftRoutes.js";
 import type { CookieOptions } from "./routes/sessionResponse.js";
 import { meRoutes, userRoutes } from "./routes/userRoutes.js";
@@ -52,6 +61,12 @@ export interface UseCases {
   getCalendar: GetCalendar;
   getVehiclesOnDuty: GetVehiclesOnDuty;
   updateShift: UpdateShift;
+  deletePost: DeletePost;
+  editPost: EditPost;
+  getPost: GetPost;
+  listPosts: ListPosts;
+  listPublicPosts: ListPublicPosts;
+  publishPost: PublishPost;
 }
 
 /** Sovelluksen kokoamisen riippuvuudet. `main.ts` ja testit antavat ne. */
@@ -63,6 +78,10 @@ export interface AppDeps {
   timeZone: string;
   /** Luotetaanko nginxin X-Forwarded-For-otsikkoon (TRUST_PROXY, kielto 13). */
   trustProxy: boolean;
+  /** Kansio, josta ladatut kuvat tarjoillaan (UPLOADS_DIR). */
+  uploadsDir: string;
+  /** Kuvan enimmäiskoko, jonka jälkeen lataus katkaistaan (IMAGE_MAX_BYTES, B2). */
+  imageMaxBytes: number;
 }
 
 /** Kokoaa Express-sovelluksen käynnistämättä sitä (arkkitehtuuri.md, api/app.ts). */
@@ -73,13 +92,16 @@ export function createApp(deps: AppDeps): Express {
   app.use(express.json());
   app.use(cookieParser());
 
-  const { useCases, cookie, timeZone } = deps;
+  const { useCases, cookie, timeZone, imageMaxBytes } = deps;
   app.use("/api/auth", authRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/me", meRoutes({ ...useCases, cookie, timeZone }));
   app.use("/api/users", userRoutes({ ...useCases, timeZone }));
   app.use("/api/vehicles", vehicleRoutes({ ...useCases, timeZone }));
   app.use("/api/shifts", shiftRoutes({ ...useCases, timeZone }));
   app.use("/api/calendar", calendarRoutes({ ...useCases, timeZone }));
+  app.use("/api/blog-posts", blogRoutes({ ...useCases, imageMaxBytes, timeZone }));
+  app.use("/api/site", siteRoutes({ ...useCases, timeZone }));
+  app.use("/kuvat", imageRoutes(deps.uploadsDir));
 
   app.use(errorHandler(deps.logger));
   return app;

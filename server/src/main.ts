@@ -3,6 +3,12 @@ import { GetCurrentUser } from "./application/auth/GetCurrentUser.js";
 import { Login } from "./application/auth/Login.js";
 import { Logout } from "./application/auth/Logout.js";
 import { RefreshSession } from "./application/auth/RefreshSession.js";
+import { DeletePost } from "./application/blog/DeletePost.js";
+import { EditPost } from "./application/blog/EditPost.js";
+import { GetPost } from "./application/blog/GetPost.js";
+import { ListPosts } from "./application/blog/ListPosts.js";
+import { ListPublicPosts } from "./application/blog/ListPublicPosts.js";
+import { PublishPost } from "./application/blog/PublishPost.js";
 import { CreateShift } from "./application/shifts/CreateShift.js";
 import { DeleteShift } from "./application/shifts/DeleteShift.js";
 import { GetCalendar } from "./application/shifts/GetCalendar.js";
@@ -20,6 +26,7 @@ import { DeleteVehicle } from "./application/vehicles/DeleteVehicle.js";
 import { ListVehicles } from "./application/vehicles/ListVehicles.js";
 import { SetVehicleStatus } from "./application/vehicles/SetVehicleStatus.js";
 import { UpdateVehicle } from "./application/vehicles/UpdateVehicle.js";
+import { SharpDiskImageStore } from "./infrastructure/images/SharpDiskImageStore.js";
 import { ConsoleLogger } from "./infrastructure/logging/ConsoleLogger.js";
 import { PrismaUnitOfWork } from "./infrastructure/persistence/PrismaUnitOfWork.js";
 import { createPrismaClient } from "./infrastructure/persistence/prismaClient.js";
@@ -53,6 +60,14 @@ async function main(): Promise<void> {
   const passwordHasher = new BcryptPasswordHasher(server.bcryptCost);
   const tokenService = new JwtTokenService(server.jwtSecret);
   const clock = new SystemClock();
+  const imageStore = new SharpDiskImageStore(
+    {
+      uploadsDir: server.uploadsDir,
+      maxWidthPx: server.imageMaxWidthPx,
+      webpQuality: server.imageWebpQuality,
+    },
+    logger,
+  );
   const localTime = new ZonedLocalTime(server.timeZone);
 
   const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
@@ -89,11 +104,19 @@ async function main(): Promise<void> {
       deleteShift: new DeleteShift({ unitOfWork, clock }),
       getCalendar: new GetCalendar({ unitOfWork, clock, settings, localTime }),
       getVehiclesOnDuty: new GetVehiclesOnDuty({ unitOfWork, clock }),
+      listPosts: new ListPosts({ unitOfWork, settings }),
+      publishPost: new PublishPost({ unitOfWork, clock, settings, imageStore, logger }),
+      editPost: new EditPost({ unitOfWork, clock, settings, imageStore, logger }),
+      deletePost: new DeletePost({ unitOfWork, imageStore, logger }),
+      listPublicPosts: new ListPublicPosts({ unitOfWork, settings }),
+      getPost: new GetPost({ unitOfWork, settings }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },
     timeZone: server.timeZone,
     trustProxy: server.trustProxy,
+    uploadsDir: server.uploadsDir,
+    imageMaxBytes: settings.imageMaxBytes,
   });
 
   const httpServer = app.listen(server.port, () => {

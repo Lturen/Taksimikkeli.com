@@ -1,5 +1,6 @@
 import { fail, ok, type Result } from "../shared/Result.js";
 import { ruleViolation } from "../shared/RuleViolation.js";
+import { optionalText } from "../shared/text.js";
 import type { TimeRange } from "../shared/TimeRange.js";
 
 const MINUTE_MS = 60 * 1000;
@@ -141,18 +142,10 @@ function validateDetails(input: ShiftDetails, limits: ShiftLimits): Result<Shift
     }
   }
 
-  const info = input.info?.trim() ?? "";
-  if ([...info].length > limits.infoMaxLength) {
-    return fail(
-      ruleViolation(
-        "FIELD_INVALID",
-        `Lisätieto on liian pitkä (enintään ${limits.infoMaxLength} merkkiä).`,
-        { field: "info", reason: "tooLong", max: limits.infoMaxLength },
-      ),
-    );
-  }
+  const info = optionalText("info", "Lisätieto", input.info, limits.infoMaxLength);
+  if (!info.ok) return info;
   const { driverId, vehicleId, range } = input;
-  return ok({ driverId, vehicleId, range, info: info === "" ? null : info });
+  return ok({ driverId, vehicleId, range, info: info.value });
 }
 
 function startOfMinute(instant: Date): Date {

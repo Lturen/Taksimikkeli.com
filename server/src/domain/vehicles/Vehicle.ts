@@ -1,5 +1,6 @@
 import { fail, ok, type Result } from "../shared/Result.js";
 import { ruleViolation } from "../shared/RuleViolation.js";
+import { requiredText } from "../shared/text.js";
 import type { VehicleStatus } from "./VehicleStatus.js";
 
 /** SuperAdminin syöttämät tiedot. */
@@ -138,24 +139,4 @@ function validateDetails(input: VehicleDetails, limits: VehicleLimits): Result<V
     taxiNumber: taxiNumber.value,
     seats,
   });
-}
-
-/** Pakollinen teksti, enintään `max` merkkiä välilyöntien poiston jälkeen. */
-function requiredText(field: string, label: string, raw: string, max: number): Result<string> {
-  const value = raw.trim();
-  if (value === "") {
-    return fail(
-      ruleViolation("FIELD_INVALID", `${label} on pakollinen.`, { field, reason: "required" }),
-    );
-  }
-  if ([...value].length > max) {
-    return fail(
-      ruleViolation("FIELD_INVALID", `${label} on liian pitkä (enintään ${max} merkkiä).`, {
-        field,
-        reason: "tooLong",
-        max,
-      }),
-    );
-  }
-  return ok(value);
 }

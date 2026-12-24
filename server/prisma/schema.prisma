@@ -26,6 +26,7 @@ model User {
   refreshTokens RefreshToken[]
   drivenShifts  Shift[]        @relation("ShiftDriver")
   createdShifts Shift[]        @relation("ShiftCreator")
+  blogPosts     BlogPost[]
 
   @@map("users")
 }
@@ -90,4 +91,31 @@ model Shift {
 
   @@index([startsAt])
   @@map("shifts")
+}
+
+enum Language {
+  fi
+  en
+}
+
+/// Blogipostaus. Osoitetunnus ja kuvan tiedostonimi ovat uniikkeja (B11, B12).
+model BlogPost {
+  id              String    @id @db.Uuid
+  authorId        String    @map("author_id") @db.Uuid
+  slug            String    @unique
+  title           String
+  content         String
+  language        Language
+  showAuthorName  Boolean   @map("show_author_name")
+  imageFileName   String?   @unique @map("image_file_name")
+  imageWidth      Int?      @map("image_width")
+  imageHeight     Int?      @map("image_height")
+  imageAlt        String?   @map("image_alt")
+  nextImageNumber Int       @map("next_image_number")
+  publishedAt     DateTime  @map("published_at") @db.Timestamptz(3)
+  editedAt        DateTime? @map("edited_at") @db.Timestamptz(3)
+  author          User      @relation(fields: [authorId], references: [id])
+
+  @@index([publishedAt])
+  @@map("blog_posts")
 }

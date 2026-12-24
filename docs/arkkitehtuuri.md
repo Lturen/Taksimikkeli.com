@@ -50,7 +50,7 @@ Ei muita paketteja kuin nämä. Uusi riippuvuus on pysähtymisen paikka ([AGENTS
 | Salasana | `bcrypt` (K4) | Domain.md päättää bcryptin. |
 | Tokenit | `jsonwebtoken` (access-token, J3); refresh-token on satunnainen merkkijono (`node:crypto`), joka tallennetaan SHA-256-tiivisteenä (J5) | Refresh-token ei ole JWT, koska se tarkistetaan aina tietokannasta. |
 | Evästeet | `cookie-parser` | Refresh-token kulkee httpOnly-evästeessä (A84). |
-| Kuvat | `multer` (vastaanotto muistiin), `sharp` (tyypin tunnistus, piilotietojen poisto, kääntö oikein päin, WebP-muunnos ja pienennys: B2, B8, A90) | `sharp` lukee tyypin tiedoston sisällöstä, joten erillistä tunnistuskirjastoa ei tarvita. Tiedosto nimetään sivun osoitetunnuksen mukaan (A88). |
+| Kuvat | `multer` (vastaanotto muistiin), `sharp` (piilotietojen poisto, kääntö oikein päin, WebP-muunnos ja pienennys: B2, B8, A90) | Tyyppi tunnistetaan tiedoston ensimmäisistä tavuista ennen `sharp`ia, joten muut muodot (esim. SVG) eivät päädy sen käsiteltäviksi, eikä erillistä tunnistuskirjastoa tarvita. Tiedosto nimetään sivun osoitetunnuksen mukaan (A88). |
 | Sähköposti | `nodemailer` (SMTP) | R7 ja R12. Kehitystilassa viesti kirjoitetaan konsoliin ([asetukset.md](asetukset.md)). |
 | Aika | Hetket tallennetaan UTC:nä (`timestamptz`), ja päivät ja kellonajat tulkitaan aikavyöhykkeellä Europe/Helsinki. Apuna `date-fns` ja `@date-fns/tz` (A86). | Kalenterin päivä, muistiinpanon päivä (M2) ja kesäaika lasketaan oikein. |
 | Asetukset | Ympäristömuuttujat `.env`-tiedostosta (`node --env-file`), luetaan yhdessä paikassa (`infrastructure/settings/`) | Ei `dotenv`-pakettia, koska Node osaa tämän itse. Salaisuudet vain `.env`:ssä ([.gitignore](../.gitignore)). |
@@ -75,6 +75,7 @@ server/
   src/
     domain/
       shared/       Result.ts  RuleViolation.ts  Clock.ts  TimeRange.ts  LocalizedText.ts  Email.ts  Slug.ts
+                    Language.ts  text.ts (tekstikentän pituus)
       users/        User.ts  Role.ts  Password.ts
       auth/         RefreshToken.ts  LoginAttempts.ts
       vehicles/     Vehicle.ts  VehicleStatus.ts
@@ -89,7 +90,7 @@ server/
                     AnnouncementRepository.ts  UnitOfWork.ts  PasswordHasher.ts  TokenService.ts
                     ImageStore.ts  EmailSender.ts  Settings.ts  Logger.ts  LocalTime.ts (A110)
     application/
-      shared/       CurrentUser.ts  Page.ts
+      shared/       CurrentUser.ts  Page.ts  images.ts (kuvan tallennus ja siivous)
       auth/         Login.ts  RefreshSession.ts  Logout.ts  GetCurrentUser.ts
       users/        CreateEmployee.ts  UpdateEmployee.ts  DeleteEmployee.ts  SetEmployeePassword.ts
                     ChangeOwnPassword.ts  ChangeOwnEmail.ts  ListUsers.ts  CreateSuperAdmin.ts  ResetSuperAdminPassword.ts
@@ -116,8 +117,10 @@ server/
       app.ts        (Express-sovelluksen kokoaminen, ei käynnistystä)
       routes/       authRoutes.ts  userRoutes.ts  vehicleRoutes.ts  shiftRoutes.ts  noteRoutes.ts
                     blogRoutes.ts  rideOrderRoutes.ts  serviceRoutes.ts  announcementRoutes.ts  siteRoutes.ts
+                    imageRoutes.ts (/kuvat, A88)
       contracts/    (zod-skeemat ja vastaustyypit reiteittäin, rajapinta.md:n kentät)
       middleware/   authenticate.ts  requireRole.ts  errorHandler.ts  clientInfo.ts (IP ja User-Agent, R5)
+                    imageForm.ts (kuvallinen lomake)
       errors/       ruleViolationToHttp.ts  (virhekoodi → statuskoodi)
     cli/            createSuperAdmin.ts  resetSuperAdminPassword.ts  purgeRideOrders.ts
     main.ts
@@ -207,8 +210,7 @@ Testeissä use caset saavat muistissa pidetyt repositoriot ja kiinteän kellon. 
 | J6 | Refresh-token päivitetään korvatuksi ehdolla "ei vielä korvattu eikä mitätöity"; jos päivitys ei osu riviin, uusinta hylätään |
 | R11 | Kyytitilauksen tila päivitetään ehdolla "tila on yhä Uusi" |
 | P4, P7 | Uniikki indeksi `lower(title_fi)`:hen ja `slug`iin |
-| B12 | Uniikki indeksi blogipostauksen `slug`iin |
-| B11 | Uniikki indeksi kuvan tiedostonimeen |
+| B11, B12 | Uniikit indeksit blogipostauksen `slug`iin ja kuvan tiedostonimeen. Lisäksi nimen valinta varataan transaktion ajaksi (`pg_advisory_xact_lock`), joten samanaikaiset samat otsikot saavat eri tunnukset |
 | M7 | Muistiinpanon vuoroviite `ON DELETE SET NULL` |
 
 `'[)'` tarkoittaa, että vuoro, joka alkaa täsmälleen toisen päättyessä, ei ole päällekkäinen (V8).

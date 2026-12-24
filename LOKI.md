@@ -4,29 +4,40 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 006–011 ja frontendistä.** Aloita speksistä 006 (blogi).
+**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 007–011 ja frontendistä.** Aloita speksistä 007 (palvelut).
 
-Järjestys: 006 → 007 → 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
+Järjestys: 007 → 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
 
 1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
 2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
 3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
-4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec006`.
+4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec007`.
 
 Huomioitavaa:
 
 | Speksi | Mitä lisäksi |
 |---|---|
-| 006 | Kuvavarasto (`SharpDiskImageStore`), `/kuvat`-tarjoilu sekä asetukset `UPLOADS_DIR`, `IMAGE_MAX_WIDTH_PX` ja `IMAGE_WEBP_QUALITY`. |
-| 007 | Seed luo palvelut. Kytke `seedServices` tiedostossa `testApp.ts`. |
+| 007 | Kuvat: käytä valmiita osia `application/shared/images.ts`, `imageForm` ja `Slug`. Seed luo palvelut. Kytke `seedServices` tiedostossa `testApp.ts`. |
 | 009 | Taulun nimi `ride_orders`. Sähköpostin lähettäjät sekä asetukset `EMAIL_MODE`, `SMTP_*`, `EMAIL_FROM` ja `EMAIL_REPLY_TO`. Komento `purge:ride-orders`; kytke `purgeRideOrders` tiedostossa `testApp.ts`. |
 | 010 | 004 A10 (kaluston kortit) valmistuu reitillä `GET /api/site/home`; use case `GetFleet` on valmis. |
 | 011 | 005 A10 ja A11 valmistuvat tässä. Muistiinpanon vuoroviite on `ON DELETE SET NULL` (M7). Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
 | `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
 
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 006–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 007–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Speksi 006: blogi
+
+- Domain: `Slug` (P7, B12, A111), `Language`, `Image` (B2, B11), `BlogPost` ja portti `BlogPostRepository`. Tekstikenttien pituuden tarkistus on nyt yhteinen (`domain/shared/text.ts`), ja myös `Vehicle` ja `Shift` käyttävät sitä.
+- Application: `PublishPost`, `EditPost`, `DeletePost`, `ListPosts`, `ListPublicPosts` ja `GetPost`. Kuvan tallennus ja siivous ovat tiedostossa `application/shared/images.ts`, jota myös palvelut (007) voivat käyttää.
+- Infrastructure: `SharpDiskImageStore` ja migraatio `blogi`.
+- API: `/api/blog-posts`, `/api/site/blog` ja kuvat osoitteesta `/kuvat`.
+- Uudet asetukset `UPLOADS_DIR`, `IMAGE_MAX_WIDTH_PX` ja `IMAGE_WEBP_QUALITY` on lisättävä jokaiseen `.env`-tiedostoon, muuten palvelin ei käynnisty.
+- Päätetty: uusi kuvatiedosto poistetaan, jos tallennus hylätään tai kaatuu. Vanha poistetaan vasta, kun muutos on tallessa.
+- Päätetty: kuvan tyyppi tunnistetaan tiedoston ensimmäisistä tavuista eikä `sharp`illa (arkkitehtuuri.md päivitetty).
+- Päätetty: tietokantatransaktion aikaraja on 30 s (Prisman oletus 5 s), koska kuva käsitellään transaktion aikana.
+- Speksin 006 backend-testit läpi, samoin 003 A3 (poistetun työntekijän postaus säilyy). Speksien 001–005 testit läpi, paitsi 004 A10 (010) sekä 005 A10 ja A11 (011). Build, lint ja Prettier puhtaita.
 
 ## 2026-12-24 — Speksi 005: vuorokalenteri
 

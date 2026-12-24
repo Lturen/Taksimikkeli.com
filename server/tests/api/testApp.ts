@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtempSync } from "node:fs";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Express } from "express";
@@ -8,6 +9,12 @@ import { Login } from "../../src/application/auth/Login.js";
 import { Logout } from "../../src/application/auth/Logout.js";
 import { RefreshSession } from "../../src/application/auth/RefreshSession.js";
 import { CreateSuperAdmin } from "../../src/application/users/CreateSuperAdmin.js";
+import { DeletePost } from "../../src/application/blog/DeletePost.js";
+import { EditPost } from "../../src/application/blog/EditPost.js";
+import { GetPost } from "../../src/application/blog/GetPost.js";
+import { ListPosts } from "../../src/application/blog/ListPosts.js";
+import { ListPublicPosts } from "../../src/application/blog/ListPublicPosts.js";
+import { PublishPost } from "../../src/application/blog/PublishPost.js";
 import { CreateShift } from "../../src/application/shifts/CreateShift.js";
 import { DeleteShift } from "../../src/application/shifts/DeleteShift.js";
 import { GetCalendar } from "../../src/application/shifts/GetCalendar.js";
@@ -32,6 +39,7 @@ import { Email } from "../../src/domain/shared/Email.js";
 import { Password } from "../../src/domain/users/Password.js";
 import type { Role } from "../../src/domain/users/Role.js";
 import { User } from "../../src/domain/users/User.js";
+import { SharpDiskImageStore } from "../../src/infrastructure/images/SharpDiskImageStore.js";
 import { PrismaUnitOfWork } from "../../src/infrastructure/persistence/PrismaUnitOfWork.js";
 import { createPrismaClient } from "../../src/infrastructure/persistence/prismaClient.js";
 import { BcryptPasswordHasher } from "../../src/infrastructure/security/BcryptPasswordHasher.js";
@@ -147,15 +155,15 @@ export function createTestApp(
 
   const emails = new RecordingEmailSender();
   // Kuvien väliaikainen kansio: annetaan kuvavarastolle ja `/kuvat`-tarjoilulle (UPLOADS_DIR).
-  let uploadsDir: string | null = null;
-  async function uploads(): Promise<string> {
-    uploadsDir ??= await mkdtemp(join(tmpdir(), "taksimikkeli-uploads-"));
-    return uploadsDir;
-  }
+  const uploadsDir = mkdtempSync(join(tmpdir(), "taksimikkeli-uploads-"));
+  const imageStore = new SharpDiskImageStore(
+    { uploadsDir, maxWidthPx: 1600, webpQuality: 80 },
+    logger,
+  );
 
   /*
-   * Speksien 006–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
-   * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `uploads()`-kansio.
+   * Speksien 007–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
+   * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `imageStore`.
    * Siihen asti reitit puuttuvat, ja niiden testit ovat punaisia statuksella 404.
    */
   const app = createApp({
@@ -192,11 +200,19 @@ export function createTestApp(
         localTime: new ZonedLocalTime("Europe/Helsinki"),
       }),
       getVehiclesOnDuty: new GetVehiclesOnDuty({ unitOfWork, clock }),
+      listPosts: new ListPosts({ unitOfWork, settings }),
+      publishPost: new PublishPost({ unitOfWork, clock, settings, imageStore, logger }),
+      editPost: new EditPost({ unitOfWork, clock, settings, imageStore, logger }),
+      deletePost: new DeletePost({ unitOfWork, imageStore, logger }),
+      listPublicPosts: new ListPublicPosts({ unitOfWork, settings }),
+      getPost: new GetPost({ unitOfWork, settings }),
     },
     logger,
     cookie: { secure: false },
     timeZone: "Europe/Helsinki",
     trustProxy: options.trustProxy ?? false,
+    uploadsDir,
+    imageMaxBytes: settings.imageMaxBytes,
   });
 
   async function updateUser(
@@ -293,28 +309,25 @@ export function createTestApp(
     },
 
     async uploadedFiles() {
-      const entries = await readdir(await uploads(), { recursive: true, withFileTypes: true });
-      const root = await uploads();
+      const entries = await readdir(uploadsDir, { recursive: true, withFileTypes: true });
       return entries
         .filter((e) => e.isFile())
-        .map((e) => join(e.parentPath, e.name).slice(root.length + 1))
+        .map((e) => join(e.parentPath, e.name).slice(uploadsDir.length + 1))
         .sort();
     },
 
     async readUpload(path) {
-      return readFile(join(await uploads(), path));
+      return readFile(join(uploadsDir, path));
     },
 
     async resetUploads() {
-      const dir = await uploads();
-      await rm(dir, { recursive: true, force: true });
-      await mkdir(dir);
+      await rm(uploadsDir, { recursive: true, force: true });
+      await mkdir(uploadsDir);
     },
 
     async breakUploads() {
-      const dir = await uploads();
-      await rm(dir, { recursive: true, force: true });
-      await writeFile(dir, "ei kansio");
+      await rm(uploadsDir, { recursive: true, force: true });
+      await writeFile(uploadsDir, "ei kansio");
     },
 
     async failDeletesFrom(table) {
@@ -344,7 +357,7 @@ export function createTestApp(
     },
 
     async close() {
-      if (uploadsDir !== null) await rm(uploadsDir, { recursive: true, force: true });
+      await rm(uploadsDir, { recursive: true, force: true });
       await prisma.$disconnect();
     },
   };

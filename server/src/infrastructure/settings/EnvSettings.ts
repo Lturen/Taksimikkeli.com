@@ -10,6 +10,9 @@ export interface ServerConfig {
   trustProxy: boolean;
   timeZone: string;
   bcryptCost: number;
+  uploadsDir: string;
+  imageMaxWidthPx: number;
+  imageWebpQuality: number;
 }
 
 /** Kaikki asetukset: säännöille (`Settings`-portti) ja palvelimelle. */
@@ -90,12 +93,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       trustProxy: read.boolean("TRUST_PROXY"),
       timeZone: read.timeZone("TIME_ZONE"),
       bcryptCost: read.positiveInt("BCRYPT_COST"),
+      uploadsDir: read.string("UPLOADS_DIR"),
+      imageMaxWidthPx: read.positiveInt("IMAGE_MAX_WIDTH_PX"),
+      imageWebpQuality: read.positiveInt("IMAGE_WEBP_QUALITY"),
     },
   };
 
   if (config.settings.passwordMinLength > config.settings.passwordMaxLength) {
     problems.push("PASSWORD_MIN_LENGTH: ei voi olla suurempi kuin PASSWORD_MAX_LENGTH");
   }
+  if (config.server.imageWebpQuality > 100) problems.push("IMAGE_WEBP_QUALITY: enintään 100");
   if (problems.length > 0) throw new ConfigError(problems);
   return config;
 }
