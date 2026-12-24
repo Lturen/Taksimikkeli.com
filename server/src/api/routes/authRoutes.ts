@@ -3,7 +3,7 @@ import type { Login } from "../../application/auth/Login.js";
 import type { Logout } from "../../application/auth/Logout.js";
 import type { RefreshSession } from "../../application/auth/RefreshSession.js";
 import { loginRequestSchema } from "../contracts/authContracts.js";
-import { ruleViolationToHttp } from "../errors/ruleViolationToHttp.js";
+import { sendViolation } from "../errors/sendViolation.js";
 import { sendInvalidRequest } from "../middleware/errorHandler.js";
 import {
   clearRefreshCookie,
@@ -28,8 +28,7 @@ export function authRoutes(deps: {
 
     const result = await deps.login.execute(parsed.data);
     if (!result.ok) {
-      const { status, body } = ruleViolationToHttp(result.error);
-      return res.status(status).json(body);
+      return sendViolation(res, result.error);
     }
     return sendSession(res, result.value, deps);
   });
@@ -40,8 +39,7 @@ export function authRoutes(deps: {
     });
     if (!result.ok) {
       clearRefreshCookie(res, deps.cookie); // 002 H4–H10
-      const { status, body } = ruleViolationToHttp(result.error);
-      return res.status(status).json(body);
+      return sendViolation(res, result.error);
     }
     return sendSession(res, result.value, deps);
   });

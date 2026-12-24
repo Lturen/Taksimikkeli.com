@@ -4,26 +4,37 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 009–011 ja frontendistä.** Aloita speksistä 009 (kyytitilaus).
+**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 010–011 ja frontendistä.** Aloita speksistä 010 (julkinen sivusto).
 
-Järjestys: 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
+Järjestys: 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
 
 1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
 2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
 3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
-4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec009`.
+4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec010`.
 
 Huomioitavaa:
 
 | Speksi | Mitä lisäksi |
 |---|---|
-| 009 | Taulun nimi `ride_orders`. Sähköpostin lähettäjät sekä asetukset `EMAIL_MODE`, `SMTP_*`, `EMAIL_FROM` ja `EMAIL_REPLY_TO`. Komento `purge:ride-orders`; kytke `purgeRideOrders` tiedostossa `testApp.ts`. |
 | 011 | 005 A10 ja A11 valmistuvat tässä. Muistiinpanon vuoroviite on `ON DELETE SET NULL` (M7). Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
 | `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
 
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 009–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 010–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Speksi 009: kyytitilaus
+
+- Domain: `RideOrder`, `RideOrderStatus` ja portti `RideOrderRepository`.
+- Application: `SubmitRideOrder`, `AcceptRideOrder`, `RejectRideOrder`, `ListRideOrders`, `GetRideOrder`, `GetRideOrderOptions` ja `PurgeOldRideOrders`.
+- Infrastructure: `SmtpEmailSender`, `ConsoleEmailSender` ja `renderEmail`. Migraatio `kyytitilaukset`.
+- API: `/api/ride-orders`. Odotusaika on nyt otsikossa `Retry-After` myös kirjautumisen estossa (001).
+- Komento `npm run purge:ride-orders`.
+- Uusi asetus `EMAIL_MODE` on lisättävä jokaiseen `.env`-tiedostoon, muuten palvelin ei käynnisty. Arvolla `smtp` tarvitaan myös `SMTP_*`, `EMAIL_FROM` ja `EMAIL_REPLY_TO`.
+- Päätetty: sähköpostit lähetetään vasta, kun tilaus tai päätös on tallessa. Lokiin menee lähetysvirheestä vain koodi, koska palvelimen virheviestissä voi olla tilaajan osoite (kielto 9).
+- Päätetty: selaimen tunnisteesta tallennetaan enintään 500 merkkiä, koska kävijä voi lähettää otsikossa mitä tahansa.
+- Speksin 009 backend-testit läpi. Oikeaa SMTP-palvelinta ei ole kokeiltu.
 
 ## 2026-12-24 — Speksi 008: ilmoitukset
 

@@ -19,6 +19,7 @@
     "precreate-superadmin": "npm run build",
     "reset-superadmin-password": "node --env-file=.env dist/cli/resetSuperAdminPassword.js",
     "prereset-superadmin-password": "npm run build",
+    "purge:ride-orders": "node --env-file=.env dist/cli/purgeRideOrders.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

@@ -208,7 +208,8 @@ Testeissä use caset saavat muistissa pidetyt repositoriot ja kiinteän kellon. 
 | V3 | Sama kuljettajalle (`driver_id`) |
 | J2 | Kirjautumisyritysten laskuri varataan sähköpostin mukaan transaktion ajaksi (`pg_advisory_xact_lock`), koska tuntemattomalla sähköpostilla ei ole vielä riviä, jonka voisi lukita |
 | J6 | Refresh-token päivitetään korvatuksi ehdolla "ei vielä korvattu eikä mitätöity"; jos päivitys ei osu riviin, uusinta hylätään |
-| R11 | Kyytitilauksen tila päivitetään ehdolla "tila on yhä Uusi" |
+| R6 | Tilaajan IP-osoite varataan transaktion ajaksi (`pg_advisory_xact_lock`), joten samanaikaiset tilaukset eivät ohita tuntirajaa |
+| R11 | Kyytitilauksen rivi varataan päätöksen ajaksi (`FOR UPDATE`), joten toinen samanaikainen päätös näkee ensimmäisen |
 | P4, P7 | Uniikki indeksi `lower(title_fi)`:hen ja `slug`iin |
 | B11, B12 | Uniikit indeksit blogipostauksen `slug`iin ja kuvan tiedostonimeen. Lisäksi nimen valinta varataan transaktion ajaksi (`pg_advisory_xact_lock`), joten samanaikaiset samat otsikot saavat eri tunnukset |
 | M7 | Muistiinpanon vuoroviite `ON DELETE SET NULL` |

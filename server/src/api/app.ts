@@ -39,11 +39,18 @@ import type { DeleteAnnouncement } from "../application/announcements/DeleteAnno
 import type { ListAnnouncements } from "../application/announcements/ListAnnouncements.js";
 import type { UpdateAnnouncement } from "../application/announcements/UpdateAnnouncement.js";
 import type { GetFrontPage } from "../application/site/GetFrontPage.js";
+import type { AcceptRideOrder } from "../application/rideOrders/AcceptRideOrder.js";
+import type { GetRideOrder } from "../application/rideOrders/GetRideOrder.js";
+import type { GetRideOrderOptions } from "../application/rideOrders/GetRideOrderOptions.js";
+import type { ListRideOrders } from "../application/rideOrders/ListRideOrders.js";
+import type { RejectRideOrder } from "../application/rideOrders/RejectRideOrder.js";
+import type { SubmitRideOrder } from "../application/rideOrders/SubmitRideOrder.js";
 import type { Logger } from "../domain/ports/Logger.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { authRoutes } from "./routes/authRoutes.js";
 import { blogRoutes } from "./routes/blogRoutes.js";
 import { imageRoutes } from "./routes/imageRoutes.js";
+import { rideOrderRoutes } from "./routes/rideOrderRoutes.js";
 import { serviceRoutes } from "./routes/serviceRoutes.js";
 import { announcementRoutes } from "./routes/announcementRoutes.js";
 import { siteRoutes } from "./routes/siteRoutes.js";
@@ -93,6 +100,12 @@ export interface UseCases {
   listAnnouncements: ListAnnouncements;
   updateAnnouncement: UpdateAnnouncement;
   getFrontPage: GetFrontPage;
+  acceptRideOrder: AcceptRideOrder;
+  getRideOrder: GetRideOrder;
+  getRideOrderOptions: GetRideOrderOptions;
+  listRideOrders: ListRideOrders;
+  rejectRideOrder: RejectRideOrder;
+  submitRideOrder: SubmitRideOrder;
 }
 
 /** Sovelluksen kokoamisen riippuvuudet. `main.ts` ja testit antavat ne. */
@@ -128,6 +141,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api/blog-posts", blogRoutes({ ...useCases, imageMaxBytes, timeZone }));
   app.use("/api/services", serviceRoutes({ ...useCases, imageMaxBytes, timeZone }));
   app.use("/api/announcements", announcementRoutes({ ...useCases, timeZone }));
+  app.use("/api/ride-orders", rideOrderRoutes({ ...useCases, timeZone }));
   app.use("/api/site", siteRoutes({ ...useCases, timeZone }));
   app.use("/kuvat", imageRoutes(deps.uploadsDir));
 

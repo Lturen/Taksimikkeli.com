@@ -26,6 +26,12 @@ import { DeleteAnnouncement } from "./application/announcements/DeleteAnnounceme
 import { ListAnnouncements } from "./application/announcements/ListAnnouncements.js";
 import { UpdateAnnouncement } from "./application/announcements/UpdateAnnouncement.js";
 import { GetFrontPage } from "./application/site/GetFrontPage.js";
+import { AcceptRideOrder } from "./application/rideOrders/AcceptRideOrder.js";
+import { GetRideOrder } from "./application/rideOrders/GetRideOrder.js";
+import { GetRideOrderOptions } from "./application/rideOrders/GetRideOrderOptions.js";
+import { ListRideOrders } from "./application/rideOrders/ListRideOrders.js";
+import { RejectRideOrder } from "./application/rideOrders/RejectRideOrder.js";
+import { SubmitRideOrder } from "./application/rideOrders/SubmitRideOrder.js";
 import { ChangeOwnEmail } from "./application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "./application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "./application/users/CreateEmployee.js";
@@ -38,6 +44,8 @@ import { DeleteVehicle } from "./application/vehicles/DeleteVehicle.js";
 import { ListVehicles } from "./application/vehicles/ListVehicles.js";
 import { SetVehicleStatus } from "./application/vehicles/SetVehicleStatus.js";
 import { UpdateVehicle } from "./application/vehicles/UpdateVehicle.js";
+import { ConsoleEmailSender } from "./infrastructure/email/ConsoleEmailSender.js";
+import { SmtpEmailSender } from "./infrastructure/email/SmtpEmailSender.js";
 import { SharpDiskImageStore } from "./infrastructure/images/SharpDiskImageStore.js";
 import { ConsoleLogger } from "./infrastructure/logging/ConsoleLogger.js";
 import { PrismaUnitOfWork } from "./infrastructure/persistence/PrismaUnitOfWork.js";
@@ -81,6 +89,11 @@ async function main(): Promise<void> {
     logger,
   );
   const localTime = new ZonedLocalTime(server.timeZone);
+  const rendering = { publicSiteUrl: server.publicSiteUrl, timeZone: server.timeZone };
+  const emailSender =
+    server.email.mode === "smtp"
+      ? new SmtpEmailSender(server.email, rendering)
+      : new ConsoleEmailSender(rendering);
 
   const login = new Login({ unitOfWork, passwordHasher, tokenService, clock, settings });
   const refreshSession = new RefreshSession({ unitOfWork, tokenService, clock, settings });
@@ -134,6 +147,19 @@ async function main(): Promise<void> {
       listAnnouncements: new ListAnnouncements({ unitOfWork, clock }),
       updateAnnouncement: new UpdateAnnouncement({ unitOfWork, clock, settings }),
       getFrontPage: new GetFrontPage({ unitOfWork, clock, settings }),
+      acceptRideOrder: new AcceptRideOrder({ unitOfWork, clock, settings, emailSender, logger }),
+      getRideOrder: new GetRideOrder({ unitOfWork, clock }),
+      getRideOrderOptions: new GetRideOrderOptions({ unitOfWork }),
+      listRideOrders: new ListRideOrders({ unitOfWork, clock }),
+      rejectRideOrder: new RejectRideOrder({ unitOfWork, clock, settings, emailSender, logger }),
+      submitRideOrder: new SubmitRideOrder({
+        unitOfWork,
+        clock,
+        settings,
+        localTime,
+        emailSender,
+        logger,
+      }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },

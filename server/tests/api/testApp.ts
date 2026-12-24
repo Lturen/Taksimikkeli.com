@@ -33,6 +33,13 @@ import { DeleteAnnouncement } from "../../src/application/announcements/DeleteAn
 import { ListAnnouncements } from "../../src/application/announcements/ListAnnouncements.js";
 import { UpdateAnnouncement } from "../../src/application/announcements/UpdateAnnouncement.js";
 import { GetFrontPage } from "../../src/application/site/GetFrontPage.js";
+import { AcceptRideOrder } from "../../src/application/rideOrders/AcceptRideOrder.js";
+import { GetRideOrder } from "../../src/application/rideOrders/GetRideOrder.js";
+import { GetRideOrderOptions } from "../../src/application/rideOrders/GetRideOrderOptions.js";
+import { ListRideOrders } from "../../src/application/rideOrders/ListRideOrders.js";
+import { PurgeOldRideOrders } from "../../src/application/rideOrders/PurgeOldRideOrders.js";
+import { RejectRideOrder } from "../../src/application/rideOrders/RejectRideOrder.js";
+import { SubmitRideOrder } from "../../src/application/rideOrders/SubmitRideOrder.js";
 import { ChangeOwnEmail } from "../../src/application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "../../src/application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "../../src/application/users/CreateEmployee.js";
@@ -166,6 +173,7 @@ export function createTestApp(
     settings,
   });
 
+  const localTime = new ZonedLocalTime("Europe/Helsinki");
   const emails = new RecordingEmailSender();
   // Kuvien väliaikainen kansio: annetaan kuvavarastolle ja `/kuvat`-tarjoilulle (UPLOADS_DIR).
   const uploadsDir = mkdtempSync(join(tmpdir(), "taksimikkeli-uploads-"));
@@ -175,7 +183,7 @@ export function createTestApp(
   );
 
   /*
-   * Speksien 009–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
+   * Speksien 010–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
    * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `imageStore`.
    * Siihen asti reitit puuttuvat, ja niiden testit ovat punaisia statuksella 404.
    */
@@ -210,7 +218,7 @@ export function createTestApp(
         unitOfWork,
         clock,
         settings,
-        localTime: new ZonedLocalTime("Europe/Helsinki"),
+        localTime,
       }),
       getVehiclesOnDuty: new GetVehiclesOnDuty({ unitOfWork, clock }),
       listPosts: new ListPosts({ unitOfWork, settings }),
@@ -231,6 +239,31 @@ export function createTestApp(
       listAnnouncements: new ListAnnouncements({ unitOfWork, clock }),
       updateAnnouncement: new UpdateAnnouncement({ unitOfWork, clock, settings }),
       getFrontPage: new GetFrontPage({ unitOfWork, clock, settings }),
+      acceptRideOrder: new AcceptRideOrder({
+        unitOfWork,
+        clock,
+        settings,
+        emailSender: emails,
+        logger,
+      }),
+      getRideOrder: new GetRideOrder({ unitOfWork, clock }),
+      getRideOrderOptions: new GetRideOrderOptions({ unitOfWork }),
+      listRideOrders: new ListRideOrders({ unitOfWork, clock }),
+      rejectRideOrder: new RejectRideOrder({
+        unitOfWork,
+        clock,
+        settings,
+        emailSender: emails,
+        logger,
+      }),
+      submitRideOrder: new SubmitRideOrder({
+        unitOfWork,
+        clock,
+        settings,
+        localTime,
+        emailSender: emails,
+        logger,
+      }),
     },
     logger,
     cookie: { secure: false },
@@ -331,7 +364,9 @@ export function createTestApp(
     },
 
     async purgeRideOrders() {
-      throw new Error("Speksi 009: kytke PurgeOldRideOrders tähän");
+      const purge = new PurgeOldRideOrders({ unitOfWork, clock, settings, localTime });
+      const result = await purge.execute();
+      if (!result.ok) throw new Error(result.error.message);
     },
 
     async uploadedFiles() {

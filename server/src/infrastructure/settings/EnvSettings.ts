@@ -1,4 +1,8 @@
+import type { SmtpOptions } from "../email/SmtpEmailSender.js";
 import type { Settings } from "../../domain/ports/Settings.js";
+
+/** Sähköpostin lähetys. SMTP-tiedot vaaditaan vain, kun viestit lähetetään oikeasti. */
+export type EmailConfig = { mode: "console" } | ({ mode: "smtp" } & SmtpOptions);
 
 /** Palvelimen asetukset, joita säännöt eivät tarvitse (asetukset.md, Palvelin ja ympäristö). */
 export interface ServerConfig {
@@ -13,6 +17,7 @@ export interface ServerConfig {
   uploadsDir: string;
   imageMaxWidthPx: number;
   imageWebpQuality: number;
+  email: EmailConfig;
 }
 
 /** Kaikki asetukset: säännöille (`Settings`-portti) ja palvelimelle. */
@@ -96,15 +101,33 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       uploadsDir: read.string("UPLOADS_DIR"),
       imageMaxWidthPx: read.positiveInt("IMAGE_MAX_WIDTH_PX"),
       imageWebpQuality: read.positiveInt("IMAGE_WEBP_QUALITY"),
+      email: readEmail(read),
     },
   };
 
   if (config.settings.passwordMinLength > config.settings.passwordMaxLength) {
     problems.push("PASSWORD_MIN_LENGTH: ei voi olla suurempi kuin PASSWORD_MAX_LENGTH");
   }
+  if (nodeEnv === "production" && config.server.email.mode === "console") {
+    problems.push("EMAIL_MODE: tuotannossa arvon on oltava smtp");
+  }
   if (config.server.imageWebpQuality > 100) problems.push("IMAGE_WEBP_QUALITY: enintään 100");
   if (problems.length > 0) throw new ConfigError(problems);
   return config;
+}
+
+function readEmail(read: Reader): EmailConfig {
+  const mode = read.oneOf("EMAIL_MODE", ["console", "smtp"] as const);
+  if (mode === "console") return { mode };
+  return {
+    mode,
+    host: read.string("SMTP_HOST"),
+    port: read.positiveInt("SMTP_PORT"),
+    user: read.string("SMTP_USER"),
+    password: read.string("SMTP_PASSWORD"),
+    from: read.string("EMAIL_FROM"),
+    replyTo: read.string("EMAIL_REPLY_TO"),
+  };
 }
 
 class Reader {

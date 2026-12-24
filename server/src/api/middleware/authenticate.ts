@@ -1,7 +1,7 @@
 import type { RequestHandler, Response } from "express";
 import type { GetCurrentUser } from "../../application/auth/GetCurrentUser.js";
 import type { CurrentUser } from "../../application/shared/CurrentUser.js";
-import { ruleViolationToHttp } from "../errors/ruleViolationToHttp.js";
+import { sendViolation } from "../errors/sendViolation.js";
 
 /**
  * Suojattu reitti: lukee access-tokenin otsikosta `Authorization: Bearer ...` ja hakee
@@ -14,8 +14,7 @@ export function authenticate(getCurrentUser: GetCurrentUser): RequestHandler {
 
     const result = await getCurrentUser.execute({ accessToken });
     if (!result.ok) {
-      const { status, body } = ruleViolationToHttp(result.error);
-      res.status(status).json(body);
+      sendViolation(res, result.error);
       return;
     }
     res.locals["currentUser"] = result.value;

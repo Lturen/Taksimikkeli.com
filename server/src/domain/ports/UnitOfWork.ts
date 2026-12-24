@@ -1,6 +1,7 @@
 import type { BlogPostRepository } from "./BlogPostRepository.js";
 import type { ServiceOfferingRepository } from "./ServiceOfferingRepository.js";
 import type { AnnouncementRepository } from "./AnnouncementRepository.js";
+import type { RideOrderRepository } from "./RideOrderRepository.js";
 import type { LoginAttemptRepository } from "./LoginAttemptRepository.js";
 import type { RefreshTokenRepository } from "./RefreshTokenRepository.js";
 import type { ShiftRepository } from "./ShiftRepository.js";
@@ -14,6 +15,7 @@ export interface Repositories {
   refreshTokens: RefreshTokenRepository;
   vehicles: VehicleRepository;
   shifts: ShiftRepository;
+  rideOrders: RideOrderRepository;
   announcements: AnnouncementRepository;
   services: ServiceOfferingRepository;
   blogPosts: BlogPostRepository;

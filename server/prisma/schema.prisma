@@ -28,6 +28,7 @@ model User {
   createdShifts Shift[]        @relation("ShiftCreator")
   blogPosts     BlogPost[]
   announcements Announcement[]
+  decidedOrders RideOrder[]
 
   @@map("users")
 }
@@ -72,6 +73,7 @@ model Vehicle {
   status             VehicleStatus
   deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(3)
   shifts             Shift[]
+  rideOrders         RideOrder[]
 
   @@map("vehicles")
 }
@@ -160,4 +162,40 @@ model Announcement {
 
   @@index([visibleFrom])
   @@map("announcements")
+}
+
+enum RideOrderStatus {
+  New
+  Accepted
+  Rejected
+}
+
+/// Kyytitilaus. Poistetaan kokonaan kuukauden jälkeen (R10).
+model RideOrder {
+  id                 String          @id @db.Uuid
+  status             RideOrderStatus
+  name               String
+  phone              String
+  email              String
+  pickupAddress      String          @map("pickup_address")
+  destination        String
+  pickupTime         DateTime        @map("pickup_time") @db.Timestamptz(3)
+  passengers         Int
+  requestedVehicleId String?         @map("requested_vehicle_id") @db.Uuid
+  details            String?
+  language           Language
+  ipAddress          String          @map("ip_address")
+  device             String
+  consentAt          DateTime        @map("consent_at") @db.Timestamptz(3)
+  createdAt          DateTime        @map("created_at") @db.Timestamptz(3)
+  decidedById        String?         @map("decided_by_id") @db.Uuid
+  decidedAt          DateTime?       @map("decided_at") @db.Timestamptz(3)
+  message            String?
+  responseSentAt     DateTime?       @map("response_sent_at") @db.Timestamptz(3)
+  requestedVehicle   Vehicle?        @relation(fields: [requestedVehicleId], references: [id])
+  decidedBy          User?           @relation(fields: [decidedById], references: [id])
+
+  @@index([ipAddress, createdAt])
+  @@index([createdAt])
+  @@map("ride_orders")
 }
