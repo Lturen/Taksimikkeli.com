@@ -229,6 +229,10 @@ export class InMemoryServiceOfferingRepository
     return this.all().find((s) => s.slug === slug) ?? null;
   }
 
+  async listInOrderForUpdate(): Promise<ServiceOffering[]> {
+    return this.listInOrder();
+  }
+
   async findByFinnishTitle(title: string): Promise<ServiceOffering | null> {
     return this.all().find((s) => s.title.fi.toLowerCase() === title.toLowerCase()) ?? null;
   }

@@ -1,4 +1,9 @@
-import { checkImageUpload, type StoredImage } from "../../domain/blog/Image.js";
+import {
+  checkImageUpload,
+  imageFileName,
+  type ImageFolder,
+  type StoredImage,
+} from "../../domain/blog/Image.js";
 import type { ImageStore } from "../../domain/ports/ImageStore.js";
 import type { Logger } from "../../domain/ports/Logger.js";
 import { ok, type Result } from "../../domain/shared/Result.js";
@@ -30,6 +35,18 @@ export async function checkUpload(
     { type: await imageStore.detectType(bytes), sizeBytes: bytes.length },
     { maxBytes },
   );
+}
+
+/** Ensimmäinen vapaa kuvan nimi annetusta numerosta alkaen (B11, A112). */
+export async function freeImageFileName(
+  repository: { isImageFileNameTaken(fileName: string): Promise<boolean> },
+  folder: ImageFolder,
+  slug: string,
+  firstNumber: number,
+): Promise<string> {
+  let number = firstNumber;
+  while (await repository.isImageFileNameTaken(imageFileName(folder, slug, number))) number += 1;
+  return imageFileName(folder, slug, number);
 }
 
 /** Tallentaa kuvan annetulla nimellä. */

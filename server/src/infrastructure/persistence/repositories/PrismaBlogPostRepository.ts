@@ -3,7 +3,7 @@ import { BlogPost } from "../../../domain/blog/BlogPost.js";
 import type { BlogPostRepository } from "../../../domain/ports/BlogPostRepository.js";
 import { ok, type Result } from "../../../domain/shared/Result.js";
 import type { BlogPost as BlogPostRow, Prisma } from "../generated/client.js";
-import { isUuid } from "./postgres.js";
+import { fromImageColumns, isUuid, toImageColumns } from "./postgres.js";
 
 /** Blogipostaukset PostgreSQL:ssä. */
 export class PrismaBlogPostRepository implements BlogPostRepository {
@@ -72,19 +72,11 @@ export class PrismaBlogPostRepository implements BlogPostRepository {
 
 function toRow(post: BlogPost): BlogPostRow {
   const { image, ...fields } = post.toProps();
-  return {
-    ...fields,
-    imageFileName: image?.fileName ?? null,
-    imageWidth: image?.width ?? null,
-    imageHeight: image?.height ?? null,
-  };
+  return { ...fields, ...toImageColumns(image) };
 }
 
 function toBlogPost(row: BlogPostRow): BlogPost {
   const { imageFileName, imageWidth, imageHeight, ...fields } = row;
-  const image =
-    imageFileName === null || imageWidth === null || imageHeight === null
-      ? null
-      : { fileName: imageFileName, width: imageWidth, height: imageHeight };
+  const image = fromImageColumns({ imageFileName, imageWidth, imageHeight });
   return BlogPost.restore({ ...fields, image });
 }

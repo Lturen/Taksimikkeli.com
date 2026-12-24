@@ -4,28 +4,37 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 007–011 ja frontendistä.** Aloita speksistä 007 (palvelut).
+**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 008–011 ja frontendistä.** Aloita speksistä 008 (ilmoitukset).
 
-Järjestys: 007 → 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
+Järjestys: 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
 
 1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
 2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
 3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
-4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec007`.
+4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec008`.
 
 Huomioitavaa:
 
 | Speksi | Mitä lisäksi |
 |---|---|
-| 007 | Kuvat: käytä valmiita osia `application/shared/images.ts`, `imageForm` ja `Slug`. Seed luo palvelut. Kytke `seedServices` tiedostossa `testApp.ts`. |
 | 009 | Taulun nimi `ride_orders`. Sähköpostin lähettäjät sekä asetukset `EMAIL_MODE`, `SMTP_*`, `EMAIL_FROM` ja `EMAIL_REPLY_TO`. Komento `purge:ride-orders`; kytke `purgeRideOrders` tiedostossa `testApp.ts`. |
 | 010 | 004 A10 (kaluston kortit) valmistuu reitillä `GET /api/site/home`; use case `GetFleet` on valmis. |
 | 011 | 005 A10 ja A11 valmistuvat tässä. Muistiinpanon vuoroviite on `ON DELETE SET NULL` (M7). Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
 | `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
 
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 007–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 008–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Speksi 007: palvelut
+
+- Domain: `LocalizedText` (P1, I1), `ServiceOffering` ja portti `ServiceOfferingRepository`. Kuvan numeron laskenta (A112) on nyt yhteinen blogin kanssa.
+- Application: `CreateService`, `UpdateService`, `DeleteService`, `ReorderServices`, `ListServices`, `ListPublicServices`, `GetServiceBySlug` ja `SeedServices`.
+- Tietokanta: migraatio `palvelut`. Otsikon uniikki indeksi `lower(title_fi)` (P4) on kirjoitettu käsin.
+- API: `/api/services` ja `/api/site/services`.
+- `npx prisma db seed` luo nyt myös kuusi palvelua piilotettuina (O9). SuperAdminin on tarkistettava luonnostekstit ennen niiden näyttämistä.
+- Päätetty: palvelun nimet ja järjestys varataan yhdellä lukolla, ja lukko otetaan aina ennen palvelun riviä, joten samanaikaiset muutokset eivät jää ristiin.
+- Speksin 007 backend-testit läpi.
 
 ## 2026-12-24 — Speksi 006: blogi
 

@@ -1,6 +1,7 @@
 import type { Repositories, UnitOfWork } from "../../domain/ports/UnitOfWork.js";
 import type { PrismaClient } from "./generated/client.js";
 import { PrismaBlogPostRepository } from "./repositories/PrismaBlogPostRepository.js";
+import { PrismaServiceOfferingRepository } from "./repositories/PrismaServiceOfferingRepository.js";
 import { PrismaLoginAttemptRepository } from "./repositories/PrismaLoginAttemptRepository.js";
 import { PrismaRefreshTokenRepository } from "./repositories/PrismaRefreshTokenRepository.js";
 import { PrismaShiftRepository } from "./repositories/PrismaShiftRepository.js";
@@ -23,6 +24,7 @@ export class PrismaUnitOfWork implements UnitOfWork {
           refreshTokens: new PrismaRefreshTokenRepository(tx),
           vehicles: new PrismaVehicleRepository(tx),
           shifts: new PrismaShiftRepository(tx),
+          services: new PrismaServiceOfferingRepository(tx),
           blogPosts: new PrismaBlogPostRepository(tx),
         }),
       TRANSACTION,

@@ -1,6 +1,4 @@
-import { imageFileName } from "../../domain/blog/Image.js";
 import type { BlogPostLimits } from "../../domain/blog/BlogPost.js";
-import type { BlogPostRepository } from "../../domain/ports/BlogPostRepository.js";
 import type { Settings } from "../../domain/ports/Settings.js";
 import type { Language } from "../../domain/shared/Language.js";
 import { fail, type Result } from "../../domain/shared/Result.js";
@@ -24,17 +22,6 @@ export function blogPostLimits(settings: Settings): BlogPostLimits {
     contentMaxLength: settings.blogContentMaxLength,
     imageAltMaxLength: settings.imageAltMaxLength,
   };
-}
-
-/** Ensimmäinen vapaa kuvan nimi annetusta numerosta alkaen (B11, A112). */
-export async function freeImageFileName(
-  posts: BlogPostRepository,
-  slug: string,
-  firstNumber: number,
-): Promise<string> {
-  let number = firstNumber;
-  while (await posts.isImageFileNameTaken(imageFileName("blogi", slug, number))) number += 1;
-  return imageFileName("blogi", slug, number);
 }
 
 /** Hylkäys: postausta ei ole (006 H11, H17). */

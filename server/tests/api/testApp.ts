@@ -20,6 +20,14 @@ import { DeleteShift } from "../../src/application/shifts/DeleteShift.js";
 import { GetCalendar } from "../../src/application/shifts/GetCalendar.js";
 import { GetVehiclesOnDuty } from "../../src/application/shifts/GetVehiclesOnDuty.js";
 import { UpdateShift } from "../../src/application/shifts/UpdateShift.js";
+import { CreateService } from "../../src/application/services/CreateService.js";
+import { DeleteService } from "../../src/application/services/DeleteService.js";
+import { GetServiceBySlug } from "../../src/application/services/GetServiceBySlug.js";
+import { ListPublicServices } from "../../src/application/services/ListPublicServices.js";
+import { ListServices } from "../../src/application/services/ListServices.js";
+import { ReorderServices } from "../../src/application/services/ReorderServices.js";
+import { UpdateService } from "../../src/application/services/UpdateService.js";
+import { SeedServices } from "../../src/application/services/SeedServices.js";
 import { ChangeOwnEmail } from "../../src/application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "../../src/application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "../../src/application/users/CreateEmployee.js";
@@ -162,7 +170,7 @@ export function createTestApp(
   );
 
   /*
-   * Speksien 007–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
+   * Speksien 008–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
    * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `imageStore`.
    * Siihen asti reitit puuttuvat, ja niiden testit ovat punaisia statuksella 404.
    */
@@ -206,6 +214,13 @@ export function createTestApp(
       deletePost: new DeletePost({ unitOfWork, imageStore, logger }),
       listPublicPosts: new ListPublicPosts({ unitOfWork, settings }),
       getPost: new GetPost({ unitOfWork, settings }),
+      createService: new CreateService({ unitOfWork, clock, settings, imageStore, logger }),
+      deleteService: new DeleteService({ unitOfWork, imageStore, logger }),
+      getServiceBySlug: new GetServiceBySlug({ unitOfWork }),
+      listPublicServices: new ListPublicServices({ unitOfWork }),
+      listServices: new ListServices({ unitOfWork }),
+      reorderServices: new ReorderServices({ unitOfWork }),
+      updateService: new UpdateService({ unitOfWork, clock, settings, imageStore, logger }),
     },
     logger,
     cookie: { secure: false },
@@ -301,7 +316,8 @@ export function createTestApp(
     emails,
 
     async seedServices() {
-      throw new Error("Speksi 007: kytke SeedServices tähän (kuten seedVehicles)");
+      const result = await new SeedServices({ unitOfWork, clock, settings }).execute();
+      if (!result.ok) throw new Error(result.error.message);
     },
 
     async purgeRideOrders() {

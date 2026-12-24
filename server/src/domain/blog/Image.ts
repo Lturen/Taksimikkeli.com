@@ -39,11 +39,22 @@ export function imageFileName(folder: ImageFolder, slug: string, number: number)
 }
 
 /**
- * Seuraava numero, kun sivun kuvaksi tulee `fileName` (A112). Luetaan nimestä, koska use case on
+ * Numero tiedostonimen `fileName` jälkeen (A112). Luetaan nimestä, koska use case on
  * voinut ohittaa numeroita, jotka ovat toisen sivun kuvilla.
  */
-export function numberAfter(fileName: string, slug: string): number {
+function numberAfter(fileName: string, slug: string): number {
   const end = fileName.slice(fileName.indexOf("/") + 1).slice(slug.length);
   const number = /^-(\d+)\.webp$/.exec(end)?.[1];
   return number === undefined ? 2 : Number(number) + 1;
+}
+
+/** Seuraavan kuvan numero muutoksen jälkeen. Kasvaa vain, kun sivulle tulee uusi kuva (A112). */
+export function nextImageNumber(
+  current: number,
+  previous: StoredImage | null,
+  next: StoredImage | null,
+  slug: string,
+): number {
+  if (next === null || next.fileName === previous?.fileName) return current;
+  return Math.max(current + 1, numberAfter(next.fileName, slug));
 }

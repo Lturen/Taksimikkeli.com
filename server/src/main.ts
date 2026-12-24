@@ -14,6 +14,13 @@ import { DeleteShift } from "./application/shifts/DeleteShift.js";
 import { GetCalendar } from "./application/shifts/GetCalendar.js";
 import { GetVehiclesOnDuty } from "./application/shifts/GetVehiclesOnDuty.js";
 import { UpdateShift } from "./application/shifts/UpdateShift.js";
+import { CreateService } from "./application/services/CreateService.js";
+import { DeleteService } from "./application/services/DeleteService.js";
+import { GetServiceBySlug } from "./application/services/GetServiceBySlug.js";
+import { ListPublicServices } from "./application/services/ListPublicServices.js";
+import { ListServices } from "./application/services/ListServices.js";
+import { ReorderServices } from "./application/services/ReorderServices.js";
+import { UpdateService } from "./application/services/UpdateService.js";
 import { ChangeOwnEmail } from "./application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "./application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "./application/users/CreateEmployee.js";
@@ -110,6 +117,13 @@ async function main(): Promise<void> {
       deletePost: new DeletePost({ unitOfWork, imageStore, logger }),
       listPublicPosts: new ListPublicPosts({ unitOfWork, settings }),
       getPost: new GetPost({ unitOfWork, settings }),
+      createService: new CreateService({ unitOfWork, clock, settings, imageStore, logger }),
+      deleteService: new DeleteService({ unitOfWork, imageStore, logger }),
+      getServiceBySlug: new GetServiceBySlug({ unitOfWork }),
+      listPublicServices: new ListPublicServices({ unitOfWork }),
+      listServices: new ListServices({ unitOfWork }),
+      reorderServices: new ReorderServices({ unitOfWork }),
+      updateService: new UpdateService({ unitOfWork, clock, settings, imageStore, logger }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },

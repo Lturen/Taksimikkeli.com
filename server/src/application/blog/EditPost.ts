@@ -7,13 +7,8 @@ import type { Clock } from "../../domain/shared/Clock.js";
 import { fail, ok, type Result } from "../../domain/shared/Result.js";
 import type { CurrentUser } from "../shared/CurrentUser.js";
 import { forbidden } from "../shared/requireSuperAdmin.js";
-import { checkUpload, deleteImageFile, withNewImage } from "../shared/images.js";
-import {
-  blogPostLimits,
-  blogPostNotFound,
-  freeImageFileName,
-  type BlogPostInput,
-} from "./blogPostRules.js";
+import { checkUpload, deleteImageFile, freeImageFileName, withNewImage } from "../shared/images.js";
+import { blogPostLimits, blogPostNotFound, type BlogPostInput } from "./blogPostRules.js";
 import { canEditPost, toBlogPostViews, type BlogPostView } from "./BlogPostView.js";
 
 /** Postauksen uudet tiedot. Ilman kuvaa ja `removeImage`-valintaa nykyinen kuva säilyy. */
@@ -61,6 +56,7 @@ export class EditPost {
         if (bytes !== null) {
           const fileName = await freeImageFileName(
             repos.blogPosts,
+            "blogi",
             post.slug,
             post.nextImageNumber,
           );

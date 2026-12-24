@@ -2,7 +2,7 @@ import type { Language } from "../shared/Language.js";
 import { fail, ok, type Result } from "../shared/Result.js";
 import { ruleViolation } from "../shared/RuleViolation.js";
 import { optionalText, requiredText } from "../shared/text.js";
-import { numberAfter, type StoredImage } from "./Image.js";
+import { nextImageNumber, type StoredImage } from "./Image.js";
 
 /** Kirjoittajan syöttämät tiedot. */
 export interface BlogPostContent {
@@ -51,7 +51,7 @@ export class BlogPost {
         authorId,
         slug,
         ...content.value,
-        nextImageNumber: input.image === null ? 1 : numberAfter(input.image.fileName, slug),
+        nextImageNumber: nextImageNumber(1, null, input.image, slug),
         publishedAt: now,
         editedAt: null,
       }),
@@ -72,14 +72,10 @@ export class BlogPost {
   edit(input: BlogPostContent, limits: BlogPostLimits, now: Date): Result<void> {
     const content = validateContent(input, limits);
     if (!content.ok) return content;
-    const isNewImage = input.image !== null && input.image.fileName !== this.image?.fileName;
     this.props = {
       ...this.props,
       ...content.value,
-      nextImageNumber:
-        isNewImage && input.image !== null
-          ? Math.max(this.nextImageNumber + 1, numberAfter(input.image.fileName, this.slug))
-          : this.nextImageNumber,
+      nextImageNumber: nextImageNumber(this.nextImageNumber, this.image, input.image, this.slug),
       editedAt: now,
     };
     return ok(undefined);

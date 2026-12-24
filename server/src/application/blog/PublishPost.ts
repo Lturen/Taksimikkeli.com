@@ -8,8 +8,8 @@ import type { Clock } from "../../domain/shared/Clock.js";
 import { ok, type Result } from "../../domain/shared/Result.js";
 import { Slug } from "../../domain/shared/Slug.js";
 import type { CurrentUser } from "../shared/CurrentUser.js";
-import { checkUpload, withNewImage } from "../shared/images.js";
-import { blogPostLimits, freeImageFileName, type BlogPostInput } from "./blogPostRules.js";
+import { checkUpload, freeImageFileName, withNewImage } from "../shared/images.js";
+import { blogPostLimits, type BlogPostInput } from "./blogPostRules.js";
 import { toBlogPostViews, type BlogPostView } from "./BlogPostView.js";
 
 /** Uusi postaus. Kirjoittaja on aina kutsuja (B5). */
@@ -48,7 +48,10 @@ export class PublishPost {
 
         let image: StoredImage | null = null;
         if (bytes !== null) {
-          const stored = await store(await freeImageFileName(repos.blogPosts, slug, 1), bytes);
+          const stored = await store(
+            await freeImageFileName(repos.blogPosts, "blogi", slug, 1),
+            bytes,
+          );
           if (!stored.ok) return stored;
           image = stored.value;
         }
