@@ -4,27 +4,34 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ## Seuraava askel
 
-**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 008–011 ja frontendistä.** Aloita speksistä 008 (ilmoitukset).
+**Testit ovat valmiina kaikille spekseille, koodi puuttuu spekseistä 009–011 ja frontendistä.** Aloita speksistä 009 (kyytitilaus).
 
-Järjestys: 008 → 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
+Järjestys: 009 → 010 → 011 ([specs.md](docs/specs.md)), sitten `web/`. Jokainen speksi samalla tavalla:
 
 1. Domain, kunnes `npx vitest run tests/domain` on vihreä speksin tiedostoille. Porttien rajapinnat tehdään samalla; testien faket (`tests/application/fakes/contentRepositories.ts`) näyttävät, mitä metodeja niissä on.
 2. Use caset, kunnes speksin testit kansiossa `tests/application` ovat vihreitä.
 3. Prisma-malli, migraatio (`npx prisma migrate dev`, `npm run db:migrate:test`) ja repositorio.
-4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec008`.
+4. Reitit ja kokoaminen: use case lisätään sekä `main.ts`:ään että `tests/api/testApp.ts`:n `useCases`-olioon. Sitten `npx vitest run spec009`.
 
 Huomioitavaa:
 
 | Speksi | Mitä lisäksi |
 |---|---|
 | 009 | Taulun nimi `ride_orders`. Sähköpostin lähettäjät sekä asetukset `EMAIL_MODE`, `SMTP_*`, `EMAIL_FROM` ja `EMAIL_REPLY_TO`. Komento `purge:ride-orders`; kytke `purgeRideOrders` tiedostossa `testApp.ts`. |
-| 010 | 004 A10 (kaluston kortit) valmistuu reitillä `GET /api/site/home`; use case `GetFleet` on valmis. |
 | 011 | 005 A10 ja A11 valmistuvat tässä. Muistiinpanon vuoroviite on `ON DELETE SET NULL` (M7). Vuoron, auton ja päivän muistiinpanot lisätään 005:n kalenteriin ja 004:n autolistaan. |
 | `web/` | Aloita tiedostoista `app/routes.ts` ja `app/root.tsx`. Painikkeiden nimet: [ui.md](docs/ui.md), A116. |
 
-Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 008–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
+Jos testi ja dokumentti ovat eri mieltä, dokumentti voittaa: speksien 009–011 use case- ja API-testejä sekä frontendin testejä ei ole voitu ajaa valmista koodia vasten.
 
 ---
+
+## 2026-12-24 — Speksi 008: ilmoitukset
+
+- Domain: `Announcement` ja portti `AnnouncementRepository`. Minuutin tarkkuuden tarkistus on nyt yhteinen vuorojen kanssa (`domain/shared/time.ts`).
+- Application: `CreateAnnouncement`, `UpdateAnnouncement`, `DeleteAnnouncement`, `ListAnnouncements` ja `GetFrontPage` (etusivun ilmoitukset, palvelut ja kalusto).
+- Tietokanta: migraatio `ilmoitukset`.
+- API: `/api/announcements` ja `GET /api/site/home`.
+- Speksin 008 backend-testit läpi, samoin 004 A10 (kaluston kortit).
 
 ## 2026-12-24 — Speksi 007: palvelut
 

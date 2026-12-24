@@ -1,5 +1,6 @@
 import type { UnitOfWork } from "../../domain/ports/UnitOfWork.js";
 import { ok, type Result } from "../../domain/shared/Result.js";
+import type { Vehicle } from "../../domain/vehicles/Vehicle.js";
 import { byName } from "../shared/byName.js";
 
 /** Kaluston kortti sivustolla: ei rekisterinumeroa, tilaa eikä tunnistetta (C7, rajapinta.md). */
@@ -20,8 +21,13 @@ export class GetFleet {
 
   async execute(): Promise<Result<FleetCard[]>> {
     const vehicles = await this.deps.unitOfWork.run((repos) => repos.vehicles.listActive());
-    return ok(
-      vehicles.sort(byName).map(({ name, seats, taxiNumber }) => ({ name, seats, taxiNumber })),
-    );
+    return ok(toFleetCards(vehicles));
   }
+}
+
+/** Kaluston kortit nimen mukaan. */
+export function toFleetCards(vehicles: readonly Vehicle[]): FleetCard[] {
+  return [...vehicles]
+    .sort(byName)
+    .map(({ name, seats, taxiNumber }) => ({ name, seats, taxiNumber }));
 }

@@ -27,6 +27,7 @@ model User {
   drivenShifts  Shift[]        @relation("ShiftDriver")
   createdShifts Shift[]        @relation("ShiftCreator")
   blogPosts     BlogPost[]
+  announcements Announcement[]
 
   @@map("users")
 }
@@ -141,4 +142,22 @@ model ServiceOffering {
   editedAt        DateTime? @map("edited_at") @db.Timestamptz(3)
 
   @@map("services")
+}
+
+/// Ilmoitus. Tila (tuleva, voimassa, vanhentunut) lasketaan ajoista, ei tallenneta (I4).
+model Announcement {
+  id           String    @id @db.Uuid
+  authorId     String    @map("author_id") @db.Uuid
+  titleFi      String    @map("title_fi")
+  titleEn      String?   @map("title_en")
+  contentFi    String    @map("content_fi")
+  contentEn    String?   @map("content_en")
+  visibleFrom  DateTime  @map("visible_from") @db.Timestamptz(3)
+  visibleUntil DateTime? @map("visible_until") @db.Timestamptz(3)
+  createdAt    DateTime  @map("created_at") @db.Timestamptz(3)
+  editedAt     DateTime? @map("edited_at") @db.Timestamptz(3)
+  author       User      @relation(fields: [authorId], references: [id])
+
+  @@index([visibleFrom])
+  @@map("announcements")
 }

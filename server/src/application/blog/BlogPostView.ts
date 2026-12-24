@@ -2,6 +2,7 @@ import type { BlogPost } from "../../domain/blog/BlogPost.js";
 import type { Repositories } from "../../domain/ports/UnitOfWork.js";
 import type { Language } from "../../domain/shared/Language.js";
 import type { CurrentUser } from "../shared/CurrentUser.js";
+import { loadUserNames } from "../shared/userNames.js";
 import { toImageView, type ImageView } from "../shared/images.js";
 
 /** Postaus sivustolla. Ei kirjoittajan tunnistetta eikä piilotettua nimeä (B10, 006 H13). */
@@ -81,11 +82,9 @@ async function authorNames(
   repos: Repositories,
   posts: readonly BlogPost[],
 ): Promise<(post: BlogPost) => string> {
-  const users = await repos.users.listByIds([...new Set(posts.map((post) => post.authorId))]);
-  const names = new Map(users.map((user) => [user.id, user.name]));
-  return (post) => {
-    const name = names.get(post.authorId);
-    if (name === undefined) throw new Error("Postaus viittaa käyttäjään, jota ei ole");
-    return name;
-  };
+  const nameOf = await loadUserNames(
+    repos.users,
+    posts.map((post) => post.authorId),
+  );
+  return (post) => nameOf(post.authorId);
 }

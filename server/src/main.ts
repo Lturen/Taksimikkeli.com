@@ -21,6 +21,11 @@ import { ListPublicServices } from "./application/services/ListPublicServices.js
 import { ListServices } from "./application/services/ListServices.js";
 import { ReorderServices } from "./application/services/ReorderServices.js";
 import { UpdateService } from "./application/services/UpdateService.js";
+import { CreateAnnouncement } from "./application/announcements/CreateAnnouncement.js";
+import { DeleteAnnouncement } from "./application/announcements/DeleteAnnouncement.js";
+import { ListAnnouncements } from "./application/announcements/ListAnnouncements.js";
+import { UpdateAnnouncement } from "./application/announcements/UpdateAnnouncement.js";
+import { GetFrontPage } from "./application/site/GetFrontPage.js";
 import { ChangeOwnEmail } from "./application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "./application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "./application/users/CreateEmployee.js";
@@ -124,6 +129,11 @@ async function main(): Promise<void> {
       listServices: new ListServices({ unitOfWork }),
       reorderServices: new ReorderServices({ unitOfWork }),
       updateService: new UpdateService({ unitOfWork, clock, settings, imageStore, logger }),
+      createAnnouncement: new CreateAnnouncement({ unitOfWork, clock, settings }),
+      deleteAnnouncement: new DeleteAnnouncement({ unitOfWork }),
+      listAnnouncements: new ListAnnouncements({ unitOfWork, clock }),
+      updateAnnouncement: new UpdateAnnouncement({ unitOfWork, clock, settings }),
+      getFrontPage: new GetFrontPage({ unitOfWork, clock, settings }),
     },
     logger,
     cookie: { secure: server.publicSiteUrl.startsWith("https://") },

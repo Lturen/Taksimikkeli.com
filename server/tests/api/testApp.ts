@@ -28,6 +28,11 @@ import { ListServices } from "../../src/application/services/ListServices.js";
 import { ReorderServices } from "../../src/application/services/ReorderServices.js";
 import { UpdateService } from "../../src/application/services/UpdateService.js";
 import { SeedServices } from "../../src/application/services/SeedServices.js";
+import { CreateAnnouncement } from "../../src/application/announcements/CreateAnnouncement.js";
+import { DeleteAnnouncement } from "../../src/application/announcements/DeleteAnnouncement.js";
+import { ListAnnouncements } from "../../src/application/announcements/ListAnnouncements.js";
+import { UpdateAnnouncement } from "../../src/application/announcements/UpdateAnnouncement.js";
+import { GetFrontPage } from "../../src/application/site/GetFrontPage.js";
 import { ChangeOwnEmail } from "../../src/application/users/ChangeOwnEmail.js";
 import { ChangeOwnPassword } from "../../src/application/users/ChangeOwnPassword.js";
 import { CreateEmployee } from "../../src/application/users/CreateEmployee.js";
@@ -170,7 +175,7 @@ export function createTestApp(
   );
 
   /*
-   * Speksien 008–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
+   * Speksien 009–011 use caset lisätään alla olevaan `useCases`-olioon samalla kun ne kirjoitetaan
    * (sama kokoaminen kuin main.ts:ssä): sähköpostiin `emails`, kuviin `imageStore`.
    * Siihen asti reitit puuttuvat, ja niiden testit ovat punaisia statuksella 404.
    */
@@ -221,6 +226,11 @@ export function createTestApp(
       listServices: new ListServices({ unitOfWork }),
       reorderServices: new ReorderServices({ unitOfWork }),
       updateService: new UpdateService({ unitOfWork, clock, settings, imageStore, logger }),
+      createAnnouncement: new CreateAnnouncement({ unitOfWork, clock, settings }),
+      deleteAnnouncement: new DeleteAnnouncement({ unitOfWork }),
+      listAnnouncements: new ListAnnouncements({ unitOfWork, clock }),
+      updateAnnouncement: new UpdateAnnouncement({ unitOfWork, clock, settings }),
+      getFrontPage: new GetFrontPage({ unitOfWork, clock, settings }),
     },
     logger,
     cookie: { secure: false },

@@ -1,9 +1,8 @@
 import { fail, ok, type Result } from "../shared/Result.js";
 import { ruleViolation } from "../shared/RuleViolation.js";
 import { optionalText } from "../shared/text.js";
+import { requireFullMinute, startOfMinute } from "../shared/time.js";
 import type { TimeRange } from "../shared/TimeRange.js";
-
-const MINUTE_MS = 60 * 1000;
 
 /** SuperAdminin syöttämät tiedot. */
 export interface ShiftDetails {
@@ -132,24 +131,14 @@ export class Shift {
 /** Tarkistaa minuutin tarkkuuden (V9) ja siistii lisätiedon (V10). Tyhjä lisätieto on `null`. */
 function validateDetails(input: ShiftDetails, limits: ShiftLimits): Result<ShiftDetails> {
   for (const field of ["startsAt", "endsAt"] as const) {
-    if (input.range[field].getTime() % MINUTE_MS !== 0) {
-      return fail(
-        ruleViolation("FIELD_INVALID", "Ajat annetaan minuutin tarkkuudella.", {
-          field,
-          reason: "format",
-        }),
-      );
-    }
+    const fullMinute = requireFullMinute(field, input.range[field]);
+    if (!fullMinute.ok) return fullMinute;
   }
 
   const info = optionalText("info", "Lisätieto", input.info, limits.infoMaxLength);
   if (!info.ok) return info;
   const { driverId, vehicleId, range } = input;
   return ok({ driverId, vehicleId, range, info: info.value });
-}
-
-function startOfMinute(instant: Date): Date {
-  return new Date(Math.floor(instant.getTime() / MINUTE_MS) * MINUTE_MS);
 }
 
 function startInPast(): Result<never> {

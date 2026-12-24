@@ -2,16 +2,14 @@ import { z } from "zod";
 import type { CalendarView } from "../../application/shifts/GetCalendar.js";
 import type { VehiclesOnDutyView } from "../../application/shifts/GetVehiclesOnDuty.js";
 import type { ShiftView } from "../../application/shifts/ShiftView.js";
-import { formatDateTime } from "./dateTime.js";
-
-const instant = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
+import { formatDateTime, instantSchema } from "./dateTime.js";
 
 /** POST /api/shifts ja PUT /api/shifts/{id}. Säännöt tarkistaa Domain (kielto 2). */
 export const shiftRequestSchema = z.object({
   driverId: z.string(),
   vehicleId: z.string(),
-  startsAt: instant,
-  endsAt: instant,
+  startsAt: instantSchema,
+  endsAt: instantSchema,
   info: z
     .string()
     .nullish()
