@@ -55,6 +55,9 @@
 .call a {
   padding-inline: 0.5rem;
 }
+.call svg {
+  display: none;
+}
 .links {
   display: none;
   order: 4;
@@ -76,6 +79,7 @@
   min-height: 2.75rem;
   padding: 0.25rem 0.625rem;
   border: 0;
+  border-radius: var(--radius);
   background: transparent;
   color: #fff;
   font: inherit;
@@ -84,7 +88,7 @@
 }
 .links a:hover,
 .links button:hover {
-  text-decoration: underline;
+  background: rgb(255 255 255 / 10%);
 }
 .services > button {
   display: none;
@@ -103,6 +107,12 @@
 @media (width >= 30rem) {
   .logo img {
     height: 3rem;
+  }
+  .call a {
+    padding-inline: 1rem;
+  }
+  .call svg {
+    display: block;
   }
 }
 @media (width >= 68rem) {
@@ -135,10 +145,11 @@
     position: absolute;
     top: 100%;
     left: 0;
-    min-width: 16rem;
+    min-width: 18rem;
     padding: 0.5rem;
-    border-radius: 0 0 var(--radius) var(--radius);
+    border-radius: var(--radius);
     background: var(--color-header);
+    box-shadow: var(--shadow-raised);
   }
   .services ul.open {
     display: block;
@@ -146,6 +157,7 @@
 }
 
 .footer {
+  border-top: 1px solid rgb(255 255 255 / 15%);
   background: var(--color-dark);
   color: #fff;
 }

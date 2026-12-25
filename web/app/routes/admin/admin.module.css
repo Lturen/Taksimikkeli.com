@@ -38,7 +38,7 @@
 }
 .nav a:hover,
 .nav button:hover {
-  text-decoration: underline;
+  background: rgb(255 255 255 / 10%);
 }
 .nav a[aria-current="page"] {
   border-bottom: 3px solid var(--color-primary);
@@ -112,8 +112,8 @@
   margin-bottom: 2rem;
   padding: 1.25rem;
   border: 1px solid var(--color-border);
-  border-top: 4px solid var(--color-primary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow);
 }
 .list {
   display: grid;
@@ -123,9 +123,10 @@
   list-style: none;
 }
 .item {
-  padding: 1rem 1.25rem;
+  padding: 1.25rem 1.5rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow);
 }
 .item h2,
 .item h3 {

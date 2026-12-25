@@ -15,6 +15,13 @@ Uusin merkintä ylimpänä. Jokainen merkintä kertoo, mitä tehtiin, mitä pä�
 
 ---
 
+## 2026-12-25 — Uudistettu ulkoasu
+
+- Asiakas pyysi nykyaikaisempaa ilmettä. Uudistettu etusivu, palvelun sivu, blogi, kyytitilauslomake ja kevyesti myös hallinta. Periaatteet: ui.md, Ulkoasu ja brändi.
+- Tekstit, osioiden järjestys, rajapinta ja säännöt eivät muuttuneet. Ei uusia paketteja.
+- Edetty oletuksella: A121 (ui.md).
+- Kokeiltu Firefoxilla testikantaa vasten: etusivu 1366 ja 390 px, tilauslomake 1100 ja 360 px, palvelu, blogi ja hallinnan autolista 1100 px. Frontendin 160 testiä läpi.
+
 ## 2026-12-24 — Speksi 005: kalenterin aikajana
 
 - Asiakas pyysi kalenterin päiviin kellonajat. Joka päivässä on nyt aikajana 0–24, jossa vuorot ovat palkkeina ja samanaikaiset vuorot vierekkäin. Vuorojen tiedot ja painikkeet ovat aikajanan alla.

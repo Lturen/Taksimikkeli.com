@@ -48,7 +48,11 @@ export default function RideOrderPage() {
         ) : (
           <>
             <Instructions settings={settings} />
-            {options.canOrder && <OrderForm options={options} onSent={() => setSent(true)} />}
+            {options.canOrder && (
+              <div className={styles.orderForm}>
+                <OrderForm options={options} onSent={() => setSent(true)} />
+              </div>
+            )}
           </>
         )}
       </div>

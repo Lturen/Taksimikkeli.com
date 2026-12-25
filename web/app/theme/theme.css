@@ -29,7 +29,11 @@
   --color-error-light: #fdecea;
   --font-heading: Montserrat, system-ui, sans-serif;
   --font-body: Alata, system-ui, sans-serif;
-  --radius: 8px;
+  --radius: 10px;
+  --radius-large: 20px;
+  --section-space: clamp(3rem, 8vw, 6rem);
+  --shadow: 0 1px 2px rgb(7 25 35 / 6%), 0 8px 24px rgb(7 25 35 / 7%);
+  --shadow-raised: 0 2px 4px rgb(7 25 35 / 8%), 0 16px 40px rgb(7 25 35 / 14%);
 }
 
 *,
@@ -58,10 +62,15 @@ h3 {
   overflow-wrap: anywhere;
 }
 h1 {
-  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-size: clamp(1.875rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 h2 {
-  font-size: clamp(1.375rem, 3.5vw, 1.875rem);
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 h3 {
   font-size: 1.1875rem;
@@ -71,6 +80,7 @@ p {
 }
 a {
   color: var(--color-primary-dark);
+  text-underline-offset: 0.2em;
 }
 a[href^="tel:"] {
   white-space: nowrap;
@@ -87,4 +97,12 @@ a[href^="tel:"] {
 .muted {
   color: var(--color-muted);
   font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }

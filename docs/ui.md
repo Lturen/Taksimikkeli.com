@@ -90,6 +90,8 @@ Ulkoasun pohja on asiakkaan nykyinen sivusto https://taksimikkeli.com/ (vastaus 
 - **Logo (vastaus A98):** ylänavigaatiossa on VO-LA Vernerin logo (`Kuvia/Vola_Verner.png`, 444 × 157 px). Logossa on oma tumma tausta (`#101F28`), joten ylänavigaation tausta on sama `#101F28`, jottei logon reuna erotu. Logo on linkki etusivulle, ja sen `alt`-teksti on "VO-LA Verner Oy – Taksi Mikkeli".
 - **Favicon (A103):** VOLA-logon tiesymboli neliöksi rajattuna (`favicon.ico`, `icon.svg` ja `apple-touch-icon.png` 180 × 180). Nykyisen sivuston favicon on Mercedeksen tähti, jota ei käytetä: se on Mercedes-Benzin tavaramerkki, eikä yrityksellä ole oikeutta käyttää sitä omana tunnuksenaan.
 - Tummaa teemaa ei tehdä.
+- **Uudistettu ilme (A121):** puhelinnumero on sivuston näkyvin elementti: ylänavigaatiossa, esittelyssä ja suurena yhteystiedoissa. Osioiden välit ovat väljät, ja kulmat ovat pyöristetyt. Kortit ovat valkoisia, ja kuva ulottuu kortin reunoihin. Palvelun kortti on kokonaan linkki. Yhteystiedot ovat tummalla pohjalla ja jatkuvat alatunnisteeseen.
+- Liikettä on vain pienissä siirtymissä, ja se poistuu, jos kävijä on valinnut laitteeltaan vähennetyn liikkeen.
 
 ### Kuvat (vastaus A99)
 
@@ -221,3 +223,4 @@ Numerointi jatkuu (edellinen A96). Kirjoita vastaus Vastaus-sarakkeeseen; tyhjä
 | A116 | Mitkä ovat painikkeiden ja kenttien tarkat nimet? Testit etsivät ne nimellä, mutta dokumentti nimesi vain osan. | Osion [Painikkeiden ja kenttien nimet](#painikkeiden-ja-kenttien-nimet-a116) taulukko. | Edetään oletuksella (2026-12-24) |
 | A118 | Mitä kiinteissä teksteissä lukee, kun asiakas ei ole antanut tekstiä? | Ohjelmoija kirjoittaa luonnoksen, ja asiakas tarkistaa sen ennen julkaisua: tietosuojaseloste (010 O7: asiakas kirjoittaa), kuljettajan esittely ja Usein kysyttyä. Korttimaksusta sanotaan vain, että maksutavan voi kysyä tilatessa, koska asiakas ei ole kertonut maksutapoja. | Edetään oletuksella (2026-12-24) |
 | A120 | Miten vuorokauden vuorot näkyvät kalenterissa selkeästi? Asiakas pyysi 2026-12-24 päiviin kellonajat. | Joka päivässä on aikajana 00:00–24:00, jossa vuorot ovat palkkeina kellonaikojensa kohdalla. Vuorojen tiedot ja painikkeet säilyvät aikajanan alla. | Edetään oletuksella (2026-12-24) |
+| A121 | Miltä nykyaikaisempi ulkoasu näyttää? Asiakas pyysi 2026-12-25 nykyaikaisempaa ilmettä. | Värit, fontit, logo, tekstit ja osioiden järjestys säilyvät (A97, A98, 010 O3). Sommittelu, kortit, välit, painikkeet ja lomakkeet uudistetaan. | Edetään oletuksella (2026-12-25) |

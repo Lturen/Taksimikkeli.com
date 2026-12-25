@@ -1,6 +1,6 @@
 .form {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   max-width: 44rem;
 }
 .row {
@@ -24,13 +24,19 @@
 .field select,
 .field textarea {
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-muted);
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #7d8b94;
   border-radius: var(--radius);
   background: #fff;
   color: var(--color-text);
   font: inherit;
+}
+
+.field input:hover:enabled,
+.field select:hover:enabled,
+.field textarea:hover:enabled {
+  border-color: var(--color-primary-dark);
 }
 .field textarea {
   resize: vertical;
